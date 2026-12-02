@@ -431,11 +431,12 @@ Leftovers to know about:
 - **`SNT_metadata.json`** — the old-format column list it read; the old repo's copy is archived in
   its `deprecated/configuration/`, not imported here. Workspaces set up for the old repo also hold
   a copy at `configuration/SNT_metadata.json`; nothing in this repo reads it. The report notebooks
-  of `snt_dhis2_incidence` and `snt_dhis2_reporting_rate_dataset` use built-in map scale breaks,
-  equal to the `SCALE` of the `INCIDENCE_CRUDE` and `REPORTING_RATE_DATASET` layers in
-  [`catalogs/SNT_metadata_master.json`](../catalogs/README.md) (the reporting rate adds 1.00, for an
-  over-reporting category). The format that replaces the old file is specified in
-  [`contracts/snt_metadata_json/`](../contracts/snt_metadata_json/README.md).
+  of `snt_dhis2_incidence` and `snt_dhis2_reporting_rate_dataset` take their map scale breaks
+  from the `SCALE` of the `INCIDENCE_CRUDE` and `REPORTING_RATE_DATASET` layers in
+  [`catalogs/SNT_metadata_master.json`](../catalogs/README.md), downloaded from GitHub at run time
+  (the reporting rate adds 1.00, for an over-reporting category). When the download fails, they
+  use built-in breaks equal to those scales, with a `[WARNING]`. The format that replaces the old
+  file is specified in [`contracts/snt_metadata_json/`](../contracts/snt_metadata_json/README.md).
 - **`SNT_RESULTS`** — removed from `SNT_config.skeleton.json`, but still a key in the older
   `SNT_config_<CC>.json` reference copies (archived in `deprecated/configuration/`) and in live workspace configs, where it is harmless:
   nothing reads it. The dataset still exists in workspaces that ran the pipeline, frozen at its
