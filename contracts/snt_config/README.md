@@ -174,4 +174,3 @@ editor's validator runs this folder when it exists.
 
 - The shape of `REPORTING_DATASETS[].METRICS`, whose value is always `"float"`:
   [BACKLOG CFG-2](../../docs/BACKLOG.md#cfg-2).
-- A key-naming convention for `SNT_DATASET_IDENTIFIERS`: [BACKLOG CFG-1](../../docs/BACKLOG.md#cfg-1).

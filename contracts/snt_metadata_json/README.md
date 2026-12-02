@@ -135,7 +135,8 @@ dataset. Write the slug here and it resolves to nothing — the layer fails to l
   can be checked offline.
 
 > **Deriving the key.** Each key is its dataset's slug in uppercase, with `-` turned into `_`
-> (`snt-dhis2-incidence` → `SNT_DHIS2_INCIDENCE`; [CFG-1](../../docs/BACKLOG.md#cfg-1)). A dataset
+> (`snt-dhis2-incidence` → `SNT_DHIS2_INCIDENCE`;
+> [ADR 0049](../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md)). A dataset
 > that `snt_lib` creates gets that same text as its display name in the OpenHEXA UI; one created by
 > hand can be named anything, so copy the key from the config, not from the UI. Renaming the field
 > is [META-5](../../docs/BACKLOG.md#meta-5).

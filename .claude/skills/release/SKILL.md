@@ -151,7 +151,7 @@ you cannot get is not verified for this release: name it in 3.11.
    `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`, stops every pipeline. A config written
    before `snt_lib` `v2.1.0` (every baseline config and every live one) still has the old names
    of 11 dataset keys: rename them first, as in the table of
-   [CFG-1](../../../docs/BACKLOG.md#cfg-1).
+   [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md).
 4. Connections → New → **Custom**, name `openhexa-deploy`, one field `token`, marked secret. Its value is the
    workspace token shown under Pipelines → Create → "From OpenHEXA CLI"
    ([`openhexa_deployment.md`](../../../docs/bootstrap/openhexa_deployment.md) §7.3b).

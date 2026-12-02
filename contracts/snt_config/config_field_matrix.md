@@ -40,8 +40,8 @@ reporting rates), `ANALYTICS_ORG_UNITS_LEVEL` is the facility level routine data
 **Every value is byte-identical in all five countries.** The app pre-fills the whole block.
 
 Keys are shown under their current names (key = slug in uppercase, `-` → `_`,
-[CFG-1](../../docs/BACKLOG.md#cfg-1)). The archived copies predate that rename: eleven of their keys
-carry the old names, mapped in the CFG-1 table.
+[ADR 0049](../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md)). The archived copies
+predate that rename: eleven of their keys carry the old names, mapped in the ADR's table.
 
 | Key | Value (identical everywhere) | Present in | Verdict |
 |---|---|---|---|

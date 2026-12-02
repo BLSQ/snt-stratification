@@ -445,7 +445,8 @@ version:
    conformance test pin the same tag, `v2.1.0`
    ([`DATA_ARCHITECTURE.md` §7.1](../../docs/DATA_ARCHITECTURE.md#71-dependency-pins)), whose
    `validate_config()` differs from `v1.0.2` only in the names of the 15 required dataset
-   identifiers ([CFG-1](../../docs/BACKLOG.md#cfg-1)). The residual risk is a later bump of one pin
+   identifiers ([ADR 0049](../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md)). The
+   residual risk is a later bump of one pin
    without the other.
 2. **Only the five committed reference copies were read**, not the live `SNT_config.json` in each
    country workspace. Drift between them is possible and unmeasured. Run a handful of real
