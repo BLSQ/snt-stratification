@@ -87,16 +87,16 @@ The layer id is the column name, plus a qualifier where two layers would otherwi
 
 | Layers | Dataset key | File | Pipeline |
 |---|---|---|---|
-| `POPULATION`, `POP_*` (8) | `DHIS2_DATASET_FORMATTED` | `{COUNTRY_CODE}_population.csv` | `snt_dhis2_formatting` |
-| `POPULATION_TRANSFORMED`, `POP_*_TRANSFORMED` (8) | `DHIS2_POPULATION_TRANSFORMATION` | `{COUNTRY_CODE}_population.csv` | `snt_dhis2_population_transformation` |
-| `REPORTING_RATE_DATAELEMENT`, `REPORTING_RATE_DATASET` | `DHIS2_REPORTING_RATE` | `…_reporting_rate_dataelement_yearly.csv`, `…_reporting_rate_dataset_yearly.csv` | `snt_dhis2_reporting_rate_*` |
-| `POPULATION_INCIDENCE`, `INCIDENCE_*` (4) | `DHIS2_INCIDENCE` | `{COUNTRY_CODE}_incidence.csv` | `snt_dhis2_incidence` |
-| `<COUNT>_QOC_IMPUTED`, `<COUNT>_QOC_REMOVED` (10 + 10) | `DHIS2_QUALITY_OF_CARE` | `…_quality_of_care_district_year_{imputed,removed}.csv` | `snt_dhis2_quality_of_care` |
+| `POPULATION`, `POP_*` (8) | `SNT_DHIS2_FORMATTED` | `{COUNTRY_CODE}_population.csv` | `snt_dhis2_formatting` |
+| `POPULATION_TRANSFORMED`, `POP_*_TRANSFORMED` (8) | `SNT_DHIS2_POP_TRANSFORMATION` | `{COUNTRY_CODE}_population.csv` | `snt_dhis2_population_transformation` |
+| `REPORTING_RATE_DATAELEMENT`, `REPORTING_RATE_DATASET` | `SNT_DHIS2_REPORTING_RATE` | `…_reporting_rate_dataelement_yearly.csv`, `…_reporting_rate_dataset_yearly.csv` | `snt_dhis2_reporting_rate_*` |
+| `POPULATION_INCIDENCE`, `INCIDENCE_*` (4) | `SNT_DHIS2_INCIDENCE` | `{COUNTRY_CODE}_incidence.csv` | `snt_dhis2_incidence` |
+| `<COUNT>_QOC_IMPUTED`, `<COUNT>_QOC_REMOVED` (10 + 10) | `SNT_DHIS2_QUALITY_OF_CARE` | `…_quality_of_care_district_year_{imputed,removed}.csv` | `snt_dhis2_quality_of_care` |
 | `SEASONALITY_*`, `SEASONAL_BLOCK_*`, `*_PROPORTION` (4 + 4) | `SNT_SEASONALITY_{CASES,RAINFALL}` | `…_{cases,rainfall}_seasonality.csv` | `snt_seasonality_*` |
-| `PRECIPITATION_{MEAN,MIN,MAX}` | `ERA5_DATASET_CLIMATE` | `{COUNTRY_CODE}_total_precipitation_monthly.parquet` | `snt_era5_climate_data` |
-| `POPULATION_WORLDPOP` | `WORLDPOP_DATASET_EXTRACT` | `{COUNTRY_CODE}_worldpop_population.csv` | `snt_worldpop_extract` |
+| `PRECIPITATION_{MEAN,MIN,MAX}` | `SNT_ERA5_CLIMATE` | `{COUNTRY_CODE}_total_precipitation_monthly.parquet` | `snt_era5_climate_data` |
+| `POPULATION_WORLDPOP` | `SNT_WORLDPOP_EXTRACT` | `{COUNTRY_CODE}_worldpop_population.csv` | `snt_worldpop_extract` |
 | `POP_TOTAL`, `POP_COVERED`, `PCT_HEALTH_ACCESS` | `SNT_HEALTHCARE_ACCESS` | `{COUNTRY_CODE}_population_covered_health.csv` | `snt_healthcare_access` |
-| `*_SAMPLE_AVERAGE` (10), `PCT_DROPOUT_DTP_*` (3) | `DHS_INDICATORS` | `{COUNTRY_CODE}_DHS_ADM2_<INDICATOR>.csv`, one file per indicator | `snt_dhs_indicators` |
+| `*_SAMPLE_AVERAGE` (10), `PCT_DROPOUT_DTP_*` (3) | `SNT_DHS_INDICATORS` | `{COUNTRY_CODE}_DHS_ADM2_<INDICATOR>.csv`, one file per indicator | `snt_dhs_indicators` |
 | `PF_*`, `INSECTICIDE_TREATED_NET_*`, `IRS_COVERAGE`, `ANTIMALARIAL_EFFECTIVE_TREATMENT`, each also as `*_POP_W` (7 + 7) | `SNT_MAP_EXTRACTS` | `{COUNTRY_CODE}_map_data.csv` | `snt_map_extracts` |
 
 #### Layers that will not load everywhere
@@ -114,7 +114,7 @@ is absent:
 - **The quality-of-care counts** are written only if the column is in the routine data, so they vary
   with each country's `DHIS2_INDICATOR_DEFINITIONS` (`ALLADM`, `ALLDTH`, `ALLOUT` in particular).
 - **Only one variant of an alternative is present at a time.** Quality of care writes the `imputed`
-  or the `removed` file, per run. `DHIS2_REPORTING_RATE` holds only the files of the last successful
+  or the `removed` file, per run. `SNT_DHIS2_REPORTING_RATE` holds only the files of the last successful
   run, so either the data-element or the dataset files, never both: only one of the two
   reporting-rate layers loads.
 - **`INCIDENCE_ADJ_CARESEEKING`** is always written, but is all `NA` when no care-seeking data was

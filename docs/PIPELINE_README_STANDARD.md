@@ -63,7 +63,7 @@ All 20 existing readmes already follow this. Keep the section order exactly.
 # SNT <Human Readable Name> Pipeline
 
 <2–3 sentences: what the pipeline does, its primary objective, what it publishes and to which
- dataset. Name the dataset identifier in bold, e.g. **`DHIS2_DATASET_FORMATTED`**.>
+ dataset. Name the dataset identifier in bold, e.g. **`SNT_DHIS2_FORMATTED`**.>
 
 ## Parameters
 ## Functionality Overview
@@ -123,7 +123,7 @@ old readme says.
 State branch conditions explicitly — especially **skip conditions**, since missing inputs skip
 rather than fail across this codebase:
 
-> When **`[COUNTRY_CODE]_dhis2_raw_shapes.parquet`** exists on **`DHIS2_DATASET_EXTRACTS`**, run
+> When **`[COUNTRY_CODE]_dhis2_raw_shapes.parquet`** exists on **`SNT_DHIS2_EXTRACTS`**, run
 > `…_shapes.ipynb` to produce **`[COUNTRY_CODE]_shapes.geojson`**.
 
 Every SNT pipeline has two more steps, placed where the code runs them

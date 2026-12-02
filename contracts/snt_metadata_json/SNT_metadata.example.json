@@ -2,7 +2,7 @@
     "POPULATION": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -42,7 +42,7 @@
     "INCIDENCE_CRUDE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_INCIDENCE",
+                "NAME": "SNT_DHIS2_INCIDENCE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_incidence.csv",
@@ -82,7 +82,7 @@
     "REPORTING_RATE_DATAELEMENT": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_REPORTING_RATE",
+                "NAME": "SNT_DHIS2_REPORTING_RATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_reporting_rate_dataelement_yearly.csv",
@@ -120,7 +120,7 @@
     "REPORTING_RATE_DATASET": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_REPORTING_RATE",
+                "NAME": "SNT_DHIS2_REPORTING_RATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_reporting_rate_dataset.csv",
