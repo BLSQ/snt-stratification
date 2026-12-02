@@ -466,6 +466,24 @@ the pipeline's readme and parameter help text.
 
 **Source:** SNT25-725 (PIPE-13 fix), 2026-12-02.
 
+### <a id="meta-19"></a>META-19 · The trim pipeline should pick the master list of the installed release
+
+The incidence and reporting-rate reports download the master list at the release named in the
+workspace's `.snt_release` marker ([contract](../contracts/snt_release_marker.md)), else the latest
+full release, else `main` (`load_snt_metadata_master()` in
+[`shared/r/snt_utils.r`](../shared/r/snt_utils.r)). With its default `repository_ref`, `latest`,
+`snt_metadata_json_trim` skips the marker, so in a workspace that is not on the newest release the
+Explorer and the reports can use different versions of the list: different descriptions and
+`SCALE`s, and layers renamed since the installed release dropped from the Explorer. Make `latest`
+try the marker first, under the same rule as the reports (the marker names this repository or no
+repository), and update the pipeline's readme, its parameter help text and
+[`catalogs/README.md`](../catalogs/README.md#how-it-reaches-a-workspace). Operators can already
+match the two by setting `repository_ref` to the installed tag by hand.
+
+**Blocked on:** [META-18](#meta-18) (the pipeline must download from this repository first).
+
+**Source:** scoping of META-18, 2026-12-02.
+
 ---
 
 ## Pipelines & code
