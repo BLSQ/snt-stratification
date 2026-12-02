@@ -1,4 +1,4 @@
 # snt_lib, pinned for the config conformance test (tests/test_config_conformance.py), installed by CI.
 # Same tag as the pipelines' own requirements.txt (docs/DATA_ARCHITECTURE.md §7.1): keep the two in step.
 # Bump it, in its own PR, when snt_utils changes validate_config(): see contracts/snt_config/README.md.
-snt_lib @ git+https://github.com/BLSQ/snt_utils.git@v2.0.0
+snt_lib @ git+https://github.com/BLSQ/snt_utils.git@v2.1.0

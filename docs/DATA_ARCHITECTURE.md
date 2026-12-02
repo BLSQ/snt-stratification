@@ -758,7 +758,7 @@ code, and an upstream change reaches the pipelines only through a PR here that b
 
 | Dependency | Pin | Files |
 |---|---|---|
-| `snt_lib` | `git+https://git@github.com/BLSQ/snt_utils.git@v2.0.0` | all 22 that install it (every SNT and support pipeline) |
+| `snt_lib` | `git+https://git@github.com/BLSQ/snt_utils.git@v2.1.0` | all 22 that install it (every SNT and support pipeline) |
 | `openhexa.toolbox` | `git+https://github.com/BLSQ/openhexa-toolbox@v2.11.4` | 14 |
 | `openhexa.toolbox` | `…/openhexa-toolbox@v2.10.0` | `snt_era5_climate_data` |
 

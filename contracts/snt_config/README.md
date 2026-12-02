@@ -56,7 +56,7 @@ and paste the file's text into its first parameter.
    `2026-11-16 added reporting dataset`). The file must pass `validate_config()`
    ([below](#conformance-fixtures--fixtures)): the SNT pipelines run it right after loading the
    file, so a file that loads but lacks a required key still stops the run: for example, a config
-   without `SNT_DATASET_IDENTIFIERS.SNT_POPULATION_USER_PROVIDED`. To check a file before
+   without `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`. To check a file before
    uploading it, install `snt_lib` as for the conformance test (below), then, in the folder that
    holds the file, run the command after this list. It prints nothing if the file is valid, and
    raises with every failing key otherwise.
@@ -155,7 +155,7 @@ return the verdict it states.
 
 **Python side:** [`tests/test_config_conformance.py`](../../tests/test_config_conformance.py), run in
 CI against `snt_lib` pinned in
-[`tests/requirements-conformance.txt`](../../tests/requirements-conformance.txt) (`v2.0.0`, the
+[`tests/requirements-conformance.txt`](../../tests/requirements-conformance.txt) (`v2.1.0`, the
 tag the pipelines pin). Locally the `validate_config()` checks skip unless
 `snt_lib` is installed:
 

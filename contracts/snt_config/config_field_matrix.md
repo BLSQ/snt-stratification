@@ -39,18 +39,22 @@ reporting rates), `ANALYTICS_ORG_UNITS_LEVEL` is the facility level routine data
 
 **Every value is byte-identical in all five countries.** The app pre-fills the whole block.
 
+Keys are shown under their current names (key = slug in uppercase, `-` → `_`,
+[CFG-1](../../docs/BACKLOG.md#cfg-1)). The archived copies predate that rename: eleven of their keys
+carry the old names, mapped in the CFG-1 table.
+
 | Key | Value (identical everywhere) | Present in | Verdict |
 |---|---|---|---|
-| `DHIS2_DATASET_EXTRACTS` | `snt-dhis2-extracts` | all 5 | ✅ required |
-| `DHIS2_DATASET_FORMATTED` | `snt-dhis2-formatted` | all 5 | ✅ required |
-| `DHIS2_POPULATION_TRANSFORMATION` | `snt-dhis2-pop-transformation` | all 5 | ✅ required |
-| `DHIS2_REPORTING_RATE` | `snt-dhis2-reporting-rate` | all 5 | ✅ required |
-| `DHIS2_OUTLIERS_IMPUTATION` | `snt-dhis2-outliers-imputation` | all 5 | ✅ required |
-| `DHIS2_INCIDENCE` | `snt-dhis2-incidence` | all 5 | ✅ required |
-| `DHIS2_QUALITY_OF_CARE` | `snt-dhis2-quality-of-care` | all 5 | ✅ required |
-| `DHS_INDICATORS` | `snt-dhs-indicators` | all 5 | ✅ required |
-| `WORLDPOP_DATASET_EXTRACT` | `snt-worldpop-extract` | all 5 | ✅ required |
-| `ERA5_DATASET_CLIMATE` | `snt-era5-climate` | all 5 | ✅ required |
+| `SNT_DHIS2_EXTRACTS` | `snt-dhis2-extracts` | all 5 | ✅ required |
+| `SNT_DHIS2_FORMATTED` | `snt-dhis2-formatted` | all 5 | ✅ required |
+| `SNT_DHIS2_POP_TRANSFORMATION` | `snt-dhis2-pop-transformation` | all 5 | ✅ required |
+| `SNT_DHIS2_REPORTING_RATE` | `snt-dhis2-reporting-rate` | all 5 | ✅ required |
+| `SNT_DHIS2_OUTLIERS_IMPUTATION` | `snt-dhis2-outliers-imputation` | all 5 | ✅ required |
+| `SNT_DHIS2_INCIDENCE` | `snt-dhis2-incidence` | all 5 | ✅ required |
+| `SNT_DHIS2_QUALITY_OF_CARE` | `snt-dhis2-quality-of-care` | all 5 | ✅ required |
+| `SNT_DHS_INDICATORS` | `snt-dhs-indicators` | all 5 | ✅ required |
+| `SNT_WORLDPOP_EXTRACT` | `snt-worldpop-extract` | all 5 | ✅ required |
+| `SNT_ERA5_CLIMATE` | `snt-era5-climate` | all 5 | ✅ required |
 | `SNT_HEALTHCARE_ACCESS` | `snt-healthcare-access` | all 5 | ✅ required |
 | `SNT_SEASONALITY_RAINFALL` | `snt-seasonality-rainfall` | all 5 | ✅ required |
 | `SNT_SEASONALITY_CASES` | `snt-seasonality-cases` | all 5 | ✅ required |
