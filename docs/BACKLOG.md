@@ -64,6 +64,11 @@ backlog. Renumbered on import, each with an **Old ID** line:
 Install `nbstripout --install` as a git filter and commit a `.gitattributes`, so stripping notebook
 outputs (rule R2) stops depending on each developer remembering.
 
+Use `--keep-id`, in the filter and in the manual command in [`dev/README.md`](../dev/README.md) and
+the `handover` skill. Without it, `nbstripout` replaces each cell id with its position, so deleting
+or inserting one cell changes the id of every cell after it, and the diff with them (deleting 2
+cells in the incidence report renumbered all 67, 2026-12-02).
+
 **Source:** CLAUDE.md *Suggestions*.
 
 ### <a id="tool-3"></a>TOOL-3 · A `tests/` seed
@@ -448,6 +453,19 @@ if Niger already uses those layers in the Explorer:
 
 **Owner:** NER country team, SNT team.
 
+### <a id="meta-18"></a>META-18 · The trim pipeline still downloads the master list from the old repo
+
+`snt_metadata_json_trim` fetches `catalogs/SNT_metadata_master.json` from `BLSQ/snt_development`
+(`REPOSITORY` in its `pipeline.py`), so the SNT Explorer in a workspace set up from this repo gets
+the old repo's master list, while the incidence and reporting-rate reports read this repo's
+([`catalogs/README.md`](../catalogs/README.md#how-it-reaches-a-workspace)). Its default
+`repository_ref`, `latest`, asks GitHub for the latest full release, which ignores pre-releases, so
+pointing it at this repo returns nothing until `v1.0.0` is a full release. Switch `REPOSITORY` to
+`BLSQ/snt-stratification` once it is (or give `latest` a fallback, as the reports have), and update
+the pipeline's readme and parameter help text.
+
+**Source:** SNT25-725 (PIPE-13 fix), 2026-12-02.
+
 ---
 
 ## Pipelines & code
@@ -603,27 +621,6 @@ readme.
 
 **Owner:** `snt_dhis2_extract` owner (`_TBD_` in [OWNERSHIP.md](OWNERSHIP.md)). **Source:**
 self-sync commit 4 review, 2026-11-18.
-
-### <a id="pipe-13"></a>PIPE-13 · Two reports stop when the workspace `SNT_metadata.json` is missing
-
-The report notebooks of `snt_dhis2_incidence` (cell 8) and `snt_dhis2_reporting_rate_dataset`
-(cell 7) load `configuration/SNT_metadata.json` from the workspace, only to read their map scale
-breaks (`INCIDENCE_CRUDE$SCALE`, `REPORTING_RATE$SCALE`). `load_json()` stops with an `[ERROR]` when
-the file is missing, and nothing installs it in a workspace set up from this repo (deployer or
-templates): only workspaces set up for the old repo have it. So in every new workspace both reports
-fail. The run still succeeds, because each `pipeline.py` logs a report failure without failing the
-run, but no report is produced. Facts:
-[`DATA_ARCHITECTURE.md` §3.2 Stage E](DATA_ARCHITECTURE.md#32-stages).
-
-Both reports already fall back to default breaks when the file has no entry for them (incidence
-`c(100, 250, 450, 1000)`, reporting rate `c(0.5, 0.8, 0.9, 0.95, 1.00)`). The smallest fix: use
-those defaults when the file is missing too, with a log line saying so. Whether the breaks should
-later come from the new-format catalogue (`catalogs/SNT_metadata_master.json`, or the trimmed copy
-written by `snt_metadata_json_trim`) instead is a separate decision. Check the `_<CC>` variants of
-both report notebooks before editing. Must be fixed before `v1.0.0`: its release test runs every
-pipeline in new workspaces.
-
-**Owner:** `_TBD_`. **Source:** DOC-3 check of `DATA_ARCHITECTURE.md`, 2026-11-25.
 
 ---
 

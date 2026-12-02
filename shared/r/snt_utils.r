@@ -259,6 +259,92 @@ load_json <- function(json_path, label = "JSON file") {
 }
 
 
+#' Load the SNT Metadata Master List from GitHub
+#'
+#' Downloads `catalogs/SNT_metadata_master.json` from the public GitHub
+#' repository `repo` and parses it. The version downloaded is the first of:
+#' 1. the release tag in the workspace's `.snt_release` marker, when the marker
+#'    names `repo` or no repository (the checker's rule,
+#'    `contracts/snt_release_marker.md`);
+#' 2. the latest full release of `repo` (GitHub does not count pre-releases);
+#' 3. the `main` branch, which may differ from the code deployed in the
+#'    workspace.
+#'
+#' Never stops: when the file cannot be downloaded or parsed, logs a
+#' `[WARNING]` and returns NULL, so that the caller uses its default values.
+#'
+#' @param snt_root_path Character. Workspace root, where `.snt_release` is.
+#'   Default: "~/workspace".
+#' @param repo Character. GitHub repository, as `owner/name`. Default:
+#'   "BLSQ/snt-stratification".
+#' @param timeout_seconds Numeric. Timeout of each HTTP request, in seconds.
+#'   Default: 30.
+#' @return List (the parsed master list, one element per layer), or NULL.
+#'
+#' @export
+load_snt_metadata_master <- function(snt_root_path = "~/workspace", repo = "BLSQ/snt-stratification",
+                                     timeout_seconds = 30) {
+    get_json <- function(url) {
+        response <- httr::GET(url, httr::timeout(timeout_seconds))
+        if (httr::status_code(response) != 200) {
+            stop("HTTP ", httr::status_code(response), " from ", url, call. = FALSE)
+        }
+        jsonlite::fromJSON(httr::content(response, as = "text", encoding = "UTF-8"))
+    }
+
+    # 1. The release the workspace runs, from its marker
+    ref <- NULL
+    marker_path <- file.path(snt_root_path, ".snt_release")
+    if (file.exists(marker_path)) {
+        marker <- tryCatch(jsonlite::fromJSON(marker_path), error = function(e) NULL)
+        marker_tag <- marker$snt_release
+        marker_repo <- marker$repo
+        if (is.character(marker_tag) && length(marker_tag) == 1 && nzchar(marker_tag)) {
+            if (is.null(marker_repo) || identical(tolower(marker_repo), tolower(repo))) {
+                ref <- marker_tag
+                ref_source <- "the release in .snt_release"
+            } else {
+                log_msg(glue::glue(
+                    ".snt_release names another repository ({marker_repo}): ",
+                    "not used to pick the SNT metadata master list."
+                ))
+            }
+        }
+    }
+
+    # 2. The latest full release
+    if (is.null(ref)) {
+        ref <- tryCatch(
+            get_json(glue::glue("https://api.github.com/repos/{repo}/releases/latest"))$tag_name,
+            error = function(e) {
+                log_msg(glue::glue("No latest full release of {repo} found ({conditionMessage(e)})."))
+                NULL
+            }
+        )
+        ref_source <- "the latest full release"
+    }
+
+    # 3. The main branch
+    if (is.null(ref)) {
+        ref <- "main"
+        ref_source <- "the main branch, which may differ from the code deployed in this workspace"
+    }
+
+    url <- glue::glue("https://raw.githubusercontent.com/{repo}/{ref}/catalogs/SNT_metadata_master.json")
+    master <- tryCatch(get_json(url), error = function(e) {
+        log_msg(glue::glue(
+            "[WARNING] Could not load the SNT metadata master list from {repo}@{ref}: ",
+            "{conditionMessage(e)}. Using default values."
+        ), "warning")
+        NULL
+    })
+    if (!is.null(master)) {
+        log_msg(glue::glue("SNT metadata master list loaded from {repo}@{ref} ({ref_source})."))
+    }
+    master
+}
+
+
 #' Load Dataset File from OpenHEXA
 #'
 #' Retrieves the latest version of a file from an OpenHEXA dataset.

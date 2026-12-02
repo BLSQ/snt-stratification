@@ -9,7 +9,7 @@ ships with a release.
 
 | File | Role | Fetched by |
 |---|---|---|
-| [`SNT_metadata_master.json`](SNT_metadata_master.json) | **The master list**: every SNT Explorer data layer the current SNT pipelines can publish, for any country. Generic — it describes the pipeline collection, not a workspace. | [`snt_metadata_json_trim`](../pipelines/snt_metadata_json_trim/readme.md) |
+| [`SNT_metadata_master.json`](SNT_metadata_master.json) | **The master list**: every SNT Explorer data layer the current SNT pipelines can publish, for any country. Generic — it describes the pipeline collection, not a workspace. | [`snt_metadata_json_trim`](../pipelines/snt_metadata_json_trim/readme.md); the report notebooks of [`snt_dhis2_incidence`](../pipelines/snt_dhis2_incidence/readme.md) and [`snt_dhis2_reporting_rate_dataset`](../pipelines/snt_dhis2_reporting_rate_dataset/readme.md) (scale breaks) |
 
 ## Adding a catalog
 
@@ -30,22 +30,32 @@ The **format** (fields, `TYPE` / `SCALE` rules, JSON Schema, validator) is speci
 ### How it reaches a workspace
 
 It is **not** deployed with any pipeline: `openhexa pipelines push` packages only
-`.py .ipynb .txt .md .r .sql` files. Instead, the
-[`snt_metadata_json_trim`](../pipelines/snt_metadata_json_trim/readme.md) pipeline downloads it from this
-repository at run time. The ref it downloads from is set by the `repository_ref` parameter:
+`.py .ipynb .txt .md .r .sql` files. Instead, two kinds of reader download it from GitHub at run
+time.
+
+**The [`snt_metadata_json_trim`](../pipelines/snt_metadata_json_trim/readme.md) pipeline** downloads
+it from the old repository, `BLSQ/snt_development`, not from this one
+([BACKLOG META-18](../docs/BACKLOG.md#meta-18)). The ref it downloads from is set by the
+`repository_ref` parameter:
 
 - `latest` (default) — the latest published GitHub release;
 - a release tag;
 - a branch such as `main`.
 
 The pipeline then keeps the layers whose source column exists in that workspace, and publishes the
-result as `SNT_metadata_trimmed.json` to the `SNT_METADATA` dataset.
+result as `SNT_metadata_trimmed.json` to the `SNT_METADATA` dataset. Its SHA256, recorded in the
+trim report as `MASTER.SHA256`, can be checked against the release's `release_manifest.json`.
 
-The file is part of each release like any other file in the repository. Its SHA256, recorded in the
-trim report as `MASTER.SHA256`, can be checked against `release_manifest.json`.
+**The report notebooks of `snt_dhis2_incidence` and `snt_dhis2_reporting_rate_dataset`** download
+it from this repository, through `load_snt_metadata_master()` in
+[`shared/r/snt_utils.r`](../shared/r/snt_utils.r), for the map scale breaks of `INCIDENCE_CRUDE`
+and `REPORTING_RATE_DATASET`. The ref is the release in the workspace's `.snt_release` marker
+([contract](../contracts/snt_release_marker.md)), else the latest full release, else `main`. When
+the download fails, the reports use built-in breaks equal to the master list's.
 
-**So a change here reaches workspaces only once it is in a release** — or when an operator sets
-`repository_ref` to a branch on purpose.
+**So a change here reaches a workspace once it is in the release that workspace runs** — or, for
+the reports, as soon as it is on `main` in a workspace with no marker while no full release exists,
+and for the trim pipeline when an operator sets `repository_ref` to a branch on purpose.
 
 ### Maintaining it
 

@@ -10,32 +10,37 @@
 
 #' Get the Reporting Rate Scale Breaks
 #'
-#' Reads the reporting-rate break values from the SNT metadata
-#' (`REPORTING_RATE$SCALE`), accepting either a JSON-encoded string or a
-#' list/vector. Falls back to the default breaks, with a `[WARNING]`, when
-#' none are defined.
+#' Takes the break values from the `SCALE` of the `REPORTING_RATE_DATASET`
+#' layer in the SNT metadata master list, or the default breaks when no master
+#' list is given or the layer has no `SCALE`. Adds 1.00 when the breaks stop
+#' below it.
 #'
-#' @param metadata_json List. Parsed SNT metadata (`SNT_metadata.json`).
-#' @param default_breaks Numeric vector. Breaks used when the metadata defines
-#'   none. Default: c(0.5, 0.8, 0.9, 0.95, 1.00).
-#' @return Numeric vector of break values.
+#' Why 1.00: the SNT Explorer's scale for this layer stops at 0.95, so its top
+#' category is "> 0.95". The report adds 1.00 so that a reporting rate above 1
+#' (more reports received than expected, a data-quality problem) gets a
+#' category of its own. The report and the Explorer differ by that one
+#' category, on purpose.
+#'
+#' @param metadata_json List or NULL. Parsed SNT metadata master list
+#'   (`catalogs/SNT_metadata_master.json`). NULL uses the defaults.
+#' @param default_breaks Numeric vector. Breaks used when `metadata_json` gives
+#'   none: the master list's `REPORTING_RATE_DATASET` scale plus 1.00. Default:
+#'   c(0.5, 0.8, 0.9, 0.95, 1.00).
+#' @return Numeric vector of break values, ascending.
 #'
 #' @export
-get_reporting_rate_breaks <- function(metadata_json, default_breaks = c(0.5, 0.8, 0.9, 0.95, 1.00)) {
-    scale_raw <- metadata_json$REPORTING_RATE$SCALE
-    if (is.character(scale_raw) && length(scale_raw) == 1) {
-        break_vals <- jsonlite::fromJSON(scale_raw)
-    } else {
-        break_vals <- unlist(scale_raw, use.names = FALSE)
-    }
-    break_vals <- as.numeric(break_vals)
+get_reporting_rate_breaks <- function(metadata_json = NULL, default_breaks = c(0.5, 0.8, 0.9, 0.95, 1.00)) {
+    break_vals <- as.numeric(unlist(metadata_json$REPORTING_RATE_DATASET$SCALE, use.names = FALSE))
 
     if (length(break_vals) == 0) {
-        log_msg("[WARNING] No break values found in SNT_metadata.json for REPORTING_RATE$SCALE. Using default values.", "warning")
+        log_msg("No REPORTING_RATE_DATASET scale in the SNT metadata: using the default reporting rate breaks.")
         break_vals <- default_breaks
     }
+    if (max(break_vals) < 1) {
+        break_vals <- c(break_vals, 1)
+    }
 
-    log_msg(paste0("Reporting Rate scale break values: ", paste(break_vals, collapse = ", ")))
+    log_msg(paste0("Reporting rate scale break values: ", paste(break_vals, collapse = ", ")))
     break_vals
 }
 
