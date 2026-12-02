@@ -35,7 +35,7 @@ With **`run_report_only`**, steps 4–9 are skipped: nothing is checked, compute
   * **`REPORTING_DATASETS`**: one row per facility (**`OU_ID`**) × period × dataset metric.
   * **`REPORTING_INDICATORS`**: one row per ADM2 (**`ADM2_ID`**) × period × indicator, already aggregated by DHIS2; no **`OU_ID`** / **`OU_NAME`** columns.
 * **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`SNT_CONFIG.COUNTRY_CODE`**, **`SNT_CONFIG.REPORTING_RATE_PRODUCT_UID`** (required) and the dataset identifiers **`DHIS2_DATASET_FORMATTED`** and **`DHIS2_REPORTING_RATE`**.
-* Reporting notebook only: **`[COUNTRY_CODE]_shapes.geojson`** on **`DHIS2_DATASET_FORMATTED`** (maps), and **`configuration/SNT_metadata.json`** on the workspace filesystem for the **`REPORTING_RATE.SCALE`** breaks (colour categories; default breaks with a warning when the key is absent, the report fails when the file is missing).
+* Reporting notebook only: **`[COUNTRY_CODE]_shapes.geojson`** on **`DHIS2_DATASET_FORMATTED`** (maps). The colour categories use built-in scale breaks (0.5, 0.8, 0.9, 0.95, 1.00): the **`REPORTING_RATE_DATASET`** scale of the SNT Explorer master list ([`catalogs/SNT_metadata_master.json`](../../catalogs/README.md)) plus 1.00, so that a reporting rate above 1 (over-reporting) gets a category of its own, which the Explorer does not have.
 * **`pipelines/snt_dhis2_reporting_rate_dataset/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 
