@@ -64,6 +64,11 @@ backlog. Renumbered on import, each with an **Old ID** line:
 Install `nbstripout --install` as a git filter and commit a `.gitattributes`, so stripping notebook
 outputs (rule R2) stops depending on each developer remembering.
 
+Use `--keep-id`, in the filter and in the manual command in [`dev/README.md`](../dev/README.md) and
+the `handover` skill. Without it, `nbstripout` replaces each cell id with its position, so deleting
+or inserting one cell changes the id of every cell after it, and the diff with them (deleting 2
+cells in the incidence report renumbered all 67, 2026-12-02).
+
 **Source:** CLAUDE.md *Suggestions*.
 
 ### <a id="tool-3"></a>TOOL-3 · A `tests/` seed
