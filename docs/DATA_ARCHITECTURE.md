@@ -429,14 +429,14 @@ listed in [`catalogs/SNT_metadata_master.json`](../catalogs/README.md) and trimm
 Leftovers to know about:
 
 - **`SNT_metadata.json`** — the old-format column list it read; the old repo's copy is archived in
-  its `deprecated/configuration/`, not imported here. The **workspace** copy,
-  `configuration/SNT_metadata.json`, is still read: the report notebooks of `snt_dhis2_incidence`
-  and `snt_dhis2_reporting_rate_dataset` take their map scale breaks from it
-  (`INCIDENCE_CRUDE$SCALE`, `REPORTING_RATE$SCALE`), with default breaks when the entry is missing.
-  When the file itself is missing, `load_json()` stops the report with an `[ERROR]`, and nothing
-  installs that file in a workspace set up from this repo. The format that replaces it is specified
-  in [`contracts/snt_metadata_json/`](../contracts/snt_metadata_json/README.md); the reports do not
-  read it.
+  its `deprecated/configuration/`, not imported here. Workspaces set up for the old repo also hold
+  a copy at `configuration/SNT_metadata.json`; nothing in this repo reads it. The report notebooks
+  of `snt_dhis2_incidence` and `snt_dhis2_reporting_rate_dataset` take their map scale breaks
+  from the `SCALE` of the `INCIDENCE_CRUDE` and `REPORTING_RATE_DATASET` layers in
+  [`catalogs/SNT_metadata_master.json`](../catalogs/README.md), downloaded from GitHub at run time
+  (the reporting rate adds 1.00, for an over-reporting category). When the download fails, they
+  use built-in breaks equal to those scales, with a `[WARNING]`. The format that replaces the old
+  file is specified in [`contracts/snt_metadata_json/`](../contracts/snt_metadata_json/README.md).
 - **`SNT_RESULTS`** — removed from `SNT_config.skeleton.json`, but still a key in the older
   `SNT_config_<CC>.json` reference copies (archived in `deprecated/configuration/`) and in live workspace configs, where it is harmless:
   nothing reads it. The dataset still exists in workspaces that ran the pipeline, frozen at its
@@ -576,8 +576,8 @@ download fails the run ([BACKLOG PIPE-12](BACKLOG.md#pipe-12)).
 
 ```
 ~/workspace/
-  configuration/SNT_metadata.json        # old format, old repo's workspaces; still read by two
-                                         #   report notebooks (§3.2 Stage E)
+  configuration/SNT_metadata.json        # old format, old repo's workspaces only; read by nothing
+                                         #   in this repo (§3.2 Stage E)
   shared/r/snt_utils.r snt_report.r snt_palettes.r
   pipelines/<pipeline>/
       code/*.ipynb          reporting/*.ipynb    utils/*.r

@@ -100,7 +100,7 @@ because OpenHEXA runs Python pipelines but not R ([Part 2](#part-2--openhexa-in-
 | Custom notebooks `custom/<name>.ipynb` | None: edited in the workspace only; the sync never touches them | By design ([ADR 0044](decisions/0044-self-sync-replaces-pull-scripts.md)) |
 | Webapp bundle `webapps/<name>/app/` | Uploaded by hand (drag-and-drop or MCP), scopes set separately ([`DEPLOYMENT.md`](../webapps/orchestrator/docs/DEPLOYMENT.md)) | **Live**; the fallback, and the only route for the French config editor |
 | | **Deployer**: creates or updates each app from its release zip, found by slug, private, with the scopes in `webapps/<name>/webapp.json` ([ADR 0048](decisions/0048-workspace-deployer-installs-the-webapps.md)) | Built; not yet run in a workspace |
-| `catalogs/*.json` | Downloaded at run time from a GitHub release by the pipeline that needs it | **Live**, from the old repo |
+| `catalogs/*.json` | Downloaded at run time from GitHub by the code that needs it: `snt_metadata_json_trim`, and the incidence and reporting-rate reports ([`catalogs/README.md`](../catalogs/README.md#how-it-reaches-a-workspace)) | Trim pipeline: **live**, from the old repo ([META-18](BACKLOG.md#meta-18)). Reports: from this repo; not yet run in a workspace |
 
 A workspace must not receive the same `snt` or `support` pipeline from a template subscription and
 the deployer at once: the deployer installs its R half with it, a template would not. Bootstrap
