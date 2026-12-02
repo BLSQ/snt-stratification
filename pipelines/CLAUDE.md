@@ -184,9 +184,9 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
 ## Pipeline traps
 
 - **Last run wins — by design.** The five outlier-imputation pipelines all write
-  `{CC}_routine_outliers_{detected,removed,imputed}.parquet` to `DHIS2_OUTLIERS_IMPUTATION`; the two
-  `reporting_rate_*` variants both write to `DHIS2_REPORTING_RATE`. Downstream consumes whatever ran
-  last. Do not rename outputs per method — that breaks the override
+  `{CC}_routine_outliers_{detected,removed,imputed}.parquet` to `SNT_DHIS2_OUTLIERS_IMPUTATION`;
+  the two `reporting_rate_*` variants both write to `SNT_DHIS2_REPORTING_RATE`. Downstream consumes
+  whatever ran last. Do not rename outputs per method — that breaks the override
   ([ADR 0002](../docs/decisions/0002-alternative-methods-last-run-wins.md)). Which method produced a
   file: check the `{CC}_parameters.json` beside it, or the dataset version.
   - ⚠️ The same runs also overwrite the workspace DB table `outliers_detected`, read by no pipeline
@@ -203,7 +203,7 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
   pyramid levels first.
 - **The external-source pipelines depend on `snt_dhis2_formatting`.** `snt_era5_climate_data`,
   `snt_map_extracts`, `snt_worldpop_extract` and `snt_healthcare_access` all fetch
-  `{CC}_shapes.geojson` from `DHIS2_DATASET_FORMATTED` first.
+  `{CC}_shapes.geojson` from `SNT_DHIS2_FORMATTED` first.
 - **`data/worldpop/rasters/` is a shared filesystem cache** across three pipelines, keyed on
   `{cc_lower}_pop_{year}_*.tif` — *lowercase* country code (the R7 exception). Don't rename them.
 - **Three parameter vocabularies for one concept** ("outliers removed") → check the target

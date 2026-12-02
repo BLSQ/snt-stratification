@@ -202,7 +202,7 @@ def snt_dhis2_reporting_rate_dataelement(
         check_outputs_generated(file_paths=expected_outputs, run_start_ts=run_start_ts)
 
         add_files_to_dataset(
-            dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_REPORTING_RATE"],
+            dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_REPORTING_RATE"],
             country_code=country_code,
             file_paths=[*expected_outputs, parameters_file],
         )
@@ -247,9 +247,12 @@ def resolve_routine_source(country_code: str, routine_data_choice: str, snt_conf
         If ``routine_data_choice`` is not a known choice.
     """
     routine_sources = {
-        "raw": ("DHIS2_DATASET_FORMATTED", f"{country_code}_routine.parquet"),
-        "imputed": ("DHIS2_OUTLIERS_IMPUTATION", f"{country_code}_routine_outliers_imputed.parquet"),
-        "outliers_removed": ("DHIS2_OUTLIERS_IMPUTATION", f"{country_code}_routine_outliers_removed.parquet"),
+        "raw": ("SNT_DHIS2_FORMATTED", f"{country_code}_routine.parquet"),
+        "imputed": ("SNT_DHIS2_OUTLIERS_IMPUTATION", f"{country_code}_routine_outliers_imputed.parquet"),
+        "outliers_removed": (
+            "SNT_DHIS2_OUTLIERS_IMPUTATION",
+            f"{country_code}_routine_outliers_removed.parquet",
+        ),
     }
     if routine_data_choice not in routine_sources:
         raise ValueError(f"Unknown routine data choice: {routine_data_choice}")

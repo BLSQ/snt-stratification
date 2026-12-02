@@ -1,6 +1,6 @@
 # SNT DHIS2 Outliers Imputation (PATH) Pipeline
 
-The **SNT DHIS2 Outliers Imputation (PATH)** pipeline flags unusually high values in the formatted DHIS2 routine data against a trimmed mean + *k* × SD threshold computed over each facility × indicator series, then un-flags likely stock-out periods and replaces the remaining outliers with the trimmed mean. It builds a detection table plus imputed and removed versions of the routine data, publishes them to **`DHIS2_OUTLIERS_IMPUTATION`**, optionally loads the detection table into the workspace database, and runs the PATH reporting notebook.
+The **SNT DHIS2 Outliers Imputation (PATH)** pipeline flags unusually high values in the formatted DHIS2 routine data against a trimmed mean + *k* × SD threshold computed over each facility × indicator series, then un-flags likely stock-out periods and replaces the remaining outliers with the trimmed mean. It builds a detection table plus imputed and removed versions of the routine data, publishes them to **`SNT_DHIS2_OUTLIERS_IMPUTATION`**, optionally loads the detection table into the workspace database, and runs the PATH reporting notebook.
 
 ## Parameters
 
@@ -21,7 +21,7 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
 2. **Configuration:** Create **`pipelines/snt_dhis2_outliers_imputation_path/`** and **`data/dhis2/outliers_imputation/`** if missing, then load and validate **`SNT_config.json`** and resolve **`COUNTRY_CODE`**.
 3. **Choose each notebook (before any runs):** For each of the two notebooks below, run **`custom/<notebook>`** if **`use_custom_notebooks`** is on and the file exists, else **`<notebook stem>_[COUNTRY_CODE].ipynb`** beside the generic notebook if it exists, else the generic notebook. Each notebook that is not the generic one logs a `[WARNING]`. With **`use_custom_notebooks`** on and no file in **`pipelines/snt_dhis2_outliers_imputation_path/custom/`** matching either name, the run stops with an `[ERROR]` before any notebook runs.
 4. **Detection and imputation:** Run **`snt_dhis2_outliers_imputation_path.ipynb`** with **`ROOT_PATH`** and **`DEVIATION_MEAN`**. The notebook:
-   1. Loads **`[COUNTRY_CODE]_routine.parquet`** from **`DHIS2_DATASET_FORMATTED`** and stops with an `[ERROR]` if it cannot be loaded or a configured indicator column is missing.
+   1. Loads **`[COUNTRY_CODE]_routine.parquet`** from **`SNT_DHIS2_FORMATTED`** and stops with an `[ERROR]` if it cannot be loaded or a configured indicator column is missing.
    2. Reshapes it to long format at **facility (`OU_ID`) × month (`PERIOD`) × `INDICATOR`**, completing every facility with all periods and indicators present in the data (added combinations have a missing `VALUE`), and removes rows duplicated on that key (first row kept; logged as a warning).
    3. Computes, **per `ADM1_ID` × `ADM2_ID` × `OU_ID` × `INDICATOR`, over the whole series**, the ceiling-rounded mean (**`MEAN_80`**) and SD (**`SD_80`**) of the positive values, after dropping the lowest 10% (rounded down) and the highest 10% (rounded up) of them (zeros and missing values are excluded, as more likely non-reporting than true zeros).
    4. **Flags** values above **`MEAN_80` + `DEVIATION_MEAN` × `SD_80`**. Values that cannot be evaluated (missing value or `SD_80`) are not flagged, nor are low counts: **`TEST`** or **`PRES`** below 50, **`CONF`** below 10.
@@ -30,7 +30,7 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
    7. **Imputation:** replaces each flagged value with its series' **`MEAN_80`**, then applies the **TEST/CONF reversal**: when the imputed `TEST` is below the imputed `CONF` of the same facility-month while the reported `TEST` was above the reported `CONF`, both are restored to their reported values and un-flagged, so they are not outliers in any output table (the number of reverted values is logged). **Removal:** sets the values still flagged after the reversal to missing.
    8. Writes the detected, imputed and removed tables with the standard outliers formatters from **`shared/r/snt_utils.r`** (see Outputs).
 5. **Output check:** Stop with an error if any of the three Parquet files is missing or was not rewritten during this run. All outliers imputation pipelines write the same file names, so this prevents publishing a file left by an earlier run of another method.
-6. **Publish:** Save **`[COUNTRY_CODE]_parameters.json`** and upload the three Parquet files plus the parameters file to **`DHIS2_OUTLIERS_IMPUTATION`** via **`add_files_to_dataset`**. A file that cannot be uploaded is skipped with a warning; the run continues.
+6. **Publish:** Save **`[COUNTRY_CODE]_parameters.json`** and upload the three Parquet files plus the parameters file to **`SNT_DHIS2_OUTLIERS_IMPUTATION`** via **`add_files_to_dataset`**. A file that cannot be uploaded is skipped with a warning; the run continues.
 7. **Database (only when `push_db`):** Replace the workspace database table **`outliers_detected`** with the contents of **`[COUNTRY_CODE]_routine_outliers_detected.parquet`**.
 8. **Reporting:** Run **`snt_dhis2_outliers_imputation_path_report.ipynb`** (or its custom or country version, chosen as in step 3). The notebook is a placeholder: it prints a line and reads no data.
 
@@ -38,11 +38,11 @@ With **`run_report_only`**, steps 4–7 are skipped: nothing is computed, publis
 
 ## Inputs
 
-* **`[COUNTRY_CODE]_routine.parquet`** on **`DHIS2_DATASET_FORMATTED`** (required): the notebook stops with an `[ERROR]` if it cannot be loaded or lacks a configured indicator column.
+* **`[COUNTRY_CODE]_routine.parquet`** on **`SNT_DHIS2_FORMATTED`** (required): the notebook stops with an `[ERROR]` if it cannot be loaded or lacks a configured indicator column.
 * **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for:
   * **`SNT_CONFIG.COUNTRY_CODE`**
   * **`DHIS2_DATA_DEFINITIONS.DHIS2_INDICATOR_DEFINITIONS`**: its keys are the indicators screened. They must include **`TEST`** and **`CONF`** (used by the epidemic check and the reversal; the notebook fails without them); **`PRES`** is used by the stock-out exception.
-  * **`SNT_DATASET_IDENTIFIERS`** (**`DHIS2_DATASET_FORMATTED`**, **`DHIS2_OUTLIERS_IMPUTATION`**)
+  * **`SNT_DATASET_IDENTIFIERS`** (**`SNT_DHIS2_FORMATTED`**, **`SNT_DHIS2_OUTLIERS_IMPUTATION`**)
 * **`pipelines/snt_dhis2_outliers_imputation_path/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 
@@ -60,7 +60,7 @@ With **`run_report_only`**, steps 4–7 are skipped: nothing is computed, publis
 
 No `.csv` twins are written.
 
-**Published to `DHIS2_OUTLIERS_IMPUTATION`** (not in report-only runs)
+**Published to `SNT_DHIS2_OUTLIERS_IMPUTATION`** (not in report-only runs)
 
 * **`[COUNTRY_CODE]_routine_outliers_detected.parquet`**
 * **`[COUNTRY_CODE]_routine_outliers_imputed.parquet`**
@@ -73,7 +73,7 @@ No `.csv` twins are written.
 
 > **Notes for the Data Analyst:**
 >
-> - **Last run wins:** all five outliers imputation pipelines publish the same three file names to **`DHIS2_OUTLIERS_IMPUTATION`** ([ADR 0002](../../docs/decisions/0002-alternative-methods-last-run-wins.md)). Downstream uses whichever ran last; check **`OUTLIER_METHOD`** or **`[COUNTRY_CODE]_parameters.json`** to see which method (and which **`DEVIATION_MEAN`**) produced the files.
+> - **Last run wins:** all five outliers imputation pipelines publish the same three file names to **`SNT_DHIS2_OUTLIERS_IMPUTATION`** ([ADR 0002](../../docs/decisions/0002-alternative-methods-last-run-wins.md)). Downstream uses whichever ran last; check **`OUTLIER_METHOD`** or **`[COUNTRY_CODE]_parameters.json`** to see which method (and which **`DEVIATION_MEAN`**) produced the files.
 > - **Detection table** (long format, one row per facility × month × indicator, including the combinations added when completing the series; rows sorted by `ADM1_ID`, `ADM2_ID`, `OU_ID`, `INDICATOR`, `PERIOD`), columns in order:
 >   - **`PERIOD`** (integer, `YYYYMM`), **`YEAR`**, **`MONTH`** (integer), **`DATE`** (date, first day of the month)
 >   - **`ADM1_NAME`**, **`ADM1_ID`**, **`ADM2_NAME`**, **`ADM2_ID`**, **`OU_ID`**, **`OU_NAME`** (character; names unchanged from the routine data), **`INDICATOR`** (character)

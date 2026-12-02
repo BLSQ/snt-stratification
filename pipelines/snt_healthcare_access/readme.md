@@ -6,7 +6,7 @@ The **SNT Healthcare Access** pipeline estimates, for each **ADM2**, the share o
 
 * **`input_fosa_file`** (File, Optional):
   * **Name:** Optional FOrmation SAnitaire (FOSA) location file (.csv)
-  * **Description:** Health facility coordinates to use instead of the DHIS2 pyramid. The notebook uses it only if it exists, has a **`.csv`** extension, is readable, and has numeric **`LATITUDE`** and **`LONGITUDE`** columns (names matched case-insensitively); otherwise it logs the reason and uses **`[COUNTRY_CODE]_pyramid.parquet`** from **`DHIS2_DATASET_FORMATTED`**.
+  * **Description:** Health facility coordinates to use instead of the DHIS2 pyramid. The notebook uses it only if it exists, has a **`.csv`** extension, is readable, and has numeric **`LATITUDE`** and **`LONGITUDE`** columns (names matched case-insensitively); otherwise it logs the reason and uses **`[COUNTRY_CODE]_pyramid.parquet`** from **`SNT_DHIS2_FORMATTED`**.
   * **Default:** `None` (use the DHIS2 pyramid).
 
 * **`wpop_year`** (Integer, Required):
@@ -22,7 +22,7 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
 2. **Sync the R half (every run, report-only included):** Copy each **`code/*.ipynb`**, **`reporting/*.ipynb`** and **`utils/*.r`** of this pipeline version to **`pipelines/snt_healthcare_access/`** in the workspace, when the workspace copy is missing or its sha256 differs. A replaced copy is first moved to **`archive/self_sync/<UTC stamp>/pipelines/snt_healthcare_access/<path>`**, with a `[WARNING]` naming it. Nothing is deleted; **`custom/`**, and any **`*_[COUNTRY_CODE].ipynb`** variant that is not in this pipeline version, are never touched. If the sync fails, the run stops with an `[ERROR]`.
 3. **Configuration:** Load and validate **`SNT_config.json`** and resolve **`COUNTRY_CODE`**.
 4. **Choose each notebook (before any runs):** For each of the two notebooks below, run **`custom/<notebook>`** if **`use_custom_notebooks`** is on and the file exists, else **`<notebook stem>_[COUNTRY_CODE].ipynb`** beside the generic notebook if it exists, else the generic notebook. Each notebook that is not the generic one logs a `[WARNING]`. With **`use_custom_notebooks`** on and no file in **`pipelines/snt_healthcare_access/custom/`** matching either name, the run stops with an `[ERROR]` before any notebook runs.
-5. **Check the shapes:** Load **`[COUNTRY_CODE]_shapes.geojson`** from **`DHIS2_DATASET_FORMATTED`**, drop units with missing or empty geometry, and stop the run if none remain.
+5. **Check the shapes:** Load **`[COUNTRY_CODE]_shapes.geojson`** from **`SNT_DHIS2_FORMATTED`**, drop units with missing or empty geometry, and stop the run if none remain.
 6. **Save the parameters:** Write **`[COUNTRY_CODE]_parameters.json`** to **`data/healthcare_access/`**, before the computation runs.
 7. **Population raster:** Use **`data/worldpop/rasters/[country_code]_pop_[wpop_year]_CN_100m_*.tif`** (lowercase country code) if present, else download it from WorldPop into that folder. Stop the run if it cannot be retrieved.
 8. **Compute:** Run **`snt_healthcare_access.ipynb`** with **`INPUT_FOSA_FILE`** (the upload's path, or `None`) and **`WORLDPOP_YEAR`**. The notebook:
@@ -38,13 +38,13 @@ With **`run_report_only`**, steps 6–9 are skipped: nothing is computed, saved 
 
 ## Inputs
 
-* **`[COUNTRY_CODE]_shapes.geojson`** on **`DHIS2_DATASET_FORMATTED`** (required; written by **`snt_dhis2_formatting`**): the ADM2 polygons, read by `pipeline.py`, the computation and the report notebook.
-* **Facility coordinates** (required, one of): the **`input_fosa_file`** upload, or **`[COUNTRY_CODE]_pyramid.parquet`** on **`DHIS2_DATASET_FORMATTED`** (columns **`LATITUDE`**, **`LONGITUDE`**, and **`CLOSED_DATE`** if present).
+* **`[COUNTRY_CODE]_shapes.geojson`** on **`SNT_DHIS2_FORMATTED`** (required; written by **`snt_dhis2_formatting`**): the ADM2 polygons, read by `pipeline.py`, the computation and the report notebook.
+* **Facility coordinates** (required, one of): the **`input_fosa_file`** upload, or **`[COUNTRY_CODE]_pyramid.parquet`** on **`SNT_DHIS2_FORMATTED`** (columns **`LATITUDE`**, **`LONGITUDE`**, and **`CLOSED_DATE`** if present).
 * **`data/worldpop/rasters/[country_code]_pop_[YEAR]_CN_100m_*.tif`** on the workspace filesystem: a raster cache shared with **`snt_worldpop_extract`** and **`snt_map_extracts`**. Downloaded from WorldPop when missing (computation only; the report never downloads).
 * **`data/dhis2/extracts_raw/organisation_unit_groups/NER_organisation_unit_groups.parquet`** on the workspace filesystem (optional, **NER** only).
 * **`[COUNTRY_CODE]_parameters.json`** on **`SNT_HEALTHCARE_ACCESS`** (optional), read by the report to label the facility source ("DHIS2" when it has no **`INPUT_FOSA_FILE`**).
 * **`data/healthcare_access/[COUNTRY_CODE]_population_covered_health.parquet`** and the two **`.gpkg`** files under **`pipelines/snt_healthcare_access/intermediate_results/`** on the workspace filesystem, read by the report.
-* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`SNT_CONFIG.COUNTRY_CODE`**, **`SNT_CONFIG.ANALYTICS_ORG_UNITS_LEVEL`** (NER filters only) and **`SNT_DATASET_IDENTIFIERS`** (**`DHIS2_DATASET_FORMATTED`**, **`SNT_HEALTHCARE_ACCESS`**).
+* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`SNT_CONFIG.COUNTRY_CODE`**, **`SNT_CONFIG.ANALYTICS_ORG_UNITS_LEVEL`** (NER filters only) and **`SNT_DATASET_IDENTIFIERS`** (**`SNT_DHIS2_FORMATTED`**, **`SNT_HEALTHCARE_ACCESS`**).
 * **`pipelines/snt_healthcare_access/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 

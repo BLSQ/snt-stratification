@@ -21,8 +21,8 @@ from snt_lib.snt_pipeline_utils import (
     "pop_source",
     name="Population source",
     help=(
-        "Choose the source of the population data. DHIS2 (DHIS2_DATASET_FORMATTED dataset) "
-        "or User-provided (SNT_POPULATION_USER_PROVIDED dataset)."
+        "Choose the source of the population data. DHIS2 (SNT_DHIS2_FORMATTED dataset) "
+        "or User-provided (SNT_POP_USER_PROVIDED dataset)."
     ),
     type=str,
     default="DHIS2",
@@ -202,7 +202,7 @@ def snt_dhis2_population_transformation(
     Loads the population of the selected source (DHIS2 or user-provided), validates the inputs and
     runs the transformation notebook: optional scaling to a reference total, disaggregations from
     proportion parameters and/or a CSV file, and growth projections. The outputs are published to
-    DHIS2_POPULATION_TRANSFORMATION and the reporting notebook is executed.
+    SNT_DHIS2_POP_TRANSFORMATION and the reporting notebook is executed.
     """
     # set paths
     snt_root_path = Path(workspace.files_path)
@@ -336,7 +336,7 @@ def snt_dhis2_population_transformation(
         try:
             add_files_to_dataset(
                 dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get(
-                    "DHIS2_POPULATION_TRANSFORMATION", None
+                    "SNT_DHIS2_POP_TRANSFORMATION", None
                 ),
                 country_code=country_code,
                 file_paths=[*expected_outputs, params_file],
@@ -409,9 +409,9 @@ def resolve_population_dataset(snt_config: dict, population_selection: str) -> s
         KeyError: If the matching dataset identifier is missing from SNT_DATASET_IDENTIFIERS.
     """
     if population_selection == "DHIS2":
-        return snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_FORMATTED"]
+        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_FORMATTED"]
     if population_selection == "User-provided":
-        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_POPULATION_USER_PROVIDED"]
+        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_POP_USER_PROVIDED"]
     raise ValueError(f"Unknown population selection: {population_selection}")
 
 

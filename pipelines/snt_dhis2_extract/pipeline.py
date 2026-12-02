@@ -223,7 +223,7 @@ def snt_dhis2_extract(
             raise
 
         files_ready = add_files_to_dataset_for_extracts_task(
-            dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("DHIS2_DATASET_EXTRACTS", None),
+            dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("SNT_DHIS2_EXTRACTS", None),
             country_code=country_code,
             org_unit_level=snt_config_dict["SNT_CONFIG"].get("ANALYTICS_ORG_UNITS_LEVEL", None),
             file_paths=[

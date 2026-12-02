@@ -77,9 +77,9 @@ get_population_source_subtitle <- function(source_dataset_id, config_json) {
     dataset_ids <- config_json$SNT_DATASET_IDENTIFIERS
     source_label <- if (is.null(source_dataset_id)) {
         "inconnue"
-    } else if (identical(source_dataset_id, dataset_ids$DHIS2_DATASET_FORMATTED)) {
+    } else if (identical(source_dataset_id, dataset_ids$SNT_DHIS2_FORMATTED)) {
         "DHIS2"
-    } else if (identical(source_dataset_id, dataset_ids$SNT_POPULATION_USER_PROVIDED)) {
+    } else if (identical(source_dataset_id, dataset_ids$SNT_POP_USER_PROVIDED)) {
         "population fournie par l'utilisateur"
     } else {
         source_dataset_id
