@@ -183,7 +183,12 @@ prepare_disaggregated_indicators <- function(dhis2_routine, DISAGGREGATION_SELEC
       missing_cols <- setdiff(target_colnames, colnames(dhis2_routine))
       log_msg(glue::glue("Indicator Disaggregation: Disaggregation on '{DISAGGREGATION_SELECTION}' failed."), "warning")
       log_msg(glue::glue("Indicator Disaggregation: Missing columns in routine dataset: {paste(missing_cols, collapse = ', ')}"), "warning")
-      msg <- glue::glue("[ERROR] 🛑 Indicator Disaggregation: Required columns for disaggregation '{DISAGGREGATION_SELECTION}' are missing.")  
+      msg <- glue::glue(
+        "[ERROR] 🛑 Indicator Disaggregation: Required columns for disaggregation '{DISAGGREGATION_SELECTION}' ",
+        "are missing from the routine data: {paste(missing_cols, collapse = ', ')}. ",
+        "Define them under DHIS2_DATA_DEFINITIONS.DHIS2_INDICATOR_DEFINITIONS in SNT_config.json and re-run ",
+        "the DHIS2 pipelines from the extraction, or run without a population group."
+      )
       stop(msg)
     }
   } else {
@@ -196,28 +201,55 @@ prepare_disaggregated_indicators <- function(dhis2_routine, DISAGGREGATION_SELEC
 
 #' Select the population column matching the disaggregation
 #'
-#' When `DISAGGREGATED_INDICATORS_FOUND` is TRUE, copies `POP_{DISAGGREGATION_SELECTION}` into
-#' `POPULATION` and sets the global `POPULATION_SELECTION` to that column name. Stops the run if
-#' the column is not in the population data. When FALSE, the data is returned unchanged and its
-#' existing `POPULATION` column is used.
+#' When `DISAGGREGATED_INDICATORS_FOUND` is TRUE, copies the population column of the selected
+#' group into `POPULATION` and sets the global `POPULATION_SELECTION` to that column name. When
+#' FALSE, the data is returned unchanged and its existing `POPULATION` column is used.
+#'
+#' The column is looked up in an explicit map of the supported groups, so an unknown group stops
+#' with a clear message instead of a missing column. The map: `UNDER_5` -> `POP_UNDER_5`,
+#' `PREGNANT_WOMEN` -> `POP_PREGNANT_WOMEN`; the suffix is the same in the indicator and population
+#' names (ADR 0051). Stops the run with `[ERROR]` if the suffix is not in the map, or if its column
+#' is not in the population data.
 #'
 #' @param dhis2_population_adm2 Data frame. ADM2 x yearly population.
 #' @param DISAGGREGATED_INDICATORS_FOUND Logical. Whether disaggregated indicators were mapped.
-#' @param DISAGGREGATION_SELECTION Character or NULL. Population group, e.g. "UNDER_5".
+#' @param DISAGGREGATION_SELECTION Character or NULL. Suffix of the population group,
+#'   "UNDER_5" or "PREGNANT_WOMEN".
 #' @return Data frame. `dhis2_population_adm2`, with `POPULATION` set from the selected column.
 #' @export
 select_population_column <- function(dhis2_population_adm2, DISAGGREGATED_INDICATORS_FOUND, DISAGGREGATION_SELECTION) {
-  if (DISAGGREGATED_INDICATORS_FOUND) { 
-      POPULATION_SELECTION <<- paste0("POP_", DISAGGREGATION_SELECTION) # GP: Make this a global var so it can be used downstream
-      if (POPULATION_SELECTION %in% colnames(dhis2_population_adm2)) {   
+  if (DISAGGREGATED_INDICATORS_FOUND) {
+      population_columns <- c(
+        UNDER_5 = "POP_UNDER_5",
+        PREGNANT_WOMEN = "POP_PREGNANT_WOMEN"
+      )
+      if (!DISAGGREGATION_SELECTION %in% names(population_columns)) {
+          msg <- glue::glue(
+            "[ERROR] 🛑 Population Disaggregation: no population column is known for the group ",
+            "'{DISAGGREGATION_SELECTION}'. Known groups: {paste(names(population_columns), collapse = ', ')}. ",
+            "Add it to the map in select_population_column()."
+          )
+          log_msg(msg, "error")
+          stop(msg)
+      }
+      POPULATION_SELECTION <<- unname(population_columns[[DISAGGREGATION_SELECTION]]) # GP: Make this a global var so it can be used downstream
+      if (POPULATION_SELECTION %in% colnames(dhis2_population_adm2)) {
         # The selected column is assigned to POPULATION col so that later code can use it generically
         dhis2_population_adm2$POPULATION <- dhis2_population_adm2[[POPULATION_SELECTION]]
         log_msg(glue::glue(
             "Population Disaggregation: Column '{POPULATION_SELECTION}' selected as population values, 
             and renamed to 'POPULATION'."))
       } else {
-          log_msg(glue::glue("Population Disaggregation: Column '{POPULATION_SELECTION}' not found in Population dataset!"), "error")
-          stop(glue::glue("Population Disaggregation: Column '{POPULATION_SELECTION}' not found in Population dataset!"))
+          msg <- glue::glue(
+            "[ERROR] 🛑 Population Disaggregation: Column '{POPULATION_SELECTION}' not found in the population ",
+            "data chosen by 'Population data selection'. For DHIS2, define it under ",
+            "DHIS2_DATA_DEFINITIONS.POPULATION_INDICATOR_DEFINITIONS in SNT_config.json and re-run the DHIS2 ",
+            "extraction and formatting; for Population-transformed, give its proportion to ",
+            "snt_dhis2_population_transformation; for User-provided, add the column to the file. ",
+            "Or run without a population group."
+          )
+          log_msg(msg, "error")
+          stop(msg)
       }
   }
   # IMPORTANT: Return the modified dataframe back to the global environment!
