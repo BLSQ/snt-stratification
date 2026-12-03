@@ -306,10 +306,12 @@ pre-release, on **the exact commit of that rc**. Don't untick "pre-release" on t
    ([ADR 0045](../../../docs/decisions/0045-how-the-new-templates-are-published.md)). The push jobs
    wait in the `templates` environment until @sPuntinG approves the run: on the run page, **Review
    deployments** → tick `templates` → **Approve and deploy**
-   ([ADR 0050](../../../docs/decisions/0050-merge-and-release-restricted-in-github.md)). Expect every
-   job green; re-run a failed one alone ("Re-run failed jobs"). A pipeline new since the last
-   release fails until it is published as a template by hand once. A `push_templates` run nobody
-   meant to start (a release unticked from "pre-release" by mistake) is **Reject**ed there.
+   ([ADR 0050](../../../docs/decisions/0050-merge-and-release-restricted-in-github.md)). One approval
+   covers only the jobs waiting at that moment and the 25 jobs arrive in batches, so **repeat it until
+   no job shows "Waiting for review"**. Expect every job green; re-run a failed one alone ("Re-run
+   failed jobs"). A pipeline new since the last release fails until it is published as a template by
+   hand once. A `push_templates` run nobody meant to start (a release unticked from "pre-release" by
+   mistake) is stopped with **Cancel workflow**, which also stops the jobs still waiting.
 3. **Same files as the rc.** Download both manifests into separate folders. Their `files` must be
    equal, and only `version` may differ:
    ```bash
