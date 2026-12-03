@@ -58,7 +58,7 @@ calling each other.
 | Scheduler / DAG engine | **deliberate** ([ADR 0001](docs/decisions/0001-no-dag-engine.md)) | Nothing enforces run order; pipelines may run against stale upstreams |
 | dbt | **permanent** | Analytics are R, not SQL |
 | Tests for the SNT pipelines and webapps | **debt** | `pytest` covers only the bootstrap pipelines, contracts and `tools/`. Verify by reading; say what you could not verify |
-| CI that deploys | **partial** (templates only) | [`ci.yaml`](.github/workflows/ci.yaml) checks each PR and push to `main` (ruff, pytest, R1/R2, links, registry, Explorer list); [`release.yaml`](.github/workflows/release.yaml) attaches the manifest and assets to a GitHub release; [`push_templates.yaml`](.github/workflows/push_templates.yaml) publishes template versions to `snt-templates` on each full release or by hand ([ADR 0045](docs/decisions/0045-how-the-new-templates-are-published.md)); nothing pushes into a country workspace |
+| CI that deploys | **partial** (templates only) | [`ci.yaml`](.github/workflows/ci.yaml) checks each PR and push to `main` (ruff, pytest, R1/R2, links, registry, Explorer list); [`release.yaml`](.github/workflows/release.yaml) attaches the manifest and assets to a GitHub release; [`push_templates.yaml`](.github/workflows/push_templates.yaml) publishes template versions to `snt-templates` on each full release or by hand, once approved in the `templates` environment ([ADR 0045](docs/decisions/0045-how-the-new-templates-are-published.md), [0049](docs/decisions/0049-merge-and-release-restricted-in-github.md)); nothing pushes into a country workspace |
 | Full local runtime | **debt** | R runs on the workspace kernel — [`dev/README.md`](dev/README.md) |
 
 ---

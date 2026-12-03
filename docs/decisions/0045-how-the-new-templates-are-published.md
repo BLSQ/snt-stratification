@@ -1,7 +1,7 @@
 # 0045. How the new templates are published
 
 Date: 2026-11-18
-Status: Accepted (amends [0040](0040-templates-kept-alongside-the-deployer.md), [0041](0041-new-templates-publishing-workspace.md) and [0042](0042-bootstrap-pipelines-as-templates-on-release.md))
+Status: Accepted (amends [0040](0040-templates-kept-alongside-the-deployer.md), [0041](0041-new-templates-publishing-workspace.md) and [0042](0042-bootstrap-pipelines-as-templates-on-release.md); amended by [0049](0049-merge-and-release-restricted-in-github.md): each run waits for approval, and `OH_TEMPLATES_TOKEN` is a secret of the `templates` environment)
 
 ## Context
 

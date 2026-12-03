@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Revision** | `0.1` — first draft, names not yet filled in |
-| **Last updated** | **2026-08-31** |
+| **Revision** | `0.2` — who can merge to `main` is now enforced; pipeline names not yet filled in |
+| **Last updated** | **2026-12-03** |
 | **Status** | 🚧 **Placeholder.** Every `Responsible` cell is `_TBD_`. See [BACKLOG DOC-4](BACKLOG.md#doc-4). |
 | **Owner** | @sPuntinG |
 
@@ -23,9 +23,23 @@ Companion documents: [`../README.md`](../README.md) (start here) ·
 member.** For a change to a pipeline's analytics, that reviewer should be the person listed for
 that pipeline in [§2](#2-pipeline-responsibilities).
 
-This is a **convention, not an enforced rule**. Nothing in GitHub blocks an unreviewed merge, and
-there is no `CODEOWNERS` file — one was drafted and the team decided against it
-([ADR 0005](decisions/0005-no-codeowners.md)). So the convention holds only because people follow it. Two consequences worth stating:
+**What GitHub enforces** ([ADR 0049](decisions/0049-merge-and-release-restricted-in-github.md)):
+
+| Action | Who can do it |
+|---|---|
+| Merge a PR into `main` (CI green) | @sPuntinG, @EstebanMontandon; @bramj as backup when both are away |
+| Push to `main` directly | @sPuntinG only |
+| Force-push to `main`, delete it | Nobody, except @sPuntinG, who should not |
+| Cut a pre-release (`v0.x.y`, `vX.Y.Z-rc.N`) | Anyone with write access |
+| Cut a full release (`vX.Y.Z`) | @sPuntinG |
+| Let `push_templates` publish template versions | @sPuntinG approves each run |
+
+Anyone else opens a PR and asks one of the three to review and merge it.
+
+The **domain reviewer** is still a **convention, not an enforced rule**: there is no `CODEOWNERS`
+file — one was drafted and the team decided against it
+([ADR 0005](decisions/0005-no-codeowners.md)) — and whoever merges is not always the person who
+knows the method. So it holds only because people follow it. Two consequences worth stating:
 
 - **The burden is on the author.** Requesting the right reviewer is your job, not the reviewer's.
 - **Silence is not approval.** If nobody with context has read a change to `pipelines/*/code/` or
