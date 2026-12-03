@@ -199,7 +199,9 @@ versions appear.
 Run 3.6–3.8 **before** 3.9, because the chain's report files show up as `untracked`.
 
 **3.6 Checker, verification mode.** Run `snt-workspace-checker` with Target release tag **empty**,
-then download `snt_status/status_latest.json`. **Expected:** `mode` `verification`, target `<tag>`
+then download its report:
+`python3 .claude/skills/release/workspace_fetch.py file <candidate slug> snt_status/status_latest.json ignore/<tag>_verification`.
+**Expected:** `mode` `verification`, target `<tag>`
 read from the marker, `match` on all E entries, `errors` empty.
 
 **3.7 Checker, attribution mode** (Target release tag `none`). Attribution leaves pre-releases out
@@ -258,12 +260,14 @@ its two workspaces, with that country's connection and periods.
   workspaces. Check that its slug equals `SNT_DHIS2_EXTRACTS` in the config and that neither
   workspace has a local copy of its own. Record that the extract went unverified.
 
-**3.10 Compare the outputs**, country by country. In each workspace, open JupyterHub → new Python notebook, paste all of
-[`dataset_summary.py`](dataset_summary.py) into one cell and run it. Then download
-`snt_compare/<slug>_summary.json` into `ignore/<tag>_verification/` (git-ignored). From the repo
-root:
+**3.10 Compare the outputs**, country by country. Summarise each workspace from this machine with
+[`workspace_fetch.py`](workspace_fetch.py). It uses the token that `openhexa workspaces add` saved,
+and writes only names, counts and hashes. From the repo root, in the `snt-stratification` conda
+environment:
 ```bash
-python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<baseline slug>_summary.json ignore/<tag>_verification/<candidate slug>_summary.json
+python3 .claude/skills/release/workspace_fetch.py summary <baseline slug> final ignore/<tag>_verification
+python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> final ignore/<tag>_verification
+python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<baseline slug>__final_summary.json ignore/<tag>_verification/<candidate slug>__final_summary.json
 ```
 **Pass** means every `FAIL` line and every `content differs` line is explained by a change in §1.3.
 A difference in a pipeline the release did not change, downstream ones included, is a finding.
