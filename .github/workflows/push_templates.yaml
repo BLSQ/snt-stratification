@@ -17,7 +17,11 @@
 # pipelines: checks the tag (manual run), then lists the pipelines from pipelines/registry.json at
 #            that tag, so no hand-written per-pipeline list or path filter can go stale.
 # push:      one matrix job per pipeline; one failed push does not stop the others and can be
-#            re-run alone ("Re-run failed jobs").
+#            re-run alone ("Re-run failed jobs"). Runs in the GitHub environment "templates": every
+#            run waits until a required reviewer approves it ("Review deployments" on the run page,
+#            one approval for all its jobs). The environment holds the OH_TEMPLATES_TOKEN secret and
+#            accepts only runs from main or a v* tag, so a workflow edited on another branch cannot
+#            read it.
 #
 # Read R5 first: every push from the publishing workspace publishes a template version. A pipeline
 # new to the registry must be pushed and published as a template by hand once before this workflow
@@ -89,6 +93,9 @@ jobs:
     needs: pipelines
     name: push ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # Waits for a required reviewer's approval before anything is pushed. OH_TEMPLATES_TOKEN is an
+    # environment secret, given only to runs from main or a v* tag (see the header).
+    environment: templates
     strategy:
       fail-fast: false
       matrix:
