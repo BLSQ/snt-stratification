@@ -181,8 +181,6 @@ prepare_disaggregated_indicators <- function(dhis2_routine, DISAGGREGATION_SELEC
       DISAGGREGATED_INDICATORS_FOUND <<- TRUE 
     } else {
       missing_cols <- setdiff(target_colnames, colnames(dhis2_routine))
-      log_msg(glue::glue("Indicator Disaggregation: Disaggregation on '{DISAGGREGATION_SELECTION}' failed."), "warning")
-      log_msg(glue::glue("Indicator Disaggregation: Missing columns in routine dataset: {paste(missing_cols, collapse = ', ')}"), "warning")
       msg <- glue::glue(
         "[ERROR] 🛑 Indicator Disaggregation: Required columns for disaggregation '{DISAGGREGATION_SELECTION}' ",
         "are missing from the routine data: {paste(missing_cols, collapse = ', ')}. ",
@@ -229,7 +227,6 @@ select_population_column <- function(dhis2_population_adm2, DISAGGREGATED_INDICA
             "'{DISAGGREGATION_SELECTION}'. Known groups: {paste(names(population_columns), collapse = ', ')}. ",
             "Add it to the map in select_population_column()."
           )
-          log_msg(msg, "error")
           stop(msg)
       }
       POPULATION_SELECTION <<- unname(population_columns[[DISAGGREGATION_SELECTION]]) # GP: Make this a global var so it can be used downstream
@@ -248,7 +245,6 @@ select_population_column <- function(dhis2_population_adm2, DISAGGREGATED_INDICA
             "snt_dhis2_population_transformation; for User-provided, add the column to the file. ",
             "Or run without a population group."
           )
-          log_msg(msg, "error")
           stop(msg)
       }
   }
