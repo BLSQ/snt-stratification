@@ -74,10 +74,10 @@
       "TEST_UNDER_5": [],
       "CONF_UNDER_5": [],
       "PRES_UNDER_5": [],
-      "SUSP_PREGNANT_WOMAN": [],
-      "TEST_PREGNANT_WOMAN": [],
-      "CONF_PREGNANT_WOMAN": [],
-      "PRES_PREGNANT_WOMAN": []
+      "SUSP_PREGNANT_WOMEN": [],
+      "TEST_PREGNANT_WOMEN": [],
+      "CONF_PREGNANT_WOMEN": [],
+      "PRES_PREGNANT_WOMEN": []
     },
     "DHIS2_REPORTING_RATES": {
       "REPORTING_DATASETS": [

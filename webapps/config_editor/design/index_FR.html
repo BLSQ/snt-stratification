@@ -1052,14 +1052,23 @@
             ["TEST_UNDER_5", "", ""],
             ["CONF_UNDER_5", "", ""],
             ["PRES_UNDER_5", "", ""],
-            ["SUSP_PREGNANT_WOMAN", "", ""],
-            ["TEST_PREGNANT_WOMAN", "", ""],
-            ["CONF_PREGNANT_WOMAN", "", ""],
-            ["PRES_PREGNANT_WOMAN", "", ""],
+            ["SUSP_PREGNANT_WOMEN", "", ""],
+            ["TEST_PREGNANT_WOMEN", "", ""],
+            ["CONF_PREGNANT_WOMEN", "", ""],
+            ["PRES_PREGNANT_WOMEN", "", ""],
           ],
         },
       ];
       const IND_KEYS = IND_GROUPS.flatMap((g) => g.keys.map((k) => k[0]));
+      /* Indicator keys renamed in the contract; a draft written before the
+         rename is read back under the new name (ADR on the pregnant-women
+         spelling). */
+      const LEGACY_IND_KEYS = {
+        SUSP_PREGNANT_WOMAN: "SUSP_PREGNANT_WOMEN",
+        TEST_PREGNANT_WOMAN: "TEST_PREGNANT_WOMEN",
+        CONF_PREGNANT_WOMAN: "CONF_PREGNANT_WOMEN",
+        PRES_PREGNANT_WOMAN: "PRES_PREGNANT_WOMEN",
+      };
       const LOSS = Object.fromEntries(
         IND_GROUPS.flatMap((g) => g.keys)
           .filter((k) => k[2])
@@ -1556,8 +1565,11 @@
               : typeof v === "string"
                 ? [v]
                 : [];
-            if (IND_KEYS.includes(k)) s.ind[k] = list;
-            else s.extra[k] = list;
+            const key = LEGACY_IND_KEYS[k] || k;
+            if (IND_KEYS.includes(key)) {
+              /* A draft may hold both spellings: keep the one with ids. */
+              if (list.length || !s.ind[key].length) s.ind[key] = list;
+            } else s.extra[k] = list;
           },
         );
         const rr = dd.DHIS2_REPORTING_RATES || {};
@@ -1756,7 +1768,7 @@
               if (bare.has(de))
                 W(
                   `DHIS2_INDICATOR_DEFINITIONS.${k}`,
-                  `${de} inclut déjà toutes les combinaisons de catégories de cet élément de données. Ajouter ${u} compte cette tranche deux fois. Gardez l'UID seul pour le total, et placez la tranche sous une clé *_UNDER_5 / *_PREGNANT_WOMAN.`,
+                  `${de} inclut déjà toutes les combinaisons de catégories de cet élément de données. Ajouter ${u} compte cette tranche deux fois. Gardez l'UID seul pour le total, et placez la tranche sous une clé *_UNDER_5 / *_PREGNANT_WOMEN.`,
                 );
             });
           /* W5 — hand-enumerated lists */
@@ -1792,7 +1804,7 @@
          until EXTERNAL_CHECKS item 1 is answered. ---- */
         [
           ["UNDER_5", "les moins de 5 ans"],
-          ["PREGNANT_WOMAN", "les femmes enceintes"],
+          ["PREGNANT_WOMEN", "les femmes enceintes"],
         ].forEach(([sel, label]) => {
           const grp = ["SUSP", "PRES", "TEST", "CONF"].map(
             (p) => `${p}_${sel}`,
