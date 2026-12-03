@@ -1,4 +1,4 @@
-# 0049. Merging to `main`, full releases and template publishing are restricted in GitHub
+# 0050. Merging to `main`, full releases and template publishing are restricted in GitHub
 
 Date: 2026-12-03
 Status: Accepted (amends [0005](0005-no-codeowners.md) and [0045](0045-how-the-new-templates-are-published.md))

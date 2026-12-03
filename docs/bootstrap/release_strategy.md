@@ -74,7 +74,7 @@ Two things that are easy to get wrong:
 ### Who can release and publish templates
 
 Three more settings decide who merges, who cuts a full release and who lets templates publish
-([ADR 0049](../decisions/0049-merge-and-release-restricted-in-github.md); who they name:
+([ADR 0050](../decisions/0050-merge-and-release-restricted-in-github.md); who they name:
 [`OWNERSHIP.md` §1](../OWNERSHIP.md#1-the-review-convention)). Recreate them with a recreated
 repository:
 

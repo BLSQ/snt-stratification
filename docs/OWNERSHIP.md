@@ -23,7 +23,7 @@ Companion documents: [`../README.md`](../README.md) (start here) ·
 member.** For a change to a pipeline's analytics, that reviewer should be the person listed for
 that pipeline in [§2](#2-pipeline-responsibilities).
 
-**What GitHub enforces** ([ADR 0049](decisions/0049-merge-and-release-restricted-in-github.md)):
+**What GitHub enforces** ([ADR 0050](decisions/0050-merge-and-release-restricted-in-github.md)):
 
 | Action | Who can do it |
 |---|---|

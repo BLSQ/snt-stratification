@@ -22,7 +22,7 @@ in the pipeline zip ([ADR 0039](../docs/decisions/0039-docs-placement-rule.md)).
   for that pipeline — [`docs/OWNERSHIP.md`](../docs/OWNERSHIP.md#2-pipeline-responsibilities).
   Convention only: GitHub limits who can merge, not who reviews
   ([ADR 0005](../docs/decisions/0005-no-codeowners.md),
-  [0049](../docs/decisions/0049-merge-and-release-restricted-in-github.md)).
+  [0050](../docs/decisions/0050-merge-and-release-restricted-in-github.md)).
 
 ## Parameters injected from `pipeline.py` (R11, R12)
 
