@@ -2,7 +2,7 @@
     "POPULATION": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -42,7 +42,7 @@
     "POP_UNDER_5": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -80,7 +80,7 @@
     "POP_PREGNANT_WOMEN": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -118,7 +118,7 @@
     "POP_0_1_Y": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -156,7 +156,7 @@
     "POP_1_2_Y": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -194,7 +194,7 @@
     "POP_5_10_Y": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -232,7 +232,7 @@
     "POP_5_36_M": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -270,7 +270,7 @@
     "POP_50_PLUS": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_DATASET_FORMATTED",
+                "NAME": "SNT_DHIS2_FORMATTED",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -308,7 +308,7 @@
     "POPULATION_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -348,7 +348,7 @@
     "POP_UNDER_5_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -386,7 +386,7 @@
     "POP_PREGNANT_WOMEN_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -424,7 +424,7 @@
     "POP_0_1_Y_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -462,7 +462,7 @@
     "POP_1_2_Y_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -500,7 +500,7 @@
     "POP_5_10_Y_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -538,7 +538,7 @@
     "POP_5_36_M_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -576,7 +576,7 @@
     "POP_50_PLUS_TRANSFORMED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_POPULATION_TRANSFORMATION",
+                "NAME": "SNT_DHIS2_POP_TRANSFORMATION",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_population.csv",
@@ -614,7 +614,7 @@
     "REPORTING_RATE_DATAELEMENT": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_REPORTING_RATE",
+                "NAME": "SNT_DHIS2_REPORTING_RATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_reporting_rate_dataelement_yearly.csv",
@@ -652,7 +652,7 @@
     "REPORTING_RATE_DATASET": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_REPORTING_RATE",
+                "NAME": "SNT_DHIS2_REPORTING_RATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_reporting_rate_dataset_yearly.csv",
@@ -690,7 +690,7 @@
     "POPULATION_INCIDENCE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_INCIDENCE",
+                "NAME": "SNT_DHIS2_INCIDENCE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_incidence.csv",
@@ -730,7 +730,7 @@
     "INCIDENCE_CRUDE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_INCIDENCE",
+                "NAME": "SNT_DHIS2_INCIDENCE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_incidence.csv",
@@ -770,7 +770,7 @@
     "INCIDENCE_ADJ_TESTING": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_INCIDENCE",
+                "NAME": "SNT_DHIS2_INCIDENCE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_incidence.csv",
@@ -810,7 +810,7 @@
     "INCIDENCE_ADJ_REPORTING": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_INCIDENCE",
+                "NAME": "SNT_DHIS2_INCIDENCE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_incidence.csv",
@@ -850,7 +850,7 @@
     "INCIDENCE_ADJ_CARESEEKING": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_INCIDENCE",
+                "NAME": "SNT_DHIS2_INCIDENCE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_incidence.csv",
@@ -890,7 +890,7 @@
     "TEST_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -929,7 +929,7 @@
     "SUSP_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -968,7 +968,7 @@
     "MALTREAT_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1007,7 +1007,7 @@
     "CONF_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1046,7 +1046,7 @@
     "MALDTH_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1085,7 +1085,7 @@
     "MALADM_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1124,7 +1124,7 @@
     "ALLADM_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1163,7 +1163,7 @@
     "ALLDTH_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1202,7 +1202,7 @@
     "ALLOUT_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1241,7 +1241,7 @@
     "PRES_QOC_IMPUTED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_imputed.csv",
@@ -1280,7 +1280,7 @@
     "TEST_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1319,7 +1319,7 @@
     "SUSP_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1358,7 +1358,7 @@
     "MALTREAT_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1397,7 +1397,7 @@
     "CONF_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1436,7 +1436,7 @@
     "MALDTH_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1475,7 +1475,7 @@
     "MALADM_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1514,7 +1514,7 @@
     "ALLADM_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1553,7 +1553,7 @@
     "ALLDTH_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1592,7 +1592,7 @@
     "ALLOUT_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1631,7 +1631,7 @@
     "PRES_QOC_REMOVED": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHIS2_QUALITY_OF_CARE",
+                "NAME": "SNT_DHIS2_QUALITY_OF_CARE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_quality_of_care_district_year_removed.csv",
@@ -1984,7 +1984,7 @@
     "PRECIPITATION_MEAN": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "ERA5_DATASET_CLIMATE",
+                "NAME": "SNT_ERA5_CLIMATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_total_precipitation_monthly.parquet",
@@ -2023,7 +2023,7 @@
     "PRECIPITATION_MIN": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "ERA5_DATASET_CLIMATE",
+                "NAME": "SNT_ERA5_CLIMATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_total_precipitation_monthly.parquet",
@@ -2062,7 +2062,7 @@
     "PRECIPITATION_MAX": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "ERA5_DATASET_CLIMATE",
+                "NAME": "SNT_ERA5_CLIMATE",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_total_precipitation_monthly.parquet",
@@ -2101,7 +2101,7 @@
     "POPULATION_WORLDPOP": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "WORLDPOP_DATASET_EXTRACT",
+                "NAME": "SNT_WORLDPOP_EXTRACT",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_worldpop_population.csv",
@@ -2258,7 +2258,7 @@
     "U5MR_PERMIL_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_U5MR_PERMIL.csv",
@@ -2299,7 +2299,7 @@
     "PCT_PUBLIC_CARE_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_PUBLIC_CARE.csv",
@@ -2337,7 +2337,7 @@
     "PCT_PRIVATE_CARE_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_PRIVATE_CARE.csv",
@@ -2375,7 +2375,7 @@
     "PCT_NO_CARE_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_NO_CARE.csv",
@@ -2413,7 +2413,7 @@
     "PCT_U5_PREV_RDT_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_U5_PREV_RDT.csv",
@@ -2451,7 +2451,7 @@
     "PCT_DTP1_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_DTP1.csv",
@@ -2489,7 +2489,7 @@
     "PCT_DTP2_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_DTP2.csv",
@@ -2527,7 +2527,7 @@
     "PCT_DTP3_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_DTP3.csv",
@@ -2565,7 +2565,7 @@
     "PCT_DROPOUT_DTP_1_2": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_DROPOUT_DTP.csv",
@@ -2603,7 +2603,7 @@
     "PCT_DROPOUT_DTP_2_3": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_DROPOUT_DTP.csv",
@@ -2641,7 +2641,7 @@
     "PCT_DROPOUT_DTP_1_3": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_DROPOUT_DTP.csv",
@@ -2679,7 +2679,7 @@
     "PCT_ITN_ACCESS_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_ITN_ACCESS.csv",
@@ -2717,7 +2717,7 @@
     "PCT_ITN_USE_SAMPLE_AVERAGE": {
         "SOURCE_DATA": {
             "DATASET": {
-                "NAME": "DHS_INDICATORS",
+                "NAME": "SNT_DHS_INDICATORS",
                 "VERSION": "latest"
             },
             "FILENAME": "{COUNTRY_CODE}_DHS_ADM2_PCT_ITN_USE.csv",

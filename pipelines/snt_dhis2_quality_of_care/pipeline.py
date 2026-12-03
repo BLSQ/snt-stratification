@@ -126,7 +126,7 @@ def snt_dhis2_quality_of_care(
         files_to_dataset = [*expected_outputs, parameters_file]
         try:
             add_files_to_dataset(
-                dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_QUALITY_OF_CARE"],
+                dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_QUALITY_OF_CARE"],
                 country_code=country_code,
                 file_paths=files_to_dataset,
             )

@@ -28,8 +28,8 @@ resolve_routine_filename <- function() {
 
 #' Select the routine dataset and filename
 #'
-#' Uses the global `ROUTINE_DATA_CHOICE`: "raw" reads from `DHIS2_DATASET_FORMATTED`, any other
-#' choice from `DHIS2_OUTLIERS_IMPUTATION`. The filename is the global `COUNTRY_CODE` followed by
+#' Uses the global `ROUTINE_DATA_CHOICE`: "raw" reads from `SNT_DHIS2_FORMATTED`, any other
+#' choice from `SNT_DHIS2_OUTLIERS_IMPUTATION`. The filename is the global `COUNTRY_CODE` followed by
 #' the suffix from `resolve_routine_filename()`.
 #'
 #' @param config_json List. Parsed SNT configuration, with `SNT_DATASET_IDENTIFIERS`.
@@ -37,9 +37,9 @@ resolve_routine_filename <- function() {
 #' @export
 select_routine_dataset_and_filename <- function(config_json) {
     routine_dataset_name <- if (ROUTINE_DATA_CHOICE == "raw") {
-        config_json$SNT_DATASET_IDENTIFIERS$DHIS2_DATASET_FORMATTED
+        config_json$SNT_DATASET_IDENTIFIERS$SNT_DHIS2_FORMATTED
     } else {
-        config_json$SNT_DATASET_IDENTIFIERS$DHIS2_OUTLIERS_IMPUTATION
+        config_json$SNT_DATASET_IDENTIFIERS$SNT_DHIS2_OUTLIERS_IMPUTATION
     }
     routine_filename <- paste0(COUNTRY_CODE, resolve_routine_filename())
 
@@ -230,7 +230,7 @@ select_population_column <- function(dhis2_population_adm2, DISAGGREGATED_INDICA
 #' Load DHS careseeking data
 #'
 #' Loads `{country_code}_DHS_ADM2_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet` from the latest version
-#' of the `DHS_INDICATORS` dataset, falling back to `{country_code}_DHS_ADM1_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet`
+#' of the `SNT_DHS_INDICATORS` dataset, falling back to `{country_code}_DHS_ADM1_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet`
 #' when the ADM2 file is not found. Keeps only `ADM1_ID` and `PCT_PUBLIC_CARE` and removes the
 #' duplicate rows (the ADM1 survey value is repeated for each ADM2), so the single DHS value per
 #' ADM1 applies to all ADM2 units and routine years (a `YEAR` column, if present, is dropped).
@@ -245,7 +245,7 @@ select_population_column <- function(dhis2_population_adm2, DISAGGREGATED_INDICA
 #' @export
 load_dhs_careseeking_data <- function(country_code = COUNTRY_CODE, config = config_json) {
     # 1. Prepare identifiers (ADM2 file first, ADM1 file as fallback)
-    dataset_name <- config$SNT_DATASET_IDENTIFIERS$DHS_INDICATORS
+    dataset_name <- config$SNT_DATASET_IDENTIFIERS$SNT_DHS_INDICATORS
     file_names   <- glue::glue("{country_code}_DHS_{c('ADM2', 'ADM1')}_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet")
 
     # 2. Attempt to load, stopping at the first file found
@@ -406,7 +406,7 @@ join_careseeking_data <- function(main_df, careseeking_data) {
 #' Load monthly reporting rate data
 #'
 #' Loads `{COUNTRY_CODE}_reporting_rate_dataelement.parquet` from the latest version of the
-#' `DHIS2_REPORTING_RATE` dataset, or `{COUNTRY_CODE}_reporting_rate_dataset.parquet` if the first
+#' `SNT_DHIS2_REPORTING_RATE` dataset, or `{COUNTRY_CODE}_reporting_rate_dataset.parquet` if the first
 #' cannot be loaded. Stops the run if neither can be loaded.
 #'
 #' Sets the globals `reporting_rate_month` (the loaded data), `REPORTING_RATE_METHOD`
@@ -415,7 +415,7 @@ join_careseeking_data <- function(main_df, careseeking_data) {
 #' @return Data frame. The first 3 rows of `reporting_rate_month`, for display in the notebook.
 #' @export
 load_reporting_rate_data <- function() {
-    rr_dataset_name <<- config_json$SNT_DATASET_IDENTIFIERS$DHIS2_REPORTING_RATE
+    rr_dataset_name <<- config_json$SNT_DATASET_IDENTIFIERS$SNT_DHIS2_REPORTING_RATE
     file_name_de <<- paste0(COUNTRY_CODE, "_reporting_rate_dataelement.parquet")
     file_name_ds <<- paste0(COUNTRY_CODE, "_reporting_rate_dataset.parquet")
     reporting_rate_month <<- tryCatch({

@@ -1,6 +1,6 @@
 # SNT WorldPop Extract Pipeline
 
-The **SNT WorldPop Extract** pipeline downloads the WorldPop constrained 100 m population raster of the configured country for each year of a range, sums it per **ADM2** zone of the formatted DHIS2 shapes, and concatenates the years into one ADM2 × YEAR population table. It publishes that table and its parameters file to **`WORLDPOP_DATASET_EXTRACT`** and runs the WorldPop reporting notebook.
+The **SNT WorldPop Extract** pipeline downloads the WorldPop constrained 100 m population raster of the configured country for each year of a range, sums it per **ADM2** zone of the formatted DHIS2 shapes, and concatenates the years into one ADM2 × YEAR population table. It publishes that table and its parameters file to **`SNT_WORLDPOP_EXTRACT`** and runs the WorldPop reporting notebook.
 
 ## Parameters
 
@@ -24,23 +24,23 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
 5. **Save parameters:** Write **`[COUNTRY_CODE]_parameters.json`** to **`data/worldpop/`**, before any year is processed.
 6. **Per year, from `year_start` to `year_end`:**
    1. **Download:** Find the latest WorldPop release under **`Global_2015_2030/`** and download **`[country_code]_pop_<year>_CN_100m_<release>_v1.tif`** (lowercase country code) to **`data/worldpop/rasters/`**. A file of that name already there is reused, not downloaded again.
-   2. **Aggregate:** Fetch **`[COUNTRY_CODE]_shapes.geojson`** from **`DHIS2_DATASET_FORMATTED`**, drop null, empty and invalid geometries (with a `[WARNING]` giving the count), reproject them to the raster CRS, and compute the pixel **sum** and **count** per ADM2 zone. Write **`data/worldpop/aggregations/[COUNTRY_CODE]_worldpop_agg_<year>.parquet`**. An ADM2 with no population logs a warning.
+   2. **Aggregate:** Fetch **`[COUNTRY_CODE]_shapes.geojson`** from **`SNT_DHIS2_FORMATTED`**, drop null, empty and invalid geometries (with a `[WARNING]` giving the count), reproject them to the raster CRS, and compute the pixel **sum** and **count** per ADM2 zone. Write **`data/worldpop/aggregations/[COUNTRY_CODE]_worldpop_agg_<year>.parquet`**. An ADM2 with no population logs a warning.
    3. **Format:** Keep **`YEAR`**, **`ADM1_NAME`**, **`ADM1_ID`**, **`ADM2_NAME`**, **`ADM2_ID`**, **`POPULATION`** and write **`data/worldpop/population/[COUNTRY_CODE]_worldpop_population_<year>.parquet`**.
 
    A failed download or aggregation logs a warning and skips that year; the run continues.
 7. **Concatenate:** Stack the per-year files into **`[COUNTRY_CODE]_worldpop_population.parquet`** and **`.csv`** in **`data/worldpop/population/`** (ADM2 × YEAR). When no year was processed, log a warning and end the run: nothing is published and the report does not run.
-8. **Publish:** Upload the concatenated **`.csv`** and **`.parquet`** and **`[COUNTRY_CODE]_parameters.json`** to **`WORLDPOP_DATASET_EXTRACT`** via **`add_files_to_dataset`**.
+8. **Publish:** Upload the concatenated **`.csv`** and **`.parquet`** and **`[COUNTRY_CODE]_parameters.json`** to **`SNT_WORLDPOP_EXTRACT`** via **`add_files_to_dataset`**.
 9. **Reporting:** Run **`snt_worldpop_extract_report.ipynb`** (or its custom or country version, chosen as in step 3).
 
 With **`run_report_only`**, steps 4–8 are skipped: nothing is downloaded, written to `data/` or published, and no parameters file is written. Steps 1–3 and 9 still run.
 
 ## Inputs
 
-* **`[COUNTRY_CODE]_shapes.geojson`** from the latest version of **`DHIS2_DATASET_FORMATTED`** (required for a full run): the ADM2 zones, with **`ADM1_NAME`**, **`ADM1_ID`**, **`ADM2_NAME`**, **`ADM2_ID`** properties. Missing, it skips every year with a warning. **`snt_dhis2_formatting`** must have run first.
+* **`[COUNTRY_CODE]_shapes.geojson`** from the latest version of **`SNT_DHIS2_FORMATTED`** (required for a full run): the ADM2 zones, with **`ADM1_NAME`**, **`ADM1_ID`**, **`ADM2_NAME`**, **`ADM2_ID`** properties. Missing, it skips every year with a warning. **`snt_dhis2_formatting`** must have run first.
 * **WorldPop rasters** from **`https://data.worldpop.org/GIS/Population/Global_2015_2030/`** (latest release listed there), or the cached copy in **`data/worldpop/rasters/`**.
 * **`data/worldpop/rasters/`** on the workspace filesystem (optional): a raster cache shared with **`snt_map_extracts`** and **`snt_healthcare_access`**, keyed on the lowercase-country-code file name.
-* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`COUNTRY_CODE`** and **`SNT_DATASET_IDENTIFIERS`** (**`DHIS2_DATASET_FORMATTED`**, **`WORLDPOP_DATASET_EXTRACT`**).
-* **Report inputs** (read by the report notebook, report-only included): the **`.parquet`** of the latest **`WORLDPOP_DATASET_EXTRACT`** version, and **`[COUNTRY_CODE]_population.parquet`** and **`[COUNTRY_CODE]_shapes.geojson`** from **`DHIS2_DATASET_FORMATTED`**. A missing one stops the report.
+* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`COUNTRY_CODE`** and **`SNT_DATASET_IDENTIFIERS`** (**`SNT_DHIS2_FORMATTED`**, **`SNT_WORLDPOP_EXTRACT`**).
+* **Report inputs** (read by the report notebook, report-only included): the **`.parquet`** of the latest **`SNT_WORLDPOP_EXTRACT`** version, and **`[COUNTRY_CODE]_population.parquet`** and **`[COUNTRY_CODE]_shapes.geojson`** from **`SNT_DHIS2_FORMATTED`**. A missing one stops the report.
 * **`pipelines/snt_worldpop_extract/custom/snt_worldpop_extract_report.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`snt_worldpop_extract_report_[COUNTRY_CODE].ipynb`** beside the generic notebook in the workspace (optional), used whenever present.
 
@@ -56,7 +56,7 @@ With **`run_report_only`**, steps 4–8 are skipped: nothing is downloaded, writ
 * **Report outputs** under **`pipelines/snt_worldpop_extract/reporting/outputs/`**, named **`<stem>_OUTPUT_<timestamp>.ipynb`** (plus its **`.html`**), or **`<stem>_CUSTOM_OUTPUT_<timestamp>.ipynb`** for a custom notebook
 * **Synced scripts** under **`pipelines/snt_worldpop_extract/`** (`reporting/`, `utils/`) and replaced copies under **`archive/self_sync/`** (step 1)
 
-**Published to `WORLDPOP_DATASET_EXTRACT`**
+**Published to `SNT_WORLDPOP_EXTRACT`**
 
 * **`[COUNTRY_CODE]_worldpop_population.parquet`** and **`.csv`**
 * **`[COUNTRY_CODE]_parameters.json`**

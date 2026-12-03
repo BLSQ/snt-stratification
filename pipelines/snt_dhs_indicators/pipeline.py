@@ -36,7 +36,7 @@ def dhs_indicators(run_reports_only: bool, use_custom_notebooks: bool) -> None:
 
     Each indicator (bednets, careseeking, mortality, prevalence, vaccination) runs its computation
     notebook, checks that its output files were written during this run, then runs its report notebook.
-    The outputs and the parameters file are published to the `DHS_INDICATORS` dataset as one new
+    The outputs and the parameters file are published to the `SNT_DHS_INDICATORS` dataset as one new
     version, only when the computation notebooks ran.
 
     Args:
@@ -206,7 +206,7 @@ def dhs_indicators(run_reports_only: bool, use_custom_notebooks: bool) -> None:
 
     # add files to a new dataset version
     add_files_to_dataset(
-        dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("DHS_INDICATORS", None),
+        dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("SNT_DHS_INDICATORS", None),
         country_code=country_code,
         file_paths=[
             *file_paths_bednets,

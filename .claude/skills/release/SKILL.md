@@ -148,7 +148,10 @@ you cannot get is not verified for this release: name it in 3.11.
    `COUNTRY_CODE` must be the country's: it decides which variants run. The file must pass
    `validate_config()` (the how-to shows
    how to check it): a copy that lacks a key the current `snt_lib` requires, such as
-   `SNT_DATASET_IDENTIFIERS.SNT_POPULATION_USER_PROVIDED`, stops every pipeline.
+   `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`, stops every pipeline. A config written
+   before `snt_lib` `v2.1.0` (every baseline config and every live one) still has the old names
+   of 11 dataset keys: rename them first, as in the table of
+   [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md).
 4. Connections → New → **Custom**, name `openhexa-deploy`, one field `token`, marked secret. Its value is the
    workspace token shown under Pipelines → Create → "From OpenHEXA CLI"
    ([`openhexa_deployment.md`](../../../docs/bootstrap/openhexa_deployment.md) §7.3b).
@@ -252,7 +255,7 @@ its two workspaces, with that country's connection and periods.
   the same way. It was checked and confirmed as a problem on the DHIS2 server, not in this repo's
   code, so there is nothing to fix here: expect it again in Burkina Faso. If it happens, the
   workaround: skip step 1 and share **one** existing `snt-dhis2-extracts` dataset into both
-  workspaces. Check that its slug equals `DHIS2_DATASET_EXTRACTS` in the config and that neither
+  workspaces. Check that its slug equals `SNT_DHIS2_EXTRACTS` in the config and that neither
   workspace has a local copy of its own. Record that the extract went unverified.
 
 **3.10 Compare the outputs**, country by country. In each workspace, open JupyterHub → new Python notebook, paste all of

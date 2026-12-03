@@ -104,7 +104,7 @@
                     "properties": {
                         "NAME": {
                             "$ref": "#/$defs/upperSnakeName",
-                            "description": "MUST be a key of SNT_DATASET_IDENTIFIERS in the country's SNT_config.json — that is how the SNT Explorer resolves the layer to a real dataset, by looking the key up to get the workspace dataset identifier (e.g. DHIS2_INCIDENCE -> \"snt-dhis2-incidence\"). Write the CONFIG KEY here, not the dataset's display name in the OpenHEXA UI and not its slug. A key absent from the config resolves to nothing and the layer fails to load. Not enumerated in this schema because the valid set lives in the per-country config; cross-check it with the validator in README section 5."
+                            "description": "MUST be a key of SNT_DATASET_IDENTIFIERS in the country's SNT_config.json — that is how the SNT Explorer resolves the layer to a real dataset, by looking the key up to get the workspace dataset identifier (e.g. SNT_DHIS2_INCIDENCE -> \"snt-dhis2-incidence\"). Write the CONFIG KEY here (the dataset's slug in uppercase, '-' turned into '_'), not the slug itself. A key absent from the config resolves to nothing and the layer fails to load. Not enumerated in this schema because the valid set lives in the per-country config; cross-check it with the validator in README section 5."
                         },
                         "VERSION": {
                             "type": "string",

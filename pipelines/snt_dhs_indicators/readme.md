@@ -1,6 +1,6 @@
 # SNT DHS Indicators Pipeline
 
-The **SNT DHS Indicators** pipeline computes five families of indicators from DHS survey recodes — **bed nets**, **care seeking**, **under-5 mortality**, **malaria prevalence (RDT)** and **vaccination (DTP)**. Each family is estimated at **ADM1** (the DHS sampling level) and written as **ADM2**-level parquet and CSV tables, each ADM2 repeating its ADM1 value. All tables are published together to **`DHS_INDICATORS`**, and each family's reporting notebook is run.
+The **SNT DHS Indicators** pipeline computes five families of indicators from DHS survey recodes — **bed nets**, **care seeking**, **under-5 mortality**, **malaria prevalence (RDT)** and **vaccination (DTP)**. Each family is estimated at **ADM1** (the DHS sampling level) and written as **ADM2**-level parquet and CSV tables, each ADM2 repeating its ADM1 value. All tables are published together to **`SNT_DHS_INDICATORS`**, and each family's reporting notebook is run.
 
 ## Parameters
 
@@ -16,7 +16,7 @@ None. `pipeline.py` defines no domain parameters. The standard flags are omitted
 6. **Mortality:** Run **`snt_dhs_mortality_computation.ipynb`** (**`HR`** + **`BR`**), check its two **`mortality/`** files, then run **`snt_dhs_mortality_report.ipynb`**.
 7. **Prevalence:** Run **`snt_dhs_prevalence_computation.ipynb`** (**`HR`** + **`PR`**), check its two **`prevalence/`** files, then run **`snt_dhs_prevalence_report.ipynb`**.
 8. **Vaccination:** Run **`snt_dhs_vaccination_computation.ipynb`** (**`HR`** + **`KR`**), check its eight **`vaccination/`** files, then run **`snt_dhs_vaccination_report.ipynb`**.
-9. **Publish:** Save **`[COUNTRY_CODE]_parameters.json`** and upload the 24 indicator files plus the parameters file to **`DHS_INDICATORS`** via **`add_files_to_dataset`**, as one new dataset version.
+9. **Publish:** Save **`[COUNTRY_CODE]_parameters.json`** and upload the 24 indicator files plus the parameters file to **`SNT_DHS_INDICATORS`** via **`add_files_to_dataset`**, as one new dataset version.
 
 Inside each computation notebook: load the ADM1/ADM2 pyramid from **`[COUNTRY_CODE]_shapes.geojson`**, unzip the latest **`SV`** zip of each recode it needs from **`data/dhs/raw/`**, stop if the two recodes are not the same survey version or if the DHS ADM1 names do not all match the DHIS2 **`ADM1_NAME`** values, then estimate the indicator per ADM1 with the survey design (cluster **`HV021`**/**`V021`**, strata **`HV023`**/**`V023`**, weight **`HV005`**/**`V005`** ÷ 1 000 000; mortality uses `DHS.rates::chmort()` per ADM1 instead, with jackknife confidence intervals over the 120 months before the interview) and join the estimate onto every ADM2 of the ADM1.
 
@@ -27,9 +27,9 @@ With **`run_reports_only`**, steps 4–8 run only their report notebooks (no com
 ## Inputs
 
 * **DHS recode zips** in **`data/dhs/raw/`** on the workspace filesystem (required, placed there by hand): the latest-numbered **`*HR*SV.zip`** for every family, plus **`*PR*SV.zip`** (bed nets, prevalence), **`*KR*SV.zip`** (care seeking, vaccination) or **`*BR*SV.zip`** (mortality).
-* **`[COUNTRY_CODE]_shapes.geojson`** on **`DHIS2_DATASET_FORMATTED`** (required; written by **`snt_dhis2_formatting`**): the ADM1/ADM2 pyramid, read by every computation and report notebook.
+* **`[COUNTRY_CODE]_shapes.geojson`** on **`SNT_DHIS2_FORMATTED`** (required; written by **`snt_dhis2_formatting`**): the ADM1/ADM2 pyramid, read by every computation and report notebook.
 * **`data/dhs/indicators/<family>/[COUNTRY_CODE]_DHS_ADM2_*.csv`** on the workspace filesystem, read back by the report notebooks (written by the computation step of the same run, or of an earlier run with **`run_reports_only`**).
-* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`SNT_CONFIG.COUNTRY_CODE`** and **`SNT_DATASET_IDENTIFIERS`** (**`DHIS2_DATASET_FORMATTED`**, **`DHS_INDICATORS`**).
+* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`SNT_CONFIG.COUNTRY_CODE`** and **`SNT_DATASET_IDENTIFIERS`** (**`SNT_DHIS2_FORMATTED`**, **`SNT_DHS_INDICATORS`**).
 * **`pipelines/snt_dhs_indicators/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 
@@ -50,7 +50,7 @@ All tables are under **`data/dhs/indicators/<family>/`**, named **`[COUNTRY_CODE
 * **Report outputs** under **`pipelines/snt_dhs_indicators/reporting/outputs/`**, named the same way, with their HTML, and the map and confidence-interval PNGs in its **`figures/`** subfolder. The reports plot at ADM1.
 * **Synced scripts** under **`pipelines/snt_dhs_indicators/`** (`code/`, `reporting/`, `utils/`) and replaced copies under **`archive/self_sync/`** (step 1)
 
-**Published to `DHS_INDICATORS`**
+**Published to `SNT_DHS_INDICATORS`**
 
 * The 12 tables above, each **`.parquet`** and **`.csv`** (24 files)
 * **`[COUNTRY_CODE]_parameters.json`**

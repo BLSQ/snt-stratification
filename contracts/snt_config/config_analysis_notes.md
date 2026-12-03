@@ -442,9 +442,11 @@ version:
    exactly, checked by running it against the skeleton and all five country configs, and again on
    2026-11-12 against `snt_lib` `v1.0.2` through the conformance fixtures
    ([`README.md`](README.md#conformance-fixtures--fixtures)). The pipelines and the
-   conformance test pin the same tag, `v2.0.0`
+   conformance test pin the same tag, `v2.1.0`
    ([`DATA_ARCHITECTURE.md` §7.1](../../docs/DATA_ARCHITECTURE.md#71-dependency-pins)), whose
-   `validate_config()` is unchanged from `v1.0.2`. The residual risk is a later bump of one pin
+   `validate_config()` differs from `v1.0.2` only in the names of the 15 required dataset
+   identifiers ([ADR 0049](../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md)). The
+   residual risk is a later bump of one pin
    without the other.
 2. **Only the five committed reference copies were read**, not the live `SNT_config.json` in each
    country workspace. Drift between them is possible and unmeasured. Run a handful of real

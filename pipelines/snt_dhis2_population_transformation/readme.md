@@ -1,6 +1,6 @@
 # SNT DHIS2 Population Transformation Pipeline
 
-This pipeline takes a population table — either the formatted DHIS2 population from **`DHIS2_DATASET_FORMATTED`** or a user-provided population table from **`SNT_POPULATION_USER_PROVIDED`** — and applies three optional transformation stages: (1) scaling the population columns to a national reference total, (2) creating disaggregated population columns from proportion parameters and/or an uploaded CSV, and (3) projecting population figures across years using a growth rate. It publishes the transformed population Parquet and CSV to **`DHIS2_POPULATION_TRANSFORMATION`** and runs the population transformation reporting notebook.
+This pipeline takes a population table — either the formatted DHIS2 population from **`SNT_DHIS2_FORMATTED`** or a user-provided population table from **`SNT_POP_USER_PROVIDED`** — and applies three optional transformation stages: (1) scaling the population columns to a national reference total, (2) creating disaggregated population columns from proportion parameters and/or an uploaded CSV, and (3) projecting population figures across years using a growth rate. It publishes the transformed population Parquet and CSV to **`SNT_DHIS2_POP_TRANSFORMATION`** and runs the population transformation reporting notebook.
 
 All columns of the source table are kept. **`POPULATION`** is the basis for the scaling factor and for all computed disaggregations; population indicators already present in the source (e.g. disaggregations in a user-provided table) are carried through and scaled with it.
 
@@ -13,8 +13,8 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
 * **`pop_source`** (str, Required):
   * **Name:** Population source
   * **Description:** Source of the population data to transform.
-    * `DHIS2`: **`[COUNTRY_CODE]_population.parquet`** from **`DHIS2_DATASET_FORMATTED`**.
-    * `User-provided`: **`[COUNTRY_CODE]_population.parquet`** from **`SNT_POPULATION_USER_PROVIDED`**.
+    * `DHIS2`: **`[COUNTRY_CODE]_population.parquet`** from **`SNT_DHIS2_FORMATTED`**.
+    * `User-provided`: **`[COUNTRY_CODE]_population.parquet`** from **`SNT_POP_USER_PROVIDED`**.
   * **Choices:** `DHIS2`, `User-provided`.
   * **Default:** `DHIS2`.
 
@@ -73,18 +73,18 @@ Each proportion is applied to **`POPULATION`** (after scaling) and written to th
    5. **Part 3 — Projection:** if **`growth_factor`** is set, project all population columns backward and forward 6 years from the reference year.
    6. Convert all population columns to integer and write **`[COUNTRY_CODE]_population.parquet`** and **`[COUNTRY_CODE]_population.csv`** to `data/dhis2/population_transformed/`.
 9. **Output check:** Abort with an error if the Parquet or the CSV is missing or was not written during this run (guards against publishing stale files).
-10. **Publish:** Upload the Parquet, the CSV and **`[COUNTRY_CODE]_parameters.json`** to **`DHIS2_POPULATION_TRANSFORMATION`** via **`add_files_to_dataset`**.
+10. **Publish:** Upload the Parquet, the CSV and **`[COUNTRY_CODE]_parameters.json`** to **`SNT_DHIS2_POP_TRANSFORMATION`** via **`add_files_to_dataset`**.
 11. **Reporting:** Run **`snt_dhis2_population_transformation_report.ipynb`** (or its custom or country version, chosen as in step 3) to refresh the report outputs. It draws one choropleth per population column, faceted by **`YEAR`**, with a subtitle naming the source read from **`POPULATION_DATASET_SOURCE`** in the published parameters JSON (`DHIS2` or `population fournie par l'utilisateur`).
 
-With **`run_report_only`**, steps 4–10 are skipped: nothing is computed or published, and **`[COUNTRY_CODE]_parameters.json`** is not rewritten. Steps 1–3 and 11 still run, and the report reads the population and parameters file last published to **`DHIS2_POPULATION_TRANSFORMATION`**.
+With **`run_report_only`**, steps 4–10 are skipped: nothing is computed or published, and **`[COUNTRY_CODE]_parameters.json`** is not rewritten. Steps 1–3 and 11 still run, and the report reads the population and parameters file last published to **`SNT_DHIS2_POP_TRANSFORMATION`**.
 
 ## Inputs
 
-* **`pop_source` = `DHIS2`:** **`[COUNTRY_CODE]_population.parquet`** from **`DHIS2_DATASET_FORMATTED`**, produced by **`snt_dhis2_formatting`** (required).
-* **`pop_source` = `User-provided`:** **`[COUNTRY_CODE]_population.parquet`** from **`SNT_POPULATION_USER_PROVIDED`**, produced by **`snt_user_population`** (required).
+* **`pop_source` = `DHIS2`:** **`[COUNTRY_CODE]_population.parquet`** from **`SNT_DHIS2_FORMATTED`**, produced by **`snt_dhis2_formatting`** (required).
+* **`pop_source` = `User-provided`:** **`[COUNTRY_CODE]_population.parquet`** from **`SNT_POP_USER_PROVIDED`**, produced by **`snt_user_population`** (required).
 * **`disaggregation_file`** (optional): operator-uploaded CSV with ADM2-level proportion columns. Start from **`uploads/[COUNTRY_CODE]_population_disaggregation_template.csv`**, written by **`snt_dhis2_formatting`**.
-* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required): **`SNT_CONFIG.COUNTRY_CODE`** (and **`SNT_CONFIG.COUNTRY_NAME`** in the report) and the dataset identifiers **`DHIS2_DATASET_FORMATTED`**, **`SNT_POPULATION_USER_PROVIDED`** and **`DHIS2_POPULATION_TRANSFORMATION`** under **`SNT_DATASET_IDENTIFIERS`**.
-* **Read by the reporting notebook only:** **`[COUNTRY_CODE]_population.parquet`** and **`[COUNTRY_CODE]_parameters.json`** from **`DHIS2_POPULATION_TRANSFORMATION`**, and **`[COUNTRY_CODE]_shapes.geojson`** from **`DHIS2_DATASET_FORMATTED`**. A missing file is logged as a warning, not an error.
+* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required): **`SNT_CONFIG.COUNTRY_CODE`** (and **`SNT_CONFIG.COUNTRY_NAME`** in the report) and the dataset identifiers **`SNT_DHIS2_FORMATTED`**, **`SNT_POP_USER_PROVIDED`** and **`SNT_DHIS2_POP_TRANSFORMATION`** under **`SNT_DATASET_IDENTIFIERS`**.
+* **Read by the reporting notebook only:** **`[COUNTRY_CODE]_population.parquet`** and **`[COUNTRY_CODE]_parameters.json`** from **`SNT_DHIS2_POP_TRANSFORMATION`**, and **`[COUNTRY_CODE]_shapes.geojson`** from **`SNT_DHIS2_FORMATTED`**. A missing file is logged as a warning, not an error.
 * **`pipelines/snt_dhis2_population_transformation/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 
@@ -99,7 +99,7 @@ With **`run_report_only`**, steps 4–10 are skipped: nothing is computed or pub
 * **Report outputs** under **`pipelines/snt_dhis2_population_transformation/reporting/outputs/`**, named the same way
 * **Synced scripts** under **`pipelines/snt_dhis2_population_transformation/`** (`code/`, `reporting/`, `utils/`) and replaced copies under **`archive/self_sync/`** (step 1)
 
-**Published to `DHIS2_POPULATION_TRANSFORMATION`** (not in report-only mode)
+**Published to `SNT_DHIS2_POP_TRANSFORMATION`** (not in report-only mode)
 
 * **`[COUNTRY_CODE]_population.parquet`** and **`.csv`**
 * **`[COUNTRY_CODE]_parameters.json`**

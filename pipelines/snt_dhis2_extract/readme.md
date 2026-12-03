@@ -1,6 +1,6 @@
 # SNT DHIS2 Extract Pipeline
 
-The **SNT DHIS2 Extract** pipeline downloads raw routine analytics, population, organisation-unit hierarchy (pyramid), ADM2 geometries (shapes) and reporting-rate data from a DHIS2 instance for a range of months. All processing is in **`pipeline.py`**. It publishes the five merged raw Parquet files and its parameters file to **`DHIS2_DATASET_EXTRACTS`** and runs the extract reporting notebook.
+The **SNT DHIS2 Extract** pipeline downloads raw routine analytics, population, organisation-unit hierarchy (pyramid), ADM2 geometries (shapes) and reporting-rate data from a DHIS2 instance for a range of months. All processing is in **`pipeline.py`**. It publishes the five merged raw Parquet files and its parameters file to **`SNT_DHIS2_EXTRACTS`** and runs the extract reporting notebook.
 
 ## Parameters
 
@@ -38,7 +38,7 @@ The standard flags **`overwrite`**, **`run_report_only`** and **`use_custom_note
       * **Datasets:** entries whose dataset is unknown to DHIS2 or has no `METRICS` are dropped with a warning. For each month, download `<dataset>.<metric>` for the organisation units at the **`ANALYTICS_ORG_UNITS_LEVEL`** into **`reporting_data/datasets/[COUNTRY_CODE]_raw_reporting_ds_<YYYYMM>.parquet`**.
       * **Indicators:** for each month, download the indicators for the organisation units at the **`DHIS2_ADMINISTRATION_2`** level into **`reporting_data/indicators/[COUNTRY_CODE]_raw_reporting_ind_<YYYYMM>.parquet`**.
       * Merge the per-month files of the mode used into **`reporting_data/[COUNTRY_CODE]_dhis2_raw_reporting.parquet`**. A month, or a dataset within a month, that fails is skipped with a warning. Any other error is logged as a warning and ends this step; the run continues.
-8. **Publish:** When the five downloads have finished, upload **`[COUNTRY_CODE]_dhis2_raw_analytics.parquet`**, **`_population.parquet`**, **`_shapes.parquet`**, **`_pyramid.parquet`**, **`_reporting.parquet`** and **`[COUNTRY_CODE]_parameters.json`** to **`DHIS2_DATASET_EXTRACTS`** via **`add_files_to_dataset`**, as a version named **`dhis2_level<ANALYTICS_ORG_UNITS_LEVEL>_[COUNTRY_CODE]_<YYYYMMDD_HHMM>`**. A file missing on disk is skipped with a warning. A publication error is logged as an error and the run continues.
+8. **Publish:** When the five downloads have finished, upload **`[COUNTRY_CODE]_dhis2_raw_analytics.parquet`**, **`_population.parquet`**, **`_shapes.parquet`**, **`_pyramid.parquet`**, **`_reporting.parquet`** and **`[COUNTRY_CODE]_parameters.json`** to **`SNT_DHIS2_EXTRACTS`** via **`add_files_to_dataset`**, as a version named **`dhis2_level<ANALYTICS_ORG_UNITS_LEVEL>_[COUNTRY_CODE]_<YYYYMMDD_HHMM>`**. A file missing on disk is skipped with a warning. A publication error is logged as an error and the run continues.
 9. **Reporting:** When at least one file was published, run **`snt_dhis2_extract_report.ipynb`** (or its custom or country version, chosen as in step 4); otherwise log that reporting is skipped.
 
 With **`run_report_only`**, steps 5–8 are skipped: nothing is downloaded, written to `data/` or published, and no parameters file is written. Steps 1–4 and 9 still run (step 9 always runs the report).
@@ -49,9 +49,9 @@ With **`run_report_only`**, steps 5–8 are skipped: nothing is downloaded, writ
 * **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required):
   * **`SNT_CONFIG`**: **`COUNTRY_CODE`**, **`ANALYTICS_ORG_UNITS_LEVEL`** (facility level: analytics, pyramid, dataset reporting rates), **`DHIS2_ADMINISTRATION_2`** (`level_<n>_name`; ADM2 level: population, shapes, indicator reporting rates).
   * **`DHIS2_DATA_DEFINITIONS`**: **`DHIS2_INDICATOR_DEFINITIONS`**, **`POPULATION_INDICATOR_DEFINITIONS`**, **`DHIS2_REPORTING_RATES`** (**`REPORTING_DATASETS`**, **`REPORTING_INDICATORS`**).
-  * **`SNT_DATASET_IDENTIFIERS`**: **`DHIS2_DATASET_EXTRACTS`**.
+  * **`SNT_DATASET_IDENTIFIERS`**: **`SNT_DHIS2_EXTRACTS`**.
 * **Per-period files** already under **`data/dhis2/extracts_raw/`** (optional): reused, and merged, when **`overwrite`** is off.
-* **Report inputs** (report-only included): **`[COUNTRY_CODE]_dhis2_raw_analytics.parquet`** and **`[COUNTRY_CODE]_dhis2_raw_pyramid.parquet`** from the latest version of **`DHIS2_DATASET_EXTRACTS`**.
+* **Report inputs** (report-only included): **`[COUNTRY_CODE]_dhis2_raw_analytics.parquet`** and **`[COUNTRY_CODE]_dhis2_raw_pyramid.parquet`** from the latest version of **`SNT_DHIS2_EXTRACTS`**.
 * **`pipelines/snt_dhis2_extract/custom/snt_dhis2_extract_report.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`snt_dhis2_extract_report_[COUNTRY_CODE].ipynb`** beside the generic notebook in the workspace (optional), used whenever present.
 
@@ -69,7 +69,7 @@ With **`run_report_only`**, steps 5–8 are skipped: nothing is downloaded, writ
 * **Report outputs** under **`pipelines/snt_dhis2_extract/reporting/outputs/`**, named **`<stem>_OUTPUT_<timestamp>.ipynb`** (plus its **`.html`**), or **`<stem>_CUSTOM_OUTPUT_<timestamp>.ipynb`** for a custom notebook; plots under **`figures/`**
 * **Synced scripts** under **`pipelines/snt_dhis2_extract/`** (`code/`, `reporting/`, `utils/`) and replaced copies under **`archive/self_sync/`** (step 2)
 
-**Published to `DHIS2_DATASET_EXTRACTS`**
+**Published to `SNT_DHIS2_EXTRACTS`**
 
 * **`[COUNTRY_CODE]_dhis2_raw_analytics.parquet`**
 * **`[COUNTRY_CODE]_dhis2_raw_population.parquet`**
