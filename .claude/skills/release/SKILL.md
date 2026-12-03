@@ -29,7 +29,7 @@ there, and no country workspace runs from this repo yet (root rule 2).
 |---|---|---|
 | Candidate before `v1.0.0` | `v0.x.y` (`v0.1.0` exists) | pre-release |
 | Candidate from `v1.0.0` on | `vX.Y.Z-rc.N`, `N` from 1 | pre-release |
-| Full release | `vX.Y.Z`, only by promoting a verified rc (§5) | full |
+| Full release | `vX.Y.Z`, only by promoting a verified rc (§5); only @sPuntinG can create the tag | full |
 
 `v0.x.y` releases are never promoted. A webapp-only fix is a patch release (ADR 0037).
 **A published tag never moves and is never deleted.** The `v*` tag ruleset enforces this. If a
@@ -303,9 +303,13 @@ pre-release, on **the exact commit of that rc**. Don't untick "pre-release" on t
    A full release fires `published`, which runs the assets job as in §2, and `released`, which runs
    [`push_templates.yaml`](../../../.github/workflows/push_templates.yaml): one job per pipeline,
    each publishing a new template version from `snt-templates` to every auto-updating workspace
-   ([ADR 0045](../../../docs/decisions/0045-how-the-new-templates-are-published.md)). Expect every
+   ([ADR 0045](../../../docs/decisions/0045-how-the-new-templates-are-published.md)). The push jobs
+   wait in the `templates` environment until @sPuntinG approves the run: on the run page, **Review
+   deployments** → tick `templates` → **Approve and deploy**
+   ([ADR 0050](../../../docs/decisions/0050-merge-and-release-restricted-in-github.md)). Expect every
    job green; re-run a failed one alone ("Re-run failed jobs"). A pipeline new since the last
-   release fails until it is published as a template by hand once.
+   release fails until it is published as a template by hand once. A `push_templates` run nobody
+   meant to start (a release unticked from "pre-release" by mistake) is **Reject**ed there.
 3. **Same files as the rc.** Download both manifests into separate folders. Their `files` must be
    equal, and only `version` may differ:
    ```bash

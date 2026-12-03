@@ -20,8 +20,9 @@ in the pipeline zip ([ADR 0039](../docs/decisions/0039-docs-placement-rule.md)).
 - **A notebook change needs a domain reviewer**, not just any reviewer: a change to
   `pipelines/*/code/`, `pipelines/*/utils/` or `shared/r/` should be reviewed by the person responsible
   for that pipeline — [`docs/OWNERSHIP.md`](../docs/OWNERSHIP.md#2-pipeline-responsibilities).
-  Convention only: nothing blocks an unreviewed merge
-  ([ADR 0005](../docs/decisions/0005-no-codeowners.md)).
+  Convention only: GitHub limits who can merge, not who reviews
+  ([ADR 0005](../docs/decisions/0005-no-codeowners.md),
+  [0050](../docs/decisions/0050-merge-and-release-restricted-in-github.md)).
 
 ## Parameters injected from `pipeline.py` (R11, R12)
 

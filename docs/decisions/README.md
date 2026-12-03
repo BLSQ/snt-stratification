@@ -27,7 +27,7 @@ who made it move on. Format after Michael Nygard's
 | [0002](0002-alternative-methods-last-run-wins.md) | Alternative methods overwrite each other: last run wins | Accepted | not recorded |
 | [0003](0003-country-variants-outside-pull-scripts.md) | Country-specific notebook variants live outside `Pull scripts` | Accepted, amended by 0044, 0046 | not recorded |
 | [0004](0004-publish-only-from-snt-development.md) | Publish SNT pipelines only from `snt-development` | Accepted, amended by 0041 | not recorded |
-| [0005](0005-no-codeowners.md) | No `CODEOWNERS` file: review by convention | Accepted | not recorded |
+| [0005](0005-no-codeowners.md) | No `CODEOWNERS` file: review by convention | Accepted, amended by 0050 | not recorded |
 | [0006](0006-retire-snt-assemble-results.md) | Retire `snt_assemble_results`; the Explorer reads datasets directly | Accepted | 2026-10 |
 | [0007](0007-snt-metadata-json-format.md) | `SNT_metadata.json`: a pointer per layer, keyed on config keys, time via `YEAR` | Proposed | 2026-09-08 |
 | [0008](0008-master-list-maintained-by-hand.md) | The SNT Explorer master list is edited by hand; no generator | Accepted | 2026-10-12 |
@@ -67,11 +67,12 @@ who made it move on. Format after Michael Nygard's
 | [0042](0042-bootstrap-pipelines-as-templates-on-release.md) | Bootstrap pipelines are published as templates on each full release | Accepted, amended by 0045 | 2026-11-12 |
 | [0043](0043-config-read-from-snt-configuration-dataset.md) | Every consumer reads `SNT_config.json` from the `SNT_CONFIGURATION` dataset | Accepted, amended by 0047 | 2026-11-16 |
 | [0044](0044-self-sync-replaces-pull-scripts.md) | Pipelines self-sync their R half; `custom/` is the escape hatch | Accepted, amended by 0046 | 2026-11-17 |
-| [0045](0045-how-the-new-templates-are-published.md) | How the new templates are published: `snt-templates`, named after the `@pipeline` id, one workflow | Accepted | 2026-11-18 |
+| [0045](0045-how-the-new-templates-are-published.md) | How the new templates are published: `snt-templates`, named after the `@pipeline` id, one workflow | Accepted, amended by 0050 | 2026-11-18 |
 | [0046](0046-country-variants-in-the-repo.md) | Country variants are committed beside their generic notebook | Accepted | 2026-11-23 |
 | [0047](0047-config-editor-publishes-to-snt-configuration.md) | The config editor publishes to `SNT_CONFIGURATION` through a pipeline, with its log beside the config | Accepted | 2026-11-26 |
 | [0048](0048-workspace-deployer-installs-the-webapps.md) | The workspace deployer installs the webapps | Accepted | 2026-11-27 |
 | [0049](0049-dataset-key-is-the-uppercased-slug.md) | A dataset key in `SNT_config.json` is its slug in uppercase | Accepted | 2026-11-16 |
+| [0050](0050-merge-and-release-restricted-in-github.md) | Merging to `main`, full releases and template publishing are restricted in GitHub | Accepted | 2026-12-03 |
 
 ## Imported ADRs: old number → new number
 

@@ -1,7 +1,7 @@
 # 0005. No `CODEOWNERS` file: review by convention
 
 Date: not recorded
-Status: Accepted
+Status: Accepted (amended by [0050](0050-merge-and-release-restricted-in-github.md): GitHub now restricts who merges to `main`)
 
 ## Context
 

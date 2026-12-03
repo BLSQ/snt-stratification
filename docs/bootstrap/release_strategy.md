@@ -69,7 +69,20 @@ Two things that are easy to get wrong:
 * **Leave the bypass list empty.** Anyone on it — including "Repository admin" — can still move a
   tag, which defeats the point.
 * **Leave "Restrict creations" unchecked.** Checking it blocks creating new tags, i.e. blocks every
-  future release.
+  future release. Who may create which tag is the separate `full release tags` ruleset below.
+
+### Who can release and publish templates
+
+Three more settings decide who merges, who cuts a full release and who lets templates publish
+([ADR 0050](../decisions/0050-merge-and-release-restricted-in-github.md); who they name:
+[`OWNERSHIP.md` §1](../OWNERSHIP.md#1-the-review-convention)). Recreate them with a recreated
+repository:
+
+| Setting | Values |
+|---|---|
+| Branch ruleset `main` | Target: default branch. ☑ Restrict updates, ☑ Restrict deletions, ☑ Require a pull request (0 approvals), ☑ Require status checks `checks` and `pytest`, ☑ Block force pushes. Bypass list: the people allowed to merge, *For pull requests only*, except the release manager, *Always allow* |
+| Tag ruleset `full release tags` | Target: all tags, excluding `v0.*` and `v*-*`. ☑ Restrict creations (Restrict deletions and Block force pushes are ticked too; `release tags` already blocks both for `v*`). Bypass list: the release manager, *Always allow* |
+| Environment `templates` | Required reviewer: the release manager. ☐ Allow administrators to bypass. Deployment branches and tags: branch `main`, tag `v*`. Environment secret `OH_TEMPLATES_TOKEN` (no repository secret of that name) |
 
 ### Testing a feature branch: staging pre-releases — proposal
 
