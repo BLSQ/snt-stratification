@@ -206,7 +206,7 @@ user" is a starting point, not final copy.
 > info or returns to 🟠 warning. **Do not implement W4 as a blocking or warning rule until it is
 > answered.**
 
-- **Trigger:** for `SEL ∈ {UNDER_5, PREGNANT_WOMAN}`, at least one but not all of `TEST_{SEL}`,
+- **Trigger:** for `SEL ∈ {UNDER_5, PREGNANT_WOMEN}`, at least one but not all of `TEST_{SEL}`,
   `CONF_{SEL}`, `SUSP_{SEL}`, `PRES_{SEL}` is non-empty.
 - **What actually happens:** the disaggregated incidence columns come out **all-`NA`**, not missing.
   Every key the skeleton defines is always emitted by this app, and an empty list still produces a
@@ -672,9 +672,9 @@ display read-only behind a disclosure, never ask.
   edits, tests or repairs one. W10 tells the user to go and get one added, and stops there.
 - Not a JSON editor. If someone wants to edit raw JSON, they already can.
 - Not a multi-country manager.
-- Does not attempt to fix the known `POP_PREGNANT_WOMEN` / `_PREGNANT_WOMAN` mismatch. Emit
-  `POP_PREGNANT_WOMEN` (plural) in population and `*_PREGNANT_WOMAN` (singular) in routine
-  indicators. They disagree; that is currently correct. See `config_analysis_notes.md` §3.
+- Emits `_PREGNANT_WOMEN` (plural) in population and routine indicators alike, and reads a draft's
+  older singular `*_PREGNANT_WOMAN` keys back under the new names ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md),
+  CLAUDE.md rule 3).
 
 ## 10. Acceptance criteria for v1
 
@@ -754,8 +754,8 @@ section exists so that risk is managed rather than discovered.
 | **The 5 reference configs** `configuration/SNT_config_<CC>.json` | SNT pipelines repo | Source of the fixed-vs-variable analysis: the 15 identical dataset identifiers, the 8 population keys, observed level values | A sixth country with a different shape invalidates a "fixed" assumption — most likely the dataset identifiers |
 | **`indicators_selection()`, `build_indicators()`, `get_unique_data_elements()`** | SNT pipelines repo (extract + formatting) | Define UID semantics: bare = sum all COCs, dotted = one COC, `.split(".")[0]` at extract, lists are summed. All of §5.2 W1 and W5 rest on this | The double-counting warning becomes wrong — actively misleading, worse than absent |
 | **`has_reporting_dataset()` / `has_reporting_indicator()`** | SNT pipelines repo (reporting-rate extract) | Define the XOR and that **datasets win**. This is why step 4 is a radio, not two independent sections | If the precedence flips, the UI teaches the wrong mental model |
-| **`snt_dhis2_incidence` column composition** | SNT pipelines repo | Composes `{SUSP\|PRES}_{SEL}`, `TEST_{SEL}`, `CONF_{SEL}` — **three** columns, not four; which of `SUSP`/`PRES` depends on the `N1_METHOD` **run parameter**, not on the config. Forces `_UNDER_5` spelling. Drives W4 and CLAUDE.md rule 4 | New disaggregation, or renamed spelling, silently unsupported by the form. If the all-`NA` behaviour changes ([`EXTERNAL_CHECKS.md`](EXTERNAL_CHECKS.md) item 1), W4's severity is wrong |
-| **`select_population_column()`** | SNT pipelines repo | The `POP_PREGNANT_WOMEN` / `_PREGNANT_WOMAN` mismatch (CLAUDE.md rule 3). We deliberately emit both spellings | **If this is ever fixed upstream, rule 3 must be reversed here.** Track it |
+| **`snt_dhis2_incidence` column composition** | SNT pipelines repo | Composes `{SUSP\|PRES}_{SEL}`, `TEST_{SEL}`, `CONF_{SEL}` — **three** columns, not four; which of `SUSP`/`PRES` depends on the `N1_METHOD` **run parameter**, not on the config. Forces the `_UNDER_5` and `_PREGNANT_WOMEN` spellings. Drives W4 and CLAUDE.md rules 3 and 4 | New disaggregation, or renamed spelling, silently unsupported by the form. If the all-`NA` behaviour changes ([`EXTERNAL_CHECKS.md`](EXTERNAL_CHECKS.md) item 1), W4's severity is wrong |
+| **`select_population_column()`** | SNT pipelines repo | Maps each group suffix to its population column (`PREGNANT_WOMEN` → `POP_PREGNANT_WOMEN`); the suffix is the same on indicators and population ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)) | A new group needs an entry there and keys here, together |
 | **`docs/DATA_ARCHITECTURE.md`, `docs/GLOSSARY.md`** | SNT pipelines repo | Source of the "what you lose" copy in §5.3 and of indicator help text. Four glossary entries are marked ❓ — do not present those as definitive | Help text drifts from reality; low severity, but it is user-facing |
 | **`snt_dhis2_extract` connection parameter** | SNT pipelines repo | The extraction pipeline takes a DHIS2 connection as a **run parameter**, not from the config. This is why §4.1 records the instance as provenance only, and why W10 is a warning about the workspace rather than about the file | If a connection field is ever added to the config schema, §4.1 reverses — record it in `SNT_CONFIG` instead of `_EDITOR_METADATA`. The value is already captured, so the change is small |
 | **OpenHEXA workspace connections** | OpenHEXA platform | `WorkspaceContext.listDhis2Connections()` (§7.1) enumerates them and filters to DHIS2 type. Metadata only — never the credentials, never a DHIS2 call | No enumeration API, or no type exposed ⇒ the dropdown cannot be built as specified and §4.1 falls back to "unavailable". [`EXTERNAL_CHECKS.md`](EXTERNAL_CHECKS.md) item 8 |

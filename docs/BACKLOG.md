@@ -448,17 +448,6 @@ are ([ADR 0002](decisions/0002-alternative-methods-last-run-wins.md)).
 **Blocked on:** whoever resumes the Shiny-app work. **Source:** CLAUDE.md *Suggestions* and
 *Traps*; DATA_ARCHITECTURE §9 #5.
 
-### <a id="pipe-5"></a>PIPE-5 · Fix the "Pregnant Women" selection in `snt_dhis2_incidence`
-
-Confirmed defect: the mapped value `PREGNANT_WOMAN` composes `POP_PREGNANT_WOMAN`, while every
-producer writes `POP_PREGNANT_WOMEN`, so the selection always stops with an error. The fix belongs in
-`select_population_column()` (an explicit disaggregation → population-column mapping), not in the
-mapping value, which correctly drives the indicator suffix. Needs a decision on the fix. Facts:
-[`DATA_ARCHITECTURE.md` §6.1](DATA_ARCHITECTURE.md#61-confirmed-defect--pop_pregnant_woman-vs-pop_pregnant_women).
-Related: [DOM-15](#dom-15).
-
-**Source:** DATA_ARCHITECTURE §9 #4.
-
 ### <a id="pipe-6"></a>PIPE-6 · Hardening candidates
 
 [`DATA_ARCHITECTURE.md` §6.2](DATA_ARCHITECTURE.md#62-known-blind-spots) lists known blind spots,
@@ -1261,10 +1250,6 @@ GLOSSARY §7.
   a plain sum of `ALLOUT` with no malaria subtraction. Is the name wrong, or the computation?
 - <a id="dom-14"></a>**DOM-14** · `ITN_USE_RATE_RATE`: doubled suffix in the old `SNT_metadata.json`.
   Renaming it is operator-visible, so it needs a migration rather than an edit.
-- <a id="dom-15"></a>**DOM-15** · `_PREGNANT_WOMAN` (indicator suffix, singular) vs
-  `POP_PREGNANT_WOMEN` (population column, plural): the confirmed defect in
-  `select_population_column()` ([PIPE-5](#pipe-5)). Fixing the code would also let the glossary state
-  one spelling.
 - <a id="dom-16"></a>**DOM-16** · `_UNDER5` vs `_UNDER_5` and `_ABOVE5` vs `_ABOVE_5` vary across
   country configs. Is one canonical, or are both genuinely in use in the respective DHIS2 instances?
 

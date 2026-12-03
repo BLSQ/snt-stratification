@@ -209,10 +209,11 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
   `{cc_lower}_pop_{year}_*.tif` — *lowercase* country code (the R7 exception). Don't rename them.
 - **Three parameter vocabularies for one concept** ("outliers removed") → check the target
   pipeline's `choices=[...]` (R15).
-- **"Pregnant Women" in `snt_dhis2_incidence` fails** — confirmed defect: it composes
-  `POP_PREGNANT_WOMAN`, producers write `POP_PREGNANT_WOMEN`. Stops loudly; the help text makes it
-  read as expected. Fix belongs in `select_population_column()`, not the mapping
-  ([PIPE-5](../docs/BACKLOG.md#pipe-5)).
+- **Pregnant-women keys are plural** (`*_PREGNANT_WOMEN`,
+  [ADR 0051](../docs/decisions/0051-pregnant-women-spelled-plural.md)). A config or routine data
+  from before that still has `*_PREGNANT_WOMAN`, so "Pregnant Women" in `snt_dhis2_incidence` stops
+  at the indicator step: rename the four keys and re-run the DHIS2 chain from the extraction. The
+  NER incidence variant keeps its own disaggregation code ([VAR-3](../docs/BACKLOG.md#var-3)).
 - **Routine-file selection: copy `snt_dhis2_reporting_rate_dataelement`.** Its
   `resolve_routine_source()` maps each choice to dataset *and* filename, raises on an unknown
   choice, and checks `dataset_file_exists()` before running; the notebook just receives

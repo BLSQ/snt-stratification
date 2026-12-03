@@ -151,7 +151,11 @@ you cannot get is not verified for this release: name it in 3.11.
    `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`, stops every pipeline. A config written
    before `snt_lib` `v2.1.0` (every baseline config and every live one) still has the old names
    of 11 dataset keys: rename them first, as in the table of
-   [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md).
+   [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md). Rename also any
+   `SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMAN` indicator key to `…_PREGNANT_WOMEN`
+   ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)):
+   `validate_config()` does not catch them, but a "Pregnant Women" incidence run stops, and the
+   comparison with the baseline shows those routine columns under their new names.
 4. Connections → New → **Custom**, name `openhexa-deploy`, one field `token`, marked secret. Its value is the
    workspace token shown under Pipelines → Create → "From OpenHEXA CLI"
    ([`openhexa_deployment.md`](../../../docs/bootstrap/openhexa_deployment.md) §7.3b).

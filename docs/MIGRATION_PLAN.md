@@ -1206,10 +1206,9 @@ not here:
   `snt_config.schema.json` ([CFG-3](BACKLOG.md#cfg-3)); moving the dataset map to a repo-shipped
   file (deferred in [ADR 0049](decisions/0049-dataset-key-is-the-uppercased-slug.md)).
 - The `⚠ exceptions` the old repo couldn't touch: R11 ([PIPE-3](BACKLOG.md#pipe-3)), R14
-  (`run_reports_only`), R9 (ERA5 name, healthcare_access `File`), [PIPE-5](BACKLOG.md#pipe-5)
-  (pregnant women). The editor's rule 3 (keep the `POP_PREGNANT_WOMEN`/`_PREGNANT_WOMAN` mismatch)
-  is reversed in the same PR as PIPE-5; its rule 5 (emit all 15 dataset ids) stays while the map
-  stays in the config.
+  (`run_reports_only`), R9 (ERA5 name, healthcare_access `File`). PIPE-5 (pregnant women) was done
+  before `v1.0.0` instead, with the editor's rule 3 reversed ([ADR 0051](decisions/0051-pregnant-women-spelled-plural.md)). The editor's
+  rule 5 (emit all 15 dataset ids) stays while the map stays in the config.
 - `pipeline_map.json` ids generated from the manifest, so a pipeline can't be added without the
   map knowing.
 

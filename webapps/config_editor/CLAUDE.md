@@ -95,8 +95,10 @@ It is the pipelines' contract; a change there is a pipeline change too. Spec §1
    one-character UIDs and passes `validate_config()`. The UI must make this unrepresentable.
 2. UID validation is **permissive**: `^[A-Za-z0-9]{11}$` or `^[A-Za-z0-9]{11}\.[A-Za-z0-9]{11}$`.
    A UID **may start with a digit**. Never require a leading letter.
-3. Emit `POP_PREGNANT_WOMEN` (plural) under population and `*_PREGNANT_WOMAN` (singular) under
-   routine indicators. They disagree on purpose. Do not "fix" it.
+3. Emit `_PREGNANT_WOMEN` (plural) everywhere: `POP_PREGNANT_WOMEN` under population and
+   `SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMEN` under routine indicators. A draft that still has
+   the old singular `*_PREGNANT_WOMAN` keys is read back under the new names (`LEGACY_IND_KEYS`)
+   ([ADR 0051](../../docs/decisions/0051-pregnant-women-spelled-plural.md)).
 4. Emit `_UNDER_5` / `_ABOVE_5` spellings only — never `_UNDER5`.
 5. Always emit all 15 dataset identifiers, all 8 population keys, all three top-level sections.
 6. Never emit a key the skeleton does not define into a **valid** `SNT_config.json`.
