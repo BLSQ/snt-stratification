@@ -218,12 +218,10 @@ country's config rather than assuming.
 |---|---|---|---|
 | `_UNDER_5` / `_UNDER5` | *moins de 5 ans* | Children under 5 years old — the highest-risk group and the default population for stratification. | ✅ |
 | `_ABOVE_5` / `_ABOVE5` | *5 ans et plus* | Age 5 and over. | ✅ |
-| `_PREGNANT_WOMAN` | *femmes enceintes* | Pregnant women — the second high-risk group. | ✅ |
+| `_PREGNANT_WOMEN` | *femmes enceintes* | Pregnant women — the second high-risk group. Same plural suffix on indicators and population (`POP_PREGNANT_WOMEN`); older configs have the singular `_PREGNANT_WOMAN` on indicators. | ✅ |
 
-> 🐛 **Known defect.** Selecting "Pregnant Women" in `snt_dhis2_incidence` **fails**: the indicator
-> suffix is `_PREGNANT_WOMAN` (singular) but the population column every producer writes is
-> `POP_PREGNANT_WOMEN` (plural). It stops loudly, so no bad data is produced. See
-> [`DATA_ARCHITECTURE.md` §6.1](DATA_ARCHITECTURE.md) and `CLAUDE.md` → Traps.
+> Renamed to the plural in [ADR 0051](decisions/0051-pregnant-women-spelled-plural.md); how
+> `snt_dhis2_incidence` uses the suffix: [`DATA_ARCHITECTURE.md` §6.1](DATA_ARCHITECTURE.md#61-population-groups-in-snt_dhis2_incidence).
 
 ### 2.6. Population codes
 

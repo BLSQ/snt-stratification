@@ -73,6 +73,7 @@ who made it move on. Format after Michael Nygard's
 | [0048](0048-workspace-deployer-installs-the-webapps.md) | The workspace deployer installs the webapps | Accepted | 2026-11-27 |
 | [0049](0049-dataset-key-is-the-uppercased-slug.md) | A dataset key in `SNT_config.json` is its slug in uppercase | Accepted | 2026-11-16 |
 | [0050](0050-merge-and-release-restricted-in-github.md) | Merging to `main`, full releases and template publishing are restricted in GitHub | Accepted | 2026-12-03 |
+| [0051](0051-pregnant-women-spelled-plural.md) | Pregnant women are spelled `_PREGNANT_WOMEN` everywhere | Accepted | 2026-12-03 |
 
 ## Imported ADRs: old number → new number
 
