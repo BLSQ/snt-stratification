@@ -43,7 +43,7 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
 3. **Choose each notebook (before any runs):** For each of the two notebooks below, run **`custom/<notebook>`** if **`use_custom_notebooks`** is on and the file exists, else **`<notebook stem>_[COUNTRY_CODE].ipynb`** beside the generic notebook if it exists, else the generic notebook. Each notebook that is not the generic one logs a `[WARNING]`. With **`use_custom_notebooks`** on and no file in **`pipelines/snt_seasonality_rainfall/custom/`** matching either name, the run stops with an `[ERROR]` before any notebook runs.
 4. **Validate parameters:** Fail the run if a value is negative, a block size is not an integer, a proportion is above 1, or the minimum block size is larger than the maximum.
 5. **Computation:** Run **`snt_seasonality_rainfall.ipynb`**:
-   1. Load **`[COUNTRY_CODE]_shapes.geojson`** from **`DHIS2_DATASET_FORMATTED`** and **`[COUNTRY_CODE]_total_precipitation_monthly.parquet`** from **`ERA5_DATASET_CLIMATE`**.
+   1. Load **`[COUNTRY_CODE]_shapes.geojson`** from **`SNT_DHIS2_FORMATTED`** and **`[COUNTRY_CODE]_total_precipitation_monthly.parquet`** from **`SNT_ERA5_CLIMATE`**.
    2. Sum **`MEAN`** by **`ADM2_ID` × `YEAR` × `MONTH`**, and complete the grid of every ADM2 × every month from the first to the last month in the data.
    3. **Data checks**, each stopping the run with an error: fewer than **48** months in the range; more than **10%** of the ADM2-months missing overall; any ADM2 missing more than **20%** of the months.
    4. **Impute** the missing ADM2-months with a seasonal ARIMA per ADM2, and write the imputed table (only when something was imputed).
@@ -57,9 +57,9 @@ With **`run_report_only`**, steps 4–6 are skipped: nothing is computed or publ
 
 ## Inputs
 
-* **`[COUNTRY_CODE]_total_precipitation_monthly.parquet`** on **`ERA5_DATASET_CLIMATE`** (required; the run fails without it), published by **`snt_era5_climate_data`**. Columns used: **`ADM2_ID`**, **`YEAR`**, **`MONTH`**, **`MEAN`** (the ADM2's monthly precipitation total).
-* **`[COUNTRY_CODE]_shapes.geojson`** on **`DHIS2_DATASET_FORMATTED`** (required), for the ADM1/ADM2 ids and names of the output; the report also uses it for maps.
-* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`COUNTRY_CODE`** and the dataset identifiers **`ERA5_DATASET_CLIMATE`**, **`DHIS2_DATASET_FORMATTED`** and **`SNT_SEASONALITY_RAINFALL`**.
+* **`[COUNTRY_CODE]_total_precipitation_monthly.parquet`** on **`SNT_ERA5_CLIMATE`** (required; the run fails without it), published by **`snt_era5_climate_data`**. Columns used: **`ADM2_ID`**, **`YEAR`**, **`MONTH`**, **`MEAN`** (the ADM2's monthly precipitation total).
+* **`[COUNTRY_CODE]_shapes.geojson`** on **`SNT_DHIS2_FORMATTED`** (required), for the ADM1/ADM2 ids and names of the output; the report also uses it for maps.
+* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required) for **`COUNTRY_CODE`** and the dataset identifiers **`SNT_ERA5_CLIMATE`**, **`SNT_DHIS2_FORMATTED`** and **`SNT_SEASONALITY_RAINFALL`**.
 * **`pipelines/snt_seasonality_rainfall/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 

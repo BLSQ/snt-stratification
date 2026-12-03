@@ -1,6 +1,6 @@
 # SNT DHIS2 Incidence Pipeline
 
-The **SNT DHIS2 Incidence** pipeline estimates monthly malaria case metrics and yearly incidence rates from routine DHIS2 data. It supports crude incidence and adjustments for testing gaps, incomplete reporting, and optional care-seeking behaviour, using the population source selected by the operator. It publishes **`[COUNTRY_CODE]_incidence.parquet`** and **`.csv`** to **`DHIS2_INCIDENCE`** and runs the incidence reporting notebook.
+The **SNT DHIS2 Incidence** pipeline estimates monthly malaria case metrics and yearly incidence rates from routine DHIS2 data. It supports crude incidence and adjustments for testing gaps, incomplete reporting, and optional care-seeking behaviour, using the population source selected by the operator. It publishes **`[COUNTRY_CODE]_incidence.parquet`** and **`.csv`** to **`SNT_DHIS2_INCIDENCE`** and runs the incidence reporting notebook.
 
 ---
 
@@ -18,17 +18,17 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
 * **`routine_data_choice`** (String, Required):
   * **Name:** Routine data to use
   * **Description:** Which routine dataset variant to use:
-    * `raw`: **`[COUNTRY_CODE]_routine.parquet`** from **`DHIS2_DATASET_FORMATTED`**.
-    * `raw_without_outliers`: **`[COUNTRY_CODE]_routine_outliers_removed.parquet`** from **`DHIS2_OUTLIERS_IMPUTATION`**.
-    * `imputed`: **`[COUNTRY_CODE]_routine_outliers_imputed.parquet`** from **`DHIS2_OUTLIERS_IMPUTATION`**.
+    * `raw`: **`[COUNTRY_CODE]_routine.parquet`** from **`SNT_DHIS2_FORMATTED`**.
+    * `raw_without_outliers`: **`[COUNTRY_CODE]_routine_outliers_removed.parquet`** from **`SNT_DHIS2_OUTLIERS_IMPUTATION`**.
+    * `imputed`: **`[COUNTRY_CODE]_routine_outliers_imputed.parquet`** from **`SNT_DHIS2_OUTLIERS_IMPUTATION`**.
   * **Choices:** `raw`, `raw_without_outliers`, `imputed`.
   * **Default:** `imputed`.
 * **`population_selection`** (String, Required):
   * **Name:** Population data selection
   * **Description:** Source of the population used as incidence denominator. In every case the file read is **`[COUNTRY_CODE]_population.parquet`**:
-    * `DHIS2`: from **`DHIS2_DATASET_FORMATTED`**, produced by **`snt_dhis2_formatting`**.
-    * `User-provided`: from **`SNT_POPULATION_USER_PROVIDED`**, produced by **`snt_user_population`**.
-    * `Population-transformed`: from **`DHIS2_POPULATION_TRANSFORMATION`**, produced by **`snt_dhis2_population_transformation`**.
+    * `DHIS2`: from **`SNT_DHIS2_FORMATTED`**, produced by **`snt_dhis2_formatting`**.
+    * `User-provided`: from **`SNT_POP_USER_PROVIDED`**, produced by **`snt_user_population`**.
+    * `Population-transformed`: from **`SNT_DHIS2_POP_TRANSFORMATION`**, produced by **`snt_dhis2_population_transformation`**.
   * **Choices:** `DHIS2`, `User-provided`, `Population-transformed`.
   * **Default:** `DHIS2`.
 * **`disaggregation_selection`** (String, Optional):
@@ -62,10 +62,10 @@ The standard flags **`run_report_only`** and **`use_custom_notebooks`** are omit
    4. Compute monthly **`TPR`**, **`N1`**, **`N2`** and (with care-seeking data) **`N3`** at **ADM2 × month** (`group_by(ADM1_ID, ADM2_ID, YEAR, MONTH)`), and write **`[COUNTRY_CODE]_monthly_cases.parquet`**.
    5. Aggregate to **ADM2 × YEAR** (summing **`CONF`**, **`TEST`**, the **`N1`** input column — **`PRES`** or **`SUSP`** — **`N1`**, **`N2`** and **`N3`**), join the population on **`ADM2_ID`** + **`YEAR`**, compute the incidence rates, and write **`[COUNTRY_CODE]_incidence.parquet`** and **`.csv`**.
 7. **Output check:** Fail if the incidence parquet or CSV was not written during this run.
-8. **Publish:** Upload **`[COUNTRY_CODE]_incidence.parquet`**, **`[COUNTRY_CODE]_incidence.csv`** and **`[COUNTRY_CODE]_parameters.json`** to **`DHIS2_INCIDENCE`** via **`add_files_to_dataset`**.
+8. **Publish:** Upload **`[COUNTRY_CODE]_incidence.parquet`**, **`[COUNTRY_CODE]_incidence.csv`** and **`[COUNTRY_CODE]_parameters.json`** to **`SNT_DHIS2_INCIDENCE`** via **`add_files_to_dataset`**.
 9. **Reporting:** Run **`snt_dhis2_incidence_report.ipynb`** (or its custom or country version, chosen as in step 3) to refresh the report outputs.
 
-With **`run_report_only`**, steps 4–8 are skipped: nothing is computed or published, and **`[COUNTRY_CODE]_parameters.json`** is not rewritten. Steps 1–3 and 9 still run. The report reads the incidence table and parameters file last published to **`DHIS2_INCIDENCE`**, and the monthly cases file left on the workspace filesystem by the last full run.
+With **`run_report_only`**, steps 4–8 are skipped: nothing is computed or published, and **`[COUNTRY_CODE]_parameters.json`** is not rewritten. Steps 1–3 and 9 still run. The report reads the incidence table and parameters file last published to **`SNT_DHIS2_INCIDENCE`**, and the monthly cases file left on the workspace filesystem by the last full run.
 
 ---
 
@@ -73,10 +73,10 @@ With **`run_report_only`**, steps 4–8 are skipped: nothing is computed or publ
 
 * **Routine data** (required), per **`routine_data_choice`** — see Parameters for the file and dataset of each choice.
 * **Population** (required): **`[COUNTRY_CODE]_population.parquet`** from the dataset of the selected **`population_selection`** — see Parameters.
-* **Reporting rate** (required): **`[COUNTRY_CODE]_reporting_rate_dataelement.parquet`** from **`DHIS2_REPORTING_RATE`**, falling back to **`[COUNTRY_CODE]_reporting_rate_dataset.parquet`**; the run fails if neither can be loaded.
-* **Care-seeking** (optional): the uploaded **`careseeking_file_path`** CSV (start from **`uploads/[COUNTRY_CODE]_careseeking_template.csv`**, written by **`snt_dhis2_formatting`**), else **`[COUNTRY_CODE]_DHS_ADM2_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet`** from **`DHS_INDICATORS`**, falling back to **`[COUNTRY_CODE]_DHS_ADM1_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet`** (columns **`ADM1_ID`** and **`PCT_PUBLIC_CARE`**, one row per **`ADM1_ID`**; any other column, including **`YEAR`**, is ignored, so the survey value of each ADM1 applies to all its ADM2 units and all years).
-* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required): **`SNT_CONFIG.COUNTRY_CODE`**, **`SNT_CONFIG.DHIS2_ADMINISTRATION_1`** / **`DHIS2_ADMINISTRATION_2`**, **`DHIS2_DATA_DEFINITIONS.DHIS2_INDICATOR_DEFINITIONS`**, and under **`SNT_DATASET_IDENTIFIERS`**: **`DHIS2_DATASET_FORMATTED`**, **`DHIS2_OUTLIERS_IMPUTATION`**, **`SNT_POPULATION_USER_PROVIDED`**, **`DHIS2_POPULATION_TRANSFORMATION`**, **`DHIS2_REPORTING_RATE`**, **`DHS_INDICATORS`** and **`DHIS2_INCIDENCE`**.
-* **Read by the reporting notebook only:** **`[COUNTRY_CODE]_incidence.parquet`** and **`[COUNTRY_CODE]_parameters.json`** from **`DHIS2_INCIDENCE`**; **`[COUNTRY_CODE]_shapes.geojson`** and **`[COUNTRY_CODE]_pyramid.parquet`** from **`DHIS2_DATASET_FORMATTED`**; the file list of **`DHIS2_REPORTING_RATE`**; **`pipelines/snt_dhis2_incidence/intermediate_results/[COUNTRY_CODE]_monthly_cases.parquet`** on the workspace filesystem; and the SNT Explorer master list **`catalogs/SNT_metadata_master.json`**, downloaded from GitHub (**`BLSQ/snt-stratification`**) at the release in the workspace's **`.snt_release`**, else the latest full release, else **`main`** ([`catalogs/README.md`](../../catalogs/README.md)). The map colour categories are cut at the **`SCALE`** of its **`INCIDENCE_CRUDE`** layer; when the download fails, at built-in breaks equal to it (50, 150, 250, 350, 450, 1000), with a **`[WARNING]`**.
+* **Reporting rate** (required): **`[COUNTRY_CODE]_reporting_rate_dataelement.parquet`** from **`SNT_DHIS2_REPORTING_RATE`**, falling back to **`[COUNTRY_CODE]_reporting_rate_dataset.parquet`**; the run fails if neither can be loaded.
+* **Care-seeking** (optional): the uploaded **`careseeking_file_path`** CSV (start from **`uploads/[COUNTRY_CODE]_careseeking_template.csv`**, written by **`snt_dhis2_formatting`**), else **`[COUNTRY_CODE]_DHS_ADM2_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet`** from **`SNT_DHS_INDICATORS`**, falling back to **`[COUNTRY_CODE]_DHS_ADM1_PCT_CARESEEKING_SAMPLE_AVERAGE.parquet`** (columns **`ADM1_ID`** and **`PCT_PUBLIC_CARE`**, one row per **`ADM1_ID`**; any other column, including **`YEAR`**, is ignored, so the survey value of each ADM1 applies to all its ADM2 units and all years).
+* **`SNT_config.json`** from the latest version of **`SNT_CONFIGURATION`** (required): **`SNT_CONFIG.COUNTRY_CODE`**, **`SNT_CONFIG.DHIS2_ADMINISTRATION_1`** / **`DHIS2_ADMINISTRATION_2`**, **`DHIS2_DATA_DEFINITIONS.DHIS2_INDICATOR_DEFINITIONS`**, and under **`SNT_DATASET_IDENTIFIERS`**: **`SNT_DHIS2_FORMATTED`**, **`SNT_DHIS2_OUTLIERS_IMPUTATION`**, **`SNT_POP_USER_PROVIDED`**, **`SNT_DHIS2_POP_TRANSFORMATION`**, **`SNT_DHIS2_REPORTING_RATE`**, **`SNT_DHS_INDICATORS`** and **`SNT_DHIS2_INCIDENCE`**.
+* **Read by the reporting notebook only:** **`[COUNTRY_CODE]_incidence.parquet`** and **`[COUNTRY_CODE]_parameters.json`** from **`SNT_DHIS2_INCIDENCE`**; **`[COUNTRY_CODE]_shapes.geojson`** and **`[COUNTRY_CODE]_pyramid.parquet`** from **`SNT_DHIS2_FORMATTED`**; the file list of **`SNT_DHIS2_REPORTING_RATE`**; **`pipelines/snt_dhis2_incidence/intermediate_results/[COUNTRY_CODE]_monthly_cases.parquet`** on the workspace filesystem; and the SNT Explorer master list **`catalogs/SNT_metadata_master.json`**, downloaded from GitHub (**`BLSQ/snt-stratification`**) at the release in the workspace's **`.snt_release`**, else the latest full release, else **`main`** ([`catalogs/README.md`](../../catalogs/README.md)). The map colour categories are cut at the **`SCALE`** of its **`INCIDENCE_CRUDE`** layer; when the download fails, at built-in breaks equal to it (50, 150, 250, 350, 450, 1000), with a **`[WARNING]`**.
 * **`pipelines/snt_dhis2_incidence/custom/*.ipynb`** in the workspace (optional), used only when **`use_custom_notebooks`** is on.
 * **`*_[COUNTRY_CODE].ipynb`** beside a generic notebook in the workspace (optional), used whenever present.
 * **`code/snt_dhis2_incidence_NER.ipynb`**, shipped with this pipeline version ([ADR 0046](../../docs/decisions/0046-country-variants-in-the-repo.md)): Niger's variant, run instead of **`snt_dhis2_incidence.ipynb`** when **`COUNTRY_CODE`** is `NER`. **It is out of date against this pipeline** ([BACKLOG VAR-3](../../docs/BACKLOG.md#var-3)), so a NER run is expected to fail at that notebook.
@@ -94,7 +94,7 @@ With **`run_report_only`**, steps 4–8 are skipped: nothing is computed or publ
 * **Report outputs** under **`pipelines/snt_dhis2_incidence/reporting/outputs/`**, named the same way, plus PNG figures under **`reporting/outputs/figures/`**; not published
 * **Synced scripts** under **`pipelines/snt_dhis2_incidence/`** (`code/`, `reporting/`, `utils/`) and replaced copies under **`archive/self_sync/`** (step 1)
 
-**Published to `DHIS2_INCIDENCE`** (not in report-only mode)
+**Published to `SNT_DHIS2_INCIDENCE`** (not in report-only mode)
 
 * **`[COUNTRY_CODE]_incidence.parquet`**
 * **`[COUNTRY_CODE]_incidence.csv`**

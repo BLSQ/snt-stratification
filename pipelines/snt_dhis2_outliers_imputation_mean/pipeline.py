@@ -139,7 +139,7 @@ def snt_dhis2_outliers_imputation_mean(
 
         try:
             add_files_to_dataset(
-                dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_OUTLIERS_IMPUTATION"],
+                dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_OUTLIERS_IMPUTATION"],
                 country_code=country_code,
                 file_paths=[*expected_outputs, parameters_file],
             )

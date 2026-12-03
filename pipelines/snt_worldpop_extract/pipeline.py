@@ -158,7 +158,7 @@ def snt_worldpop_extract(
         return
 
     add_files_to_dataset(
-        dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("WORLDPOP_DATASET_EXTRACT"),
+        dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("SNT_WORLDPOP_EXTRACT"),
         country_code=country_code,
         file_paths=files_to_publish + [parameters_file],
     )
@@ -235,7 +235,7 @@ def run_spatial_aggregation(
     # Load DHIS2 shapes
     country_code = snt_config["SNT_CONFIG"].get("COUNTRY_CODE")
     shapes = get_file_from_dataset(
-        dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"].get("DHIS2_DATASET_FORMATTED"),
+        dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"].get("SNT_DHIS2_FORMATTED"),
         filename=f"{country_code}_shapes.geojson",
     )
 

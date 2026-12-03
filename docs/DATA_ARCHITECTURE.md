@@ -51,42 +51,42 @@ notebooks — see [Rule 2 in `CLAUDE.md`](../CLAUDE.md)).
 
 | Pipeline | Stage | Does | Reads | Publishes to | Engine |
 |---|---|---|---|---|---|
-| `snt_dhis2_extract` | A | Downloads raw analytics, population, pyramid, shapes and reporting rates from the DHIS2 API | DHIS2 API | `DHIS2_DATASET_EXTRACTS` | `py` (+1 NER-only notebook) |
-| `snt_dhis2_formatting` | B | Reshapes all five raw extracts into the SNT schema; **the hinge of the whole system** | `DHIS2_DATASET_EXTRACTS` | `DHIS2_DATASET_FORMATTED` | `nb` ×5 |
-| `snt_dhis2_outliers_imputation_iqr` | C | Outlier detection + imputation, IQR method | `DHIS2_DATASET_FORMATTED` | `DHIS2_OUTLIERS_IMPUTATION` | `nb` |
-| `snt_dhis2_outliers_imputation_mean` | C | Same, mean method | `DHIS2_DATASET_FORMATTED` | `DHIS2_OUTLIERS_IMPUTATION` | `nb` |
-| `snt_dhis2_outliers_imputation_median` | C | Same, median method | `DHIS2_DATASET_FORMATTED` | `DHIS2_OUTLIERS_IMPUTATION` | `nb` |
-| `snt_dhis2_outliers_imputation_path` | C | Same, PATH method | `DHIS2_DATASET_FORMATTED` | `DHIS2_OUTLIERS_IMPUTATION` | `nb` |
-| `snt_dhis2_outliers_imputation_magic_glasses` | C | Same, Magic Glasses method | `DHIS2_DATASET_FORMATTED` | `DHIS2_OUTLIERS_IMPUTATION` | `nb` |
-| `snt_user_population` | C | Imports and validates an operator-supplied population CSV (ADM2 × yearly) | `DHIS2_DATASET_FORMATTED` (pyramid), operator population upload | `SNT_POPULATION_USER_PROVIDED` | `py` (+R report) |
-| `snt_dhis2_population_transformation` | C | Rescales/projects population; optional disaggregation upload | `DHIS2_DATASET_FORMATTED` or `SNT_POPULATION_USER_PROVIDED` (per `pop_source`) | `DHIS2_POPULATION_TRANSFORMATION` | `nb` |
-| `snt_dhis2_reporting_rate_dataelement` | D | Reporting rates computed from data elements | `DHIS2_DATASET_FORMATTED`, `DHIS2_OUTLIERS_IMPUTATION` | `DHIS2_REPORTING_RATE` | `nb` |
-| `snt_dhis2_reporting_rate_dataset` | D | Reporting rates taken from DHIS2 dataset metrics (or reporting indicators) | `DHIS2_DATASET_FORMATTED` | `DHIS2_REPORTING_RATE` | `nb` |
-| `snt_dhis2_incidence` | D | Malaria incidence, optionally adjusted for reporting and care-seeking | `DHIS2_DATASET_FORMATTED`, `DHIS2_OUTLIERS_IMPUTATION`, `DHIS2_REPORTING_RATE`, population per `population_selection` (`DHIS2_DATASET_FORMATTED`, `SNT_POPULATION_USER_PROVIDED` or `DHIS2_POPULATION_TRANSFORMATION`), `DHS_INDICATORS` | `DHIS2_INCIDENCE` | `nb` |
-| `snt_dhis2_quality_of_care` | D | Care-quality indicators | `DHIS2_DATASET_FORMATTED`, `DHIS2_OUTLIERS_IMPUTATION` | `DHIS2_QUALITY_OF_CARE` | `nb` |
-| `snt_seasonality_cases` | D | Seasonality of malaria cases | `DHIS2_DATASET_FORMATTED` | `SNT_SEASONALITY_CASES` | `nb` |
-| `snt_seasonality_rainfall` | D | Seasonality of rainfall | `DHIS2_DATASET_FORMATTED`, `ERA5_DATASET_CLIMATE` | `SNT_SEASONALITY_RAINFALL` | `nb` |
-| `snt_era5_climate_data` | A′ | Copernicus ERA5 precipitation, zonal-aggregated to ADM2 | `DHIS2_DATASET_FORMATTED` (shapes), Copernicus CDS | `ERA5_DATASET_CLIMATE` | `py` |
-| `snt_worldpop_extract` | A′ | WorldPop rasters → ADM2 population | `DHIS2_DATASET_FORMATTED` (shapes), WorldPop | `WORLDPOP_DATASET_EXTRACT` | `py` |
-| `snt_map_extracts` | A′ | Malaria Atlas Project layers (PfPR, ITN, IRS, …) → ADM2 medians and population-weighted medians | `DHIS2_DATASET_FORMATTED` (shapes), MAP WCS, WorldPop raster cache | `SNT_MAP_EXTRACTS` | `py` |
-| `snt_healthcare_access` | A′ | Travel-time / access to health facilities | `DHIS2_DATASET_FORMATTED` (shapes), WorldPop raster cache, operator FOSA upload | `SNT_HEALTHCARE_ACCESS` | `nb` |
-| `snt_dhs_indicators` | A′ | DHS survey indicators, estimated at **ADM1**, written per ADM2 | `DHIS2_DATASET_FORMATTED`, DHS recode files | `DHS_INDICATORS` | `nb` |
+| `snt_dhis2_extract` | A | Downloads raw analytics, population, pyramid, shapes and reporting rates from the DHIS2 API | DHIS2 API | `SNT_DHIS2_EXTRACTS` | `py` (+1 NER-only notebook) |
+| `snt_dhis2_formatting` | B | Reshapes all five raw extracts into the SNT schema; **the hinge of the whole system** | `SNT_DHIS2_EXTRACTS` | `SNT_DHIS2_FORMATTED` | `nb` ×5 |
+| `snt_dhis2_outliers_imputation_iqr` | C | Outlier detection + imputation, IQR method | `SNT_DHIS2_FORMATTED` | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `nb` |
+| `snt_dhis2_outliers_imputation_mean` | C | Same, mean method | `SNT_DHIS2_FORMATTED` | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `nb` |
+| `snt_dhis2_outliers_imputation_median` | C | Same, median method | `SNT_DHIS2_FORMATTED` | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `nb` |
+| `snt_dhis2_outliers_imputation_path` | C | Same, PATH method | `SNT_DHIS2_FORMATTED` | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `nb` |
+| `snt_dhis2_outliers_imputation_magic_glasses` | C | Same, Magic Glasses method | `SNT_DHIS2_FORMATTED` | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `nb` |
+| `snt_user_population` | C | Imports and validates an operator-supplied population CSV (ADM2 × yearly) | `SNT_DHIS2_FORMATTED` (pyramid), operator population upload | `SNT_POP_USER_PROVIDED` | `py` (+R report) |
+| `snt_dhis2_population_transformation` | C | Rescales/projects population; optional disaggregation upload | `SNT_DHIS2_FORMATTED` or `SNT_POP_USER_PROVIDED` (per `pop_source`) | `SNT_DHIS2_POP_TRANSFORMATION` | `nb` |
+| `snt_dhis2_reporting_rate_dataelement` | D | Reporting rates computed from data elements | `SNT_DHIS2_FORMATTED`, `SNT_DHIS2_OUTLIERS_IMPUTATION` | `SNT_DHIS2_REPORTING_RATE` | `nb` |
+| `snt_dhis2_reporting_rate_dataset` | D | Reporting rates taken from DHIS2 dataset metrics (or reporting indicators) | `SNT_DHIS2_FORMATTED` | `SNT_DHIS2_REPORTING_RATE` | `nb` |
+| `snt_dhis2_incidence` | D | Malaria incidence, optionally adjusted for reporting and care-seeking | `SNT_DHIS2_FORMATTED`, `SNT_DHIS2_OUTLIERS_IMPUTATION`, `SNT_DHIS2_REPORTING_RATE`, population per `population_selection` (`SNT_DHIS2_FORMATTED`, `SNT_POP_USER_PROVIDED` or `SNT_DHIS2_POP_TRANSFORMATION`), `SNT_DHS_INDICATORS` | `SNT_DHIS2_INCIDENCE` | `nb` |
+| `snt_dhis2_quality_of_care` | D | Care-quality indicators | `SNT_DHIS2_FORMATTED`, `SNT_DHIS2_OUTLIERS_IMPUTATION` | `SNT_DHIS2_QUALITY_OF_CARE` | `nb` |
+| `snt_seasonality_cases` | D | Seasonality of malaria cases | `SNT_DHIS2_FORMATTED` | `SNT_SEASONALITY_CASES` | `nb` |
+| `snt_seasonality_rainfall` | D | Seasonality of rainfall | `SNT_DHIS2_FORMATTED`, `SNT_ERA5_CLIMATE` | `SNT_SEASONALITY_RAINFALL` | `nb` |
+| `snt_era5_climate_data` | A′ | Copernicus ERA5 precipitation, zonal-aggregated to ADM2 | `SNT_DHIS2_FORMATTED` (shapes), Copernicus CDS | `SNT_ERA5_CLIMATE` | `py` |
+| `snt_worldpop_extract` | A′ | WorldPop rasters → ADM2 population | `SNT_DHIS2_FORMATTED` (shapes), WorldPop | `SNT_WORLDPOP_EXTRACT` | `py` |
+| `snt_map_extracts` | A′ | Malaria Atlas Project layers (PfPR, ITN, IRS, …) → ADM2 medians and population-weighted medians | `SNT_DHIS2_FORMATTED` (shapes), MAP WCS, WorldPop raster cache | `SNT_MAP_EXTRACTS` | `py` |
+| `snt_healthcare_access` | A′ | Travel-time / access to health facilities | `SNT_DHIS2_FORMATTED` (shapes), WorldPop raster cache, operator FOSA upload | `SNT_HEALTHCARE_ACCESS` | `nb` |
+| `snt_dhs_indicators` | A′ | DHS survey indicators, estimated at **ADM1**, written per ADM2 | `SNT_DHIS2_FORMATTED`, DHS recode files | `SNT_DHS_INDICATORS` | `nb` |
 
 Notes that the table cannot carry:
 
 - **Stage A′** pipelines look like independent roots but are not — each fetches
-  `{CC}_shapes.geojson` from `DHIS2_DATASET_FORMATTED` first, so Stage B must have run.
+  `{CC}_shapes.geojson` from `SNT_DHIS2_FORMATTED` first, so Stage B must have run.
 - **The five Stage C outlier pipelines are alternatives, not a sequence.** They write identical
   filenames and the last run wins, by design — see [§3.2](#32-stages).
 - **The two Stage D reporting-rate pipelines are likewise alternatives**, both writing to
-  `DHIS2_REPORTING_RATE`. Both also publish a yearly file (`{CC}_reporting_rate_dataelement_yearly`,
+  `SNT_DHIS2_REPORTING_RATE`. Both also publish a yearly file (`{CC}_reporting_rate_dataelement_yearly`,
   `{CC}_reporting_rate_dataset_yearly`); `snt_dhis2_incidence` reads only the monthly files. Their
   filenames differ, but the dataset holds only the files of the last successful run, so it carries
   one variant at a time: last run wins here too.
 - **Population has three interchangeable sources**, all publishing the same filename
-  `{CC}_population.parquet` to different datasets: DHIS2 (`DHIS2_DATASET_FORMATTED`), operator-supplied
-  (`snt_user_population` → `SNT_POPULATION_USER_PROVIDED`) and transformed
-  (`snt_dhis2_population_transformation` → `DHIS2_POPULATION_TRANSFORMATION`, itself built from
+  `{CC}_population.parquet` to different datasets: DHIS2 (`SNT_DHIS2_FORMATTED`), operator-supplied
+  (`snt_user_population` → `SNT_POP_USER_PROVIDED`) and transformed
+  (`snt_dhis2_population_transformation` → `SNT_DHIS2_POP_TRANSFORMATION`, itself built from
   either of the first two). Consumers choose by dataset, not by filename — see [§3.2](#32-stages).
 - **Run order within a stage is not enforced** and the authoritative operator-facing order is
   still [`[TODO: Giulia]` (§4.2)](#42-todo-giulia--authoritative-order--dependency-map).
@@ -249,7 +249,7 @@ Python pipelines are the only ones with a workable local development story today
 
 > **The external-source pipelines are not lineage roots.** `snt_era5_climate_data`,
 > `snt_map_extracts`, `snt_worldpop_extract` and `snt_healthcare_access` each fetch
-> `{CC}_shapes.geojson` from `DHIS2_DATASET_FORMATTED` before they can do anything — the ADM2
+> `{CC}_shapes.geojson` from `SNT_DHIS2_FORMATTED` before they can do anything — the ADM2
 > geometries define the zones they aggregate into (and, for ERA5, the CDS request bounding box).
 > **`snt_dhis2_formatting` must have run first**, even for the pipelines that touch no DHIS2 data.
 
@@ -269,7 +269,7 @@ wrong data — but a stale or partial `.tif` would be picked up by all three.
 `snt_dhis2_extract` writes per-period Parquet under
 `data/dhis2/extracts_raw/{routine,population,shapes,pyramid,reporting}_data/`, then
 `merge_parquet_files()` concatenates each family into one file and **uppercases all column
-names**. Outputs published to `DHIS2_DATASET_EXTRACTS`:
+names**. Outputs published to `SNT_DHIS2_EXTRACTS`:
 
 ```
 {CC}_dhis2_raw_analytics.parquet     {CC}_dhis2_raw_shapes.parquet
@@ -290,7 +290,7 @@ Reporting rates are downloaded **either** as dataset-level metrics (`REPORTING_D
 
 `snt_dhis2_formatting` runs five R notebooks, each gated on `dataset_file_exists()` for its raw
 input, so a missing raw file silently skips that product. **Shapes must run first** — pyramid
-coordinate validation uses the country geojson boundaries. Outputs → `DHIS2_DATASET_FORMATTED`:
+coordinate validation uses the country geojson boundaries. Outputs → `SNT_DHIS2_FORMATTED`:
 
 ```
 {CC}_routine.parquet/.csv     {CC}_pyramid.parquet/.csv
@@ -301,8 +301,8 @@ coordinate validation uses the country geojson boundaries. Outputs → `DHIS2_DA
 **Stage C — Quality: outlier detection & imputation (mutually exclusive variants)**
 
 Five pipelines — `iqr`, `median`, `mean`, `path`, `magic_glasses` — all read
-`{CC}_routine.parquet` from `DHIS2_DATASET_FORMATTED` and all write **the same filenames** to
-**the same dataset** `DHIS2_OUTLIERS_IMPUTATION`:
+`{CC}_routine.parquet` from `SNT_DHIS2_FORMATTED` and all write **the same filenames** to
+**the same dataset** `SNT_DHIS2_OUTLIERS_IMPUTATION`:
 
 ```
 {CC}_routine_outliers_detected.parquet
@@ -337,19 +337,19 @@ only relational sink in the system, and likewise overwritten by whichever varian
 
 | Pipeline | Reads | Writes → dataset |
 |---|---|---|
-| `snt_user_population` | operator population CSV + `{CC}_pyramid.parquet` from `DHIS2_DATASET_FORMATTED` (validation only) | `{CC}_population.parquet/.csv` → `SNT_POPULATION_USER_PROVIDED` |
-| `snt_dhis2_population_transformation` | `{CC}_population.parquet` from `DHIS2_DATASET_FORMATTED` or `SNT_POPULATION_USER_PROVIDED` (per `pop_source`) | `{CC}_population.parquet/.csv` → `DHIS2_POPULATION_TRANSFORMATION` |
-| `snt_dhis2_reporting_rate_dataelement` | `DHIS2_DATASET_FORMATTED`, `DHIS2_OUTLIERS_IMPUTATION` | `{CC}_reporting_rate_dataelement.parquet/.csv` (ADM2 × month) and `{CC}_reporting_rate_dataelement_yearly.parquet/.csv` (ADM2 × year) → `DHIS2_REPORTING_RATE` |
-| `snt_dhis2_reporting_rate_dataset` | `{CC}_reporting.parquet` from `DHIS2_DATASET_FORMATTED` (no routine data) | `{CC}_reporting_rate_dataset.parquet/.csv` (ADM2 × month) and `{CC}_reporting_rate_dataset_yearly.parquet/.csv` (ADM2 × year) → `DHIS2_REPORTING_RATE` |
-| `snt_dhis2_incidence` | routine per `routine_data_choice`; population per `population_selection`; reporting rate from `DHIS2_REPORTING_RATE`; DHS or uploaded care-seeking | `{CC}_incidence.parquet/.csv` → `DHIS2_INCIDENCE` |
-| `snt_dhis2_quality_of_care` | `DHIS2_DATASET_FORMATTED`, `DHIS2_OUTLIERS_IMPUTATION` | `{CC}_quality_of_care_district_year_{action}.*` → `DHIS2_QUALITY_OF_CARE` |
-| `snt_seasonality_cases` | `DHIS2_DATASET_FORMATTED` | `{CC}_cases_seasonality.*` → `SNT_SEASONALITY_CASES` |
-| `snt_seasonality_rainfall` | `DHIS2_DATASET_FORMATTED`, `ERA5_DATASET_CLIMATE` | `{CC}_rainfall_seasonality.*` → `SNT_SEASONALITY_RAINFALL` |
+| `snt_user_population` | operator population CSV + `{CC}_pyramid.parquet` from `SNT_DHIS2_FORMATTED` (validation only) | `{CC}_population.parquet/.csv` → `SNT_POP_USER_PROVIDED` |
+| `snt_dhis2_population_transformation` | `{CC}_population.parquet` from `SNT_DHIS2_FORMATTED` or `SNT_POP_USER_PROVIDED` (per `pop_source`) | `{CC}_population.parquet/.csv` → `SNT_DHIS2_POP_TRANSFORMATION` |
+| `snt_dhis2_reporting_rate_dataelement` | `SNT_DHIS2_FORMATTED`, `SNT_DHIS2_OUTLIERS_IMPUTATION` | `{CC}_reporting_rate_dataelement.parquet/.csv` (ADM2 × month) and `{CC}_reporting_rate_dataelement_yearly.parquet/.csv` (ADM2 × year) → `SNT_DHIS2_REPORTING_RATE` |
+| `snt_dhis2_reporting_rate_dataset` | `{CC}_reporting.parquet` from `SNT_DHIS2_FORMATTED` (no routine data) | `{CC}_reporting_rate_dataset.parquet/.csv` (ADM2 × month) and `{CC}_reporting_rate_dataset_yearly.parquet/.csv` (ADM2 × year) → `SNT_DHIS2_REPORTING_RATE` |
+| `snt_dhis2_incidence` | routine per `routine_data_choice`; population per `population_selection`; reporting rate from `SNT_DHIS2_REPORTING_RATE`; DHS or uploaded care-seeking | `{CC}_incidence.parquet/.csv` → `SNT_DHIS2_INCIDENCE` |
+| `snt_dhis2_quality_of_care` | `SNT_DHIS2_FORMATTED`, `SNT_DHIS2_OUTLIERS_IMPUTATION` | `{CC}_quality_of_care_district_year_{action}.*` → `SNT_DHIS2_QUALITY_OF_CARE` |
+| `snt_seasonality_cases` | `SNT_DHIS2_FORMATTED` | `{CC}_cases_seasonality.*` → `SNT_SEASONALITY_CASES` |
+| `snt_seasonality_rainfall` | `SNT_DHIS2_FORMATTED`, `SNT_ERA5_CLIMATE` | `{CC}_rainfall_seasonality.*` → `SNT_SEASONALITY_RAINFALL` |
 | `snt_healthcare_access` | formatted shapes + WorldPop raster (`wpop_year`); optional FOSA CSV, else DHIS2 pyramid | `{CC}_population_covered_health.parquet/.csv` → `SNT_HEALTHCARE_ACCESS`. % of population within **5 km** of a health facility |
-| `snt_dhs_indicators` | DHS recodes + `DHIS2_DATASET_FORMATTED` | 12 tables × parquet+csv, `{CC}_DHS_ADM2_{INDICATOR}.*` → `DHS_INDICATORS`, each with `YEAR` (survey year). One row per ADM2 carrying its **ADM1** estimate (`data_source`/`admin_level` hardcoded) |
+| `snt_dhs_indicators` | DHS recodes + `SNT_DHIS2_FORMATTED` | 12 tables × parquet+csv, `{CC}_DHS_ADM2_{INDICATOR}.*` → `SNT_DHS_INDICATORS`, each with `YEAR` (survey year). One row per ADM2 carrying its **ADM1** estimate (`data_source`/`admin_level` hardcoded) |
 | `snt_map_extracts` | MAP WCS + WorldPop raster + formatted shapes | **only** the wide all-years `{CC}_map_data.parquet/.csv` → `SNT_MAP_EXTRACTS` |
-| `snt_worldpop_extract` | WorldPop + formatted shapes | **only** the concatenated `{CC}_worldpop_population.parquet/.csv` → `WORLDPOP_DATASET_EXTRACT` |
-| `snt_era5_climate_data` | Copernicus CDS + formatted shapes | **only** `{CC}_{variable}_monthly.parquet` → `ERA5_DATASET_CLIMATE` |
+| `snt_worldpop_extract` | WorldPop + formatted shapes | **only** the concatenated `{CC}_worldpop_population.parquet/.csv` → `SNT_WORLDPOP_EXTRACT` |
+| `snt_era5_climate_data` | Copernicus CDS + formatted shapes | **only** `{CC}_{variable}_monthly.parquet` → `SNT_ERA5_CLIMATE` |
 
 Four details in that table are easy to get wrong from filenames alone, and all four were verified
 against the code:
@@ -382,9 +382,9 @@ against the code:
 
 | `routine_data_choice` | dataset | filename |
 |---|---|---|
-| `raw` | `DHIS2_DATASET_FORMATTED` | resolved by `resolve_routine_filename()` |
-| `raw_without_outliers` | `DHIS2_OUTLIERS_IMPUTATION` | `{CC}_routine_outliers_removed.parquet` |
-| `imputed` (default) | `DHIS2_OUTLIERS_IMPUTATION` | `{CC}_routine_outliers_imputed.parquet` |
+| `raw` | `SNT_DHIS2_FORMATTED` | resolved by `resolve_routine_filename()` |
+| `raw_without_outliers` | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `{CC}_routine_outliers_removed.parquet` |
+| `imputed` (default) | `SNT_DHIS2_OUTLIERS_IMPUTATION` | `{CC}_routine_outliers_imputed.parquet` |
 
 Verified in `pipelines/snt_dhis2_incidence/utils/snt_dhis2_incidence.r`: `resolve_routine_filename()`
 early-returns `"_routine.parquet"` for `raw` (line 14) before the `removed_status` logic runs, and
@@ -397,9 +397,9 @@ which checks the file exists before the notebook runs and injects the dataset id
 
 | `population_selection` | dataset | filename |
 |---|---|---|
-| `DHIS2` (default) | `DHIS2_DATASET_FORMATTED` | `{CC}_population.parquet` |
-| `User-provided` | `SNT_POPULATION_USER_PROVIDED` | `{CC}_population.parquet` |
-| `Population-transformed` | `DHIS2_POPULATION_TRANSFORMATION` | `{CC}_population.parquet` |
+| `DHIS2` (default) | `SNT_DHIS2_FORMATTED` | `{CC}_population.parquet` |
+| `User-provided` | `SNT_POP_USER_PROVIDED` | `{CC}_population.parquet` |
+| `Population-transformed` | `SNT_DHIS2_POP_TRANSFORMATION` | `{CC}_population.parquet` |
 
 The parameters JSON records the dataset id, not the selection label; the report maps it back to a
 label for its captions.
@@ -446,17 +446,17 @@ Leftovers to know about:
 ### 3.3 Lineage summary
 
 ```
-DHIS2 ──▶ A. extract ──▶ DHIS2_DATASET_EXTRACTS
+DHIS2 ──▶ A. extract ──▶ SNT_DHIS2_EXTRACTS
                               │
                               ▼
-                         B. formatting ──▶ DHIS2_DATASET_FORMATTED ──┬──────────────┐
+                         B. formatting ──▶ SNT_DHIS2_FORMATTED ──────┬──────────────┐
                                                    │                 │              │
                         ┌──────────────────────────┤                 │              │
                         ▼                          ▼                 ▼              ▼
               C. outliers ×5 (one wins)   population_transformation  seasonality_*  healthcare_access
                         │                          │                 │              │
                         ▼                          ▼                 ▼              ▼
-              DHIS2_OUTLIERS_IMPUTATION   DHIS2_POPULATION_…   SNT_SEASONALITY_*  SNT_HEALTHCARE_ACCESS
+          SNT_DHIS2_OUTLIERS_IMPUTATION   SNT_DHIS2_POP_…      SNT_SEASONALITY_*  SNT_HEALTHCARE_ACCESS
                     │        │                     │                 │              │
         ┌───────────┤        └──────┐              │                 │              │
         ▼           ▼               ▼              │                 │              │
@@ -464,17 +464,17 @@ DHIS2 ──▶ A. extract ──▶ DHIS2_DATASET_EXTRACTS
    (×2 variants)                    │                                │              │
         │                           │                                │              │
         ▼                           ▼                                │              │
-  DHIS2_REPORTING_RATE      DHIS2_INCIDENCE                           │              │
+SNT_DHIS2_REPORTING_RATE   SNT_DHIS2_INCIDENCE                       │              │
         └───────────────┬───────────┴────────────────────────────────┴──────────────┘
                         ▼
                         │
-   ┌────────────────────┴─── {CC}_shapes.geojson (from DHIS2_DATASET_FORMATTED) ───┐
+   ┌────────────────────┴─── {CC}_shapes.geojson (from SNT_DHIS2_FORMATTED) ───────┐
    │                                                                               │
 ERA5 ─▶ era5_climate    MAP ─▶ map_extracts    WorldPop ─▶ worldpop_extract    DHS ─▶ dhs_indicators
    │                          │       │                          │                   │
    │                          │       └── data/worldpop/rasters/ ┘ (shared FS cache)  │
    ▼                          ▼                                  ▼                   ▼
-ERA5_DATASET_CLIMATE   SNT_MAP_EXTRACTS              WORLDPOP_DATASET_EXTRACT   DHS_INDICATORS
+SNT_ERA5_CLIMATE       SNT_MAP_EXTRACTS              SNT_WORLDPOP_EXTRACT      SNT_DHS_INDICATORS
    │                          │                                                      │
    └──────────────────────────┴──────────────────┬───────────────────────────────────┘
                                                  ▼
@@ -483,15 +483,15 @@ ERA5_DATASET_CLIMATE   SNT_MAP_EXTRACTS              WORLDPOP_DATASET_EXTRACT   
 ```
 
 Not drawn above: **`snt_user_population`** reads an operator CSV (validated against the pyramid
-from `DHIS2_DATASET_FORMATTED`) and publishes `SNT_POPULATION_USER_PROVIDED`, which
+from `SNT_DHIS2_FORMATTED`) and publishes `SNT_POP_USER_PROVIDED`, which
 `population_transformation` (`pop_source = User-provided`) and `incidence`
 (`population_selection = User-provided`) can read in place of the DHIS2 population. `incidence`
-can likewise read the population straight from `DHIS2_DATASET_FORMATTED`.
+can likewise read the population straight from `SNT_DHIS2_FORMATTED`.
 
 Also simplified above: of the two `reporting_rate` variants, only `_dataelement` reads routine data
-(from `DHIS2_OUTLIERS_IMPUTATION` or `DHIS2_DATASET_FORMATTED`). **`snt_dhis2_reporting_rate_dataset`**
-reads only `{CC}_reporting.parquet` from `DHIS2_DATASET_FORMATTED`, and publishes to the same
-`DHIS2_REPORTING_RATE`.
+(from `SNT_DHIS2_OUTLIERS_IMPUTATION` or `SNT_DHIS2_FORMATTED`). **`snt_dhis2_reporting_rate_dataset`**
+reads only `{CC}_reporting.parquet` from `SNT_DHIS2_FORMATTED`, and publishes to the same
+`SNT_DHIS2_REPORTING_RATE`.
 
 Note the shapes fan-out: the three external-source pipelines are **downstream of
 `snt_dhis2_formatting`**, not independent roots, because they aggregate into its ADM2 geometries.
@@ -654,7 +654,7 @@ the file name has no `{CC}_` prefix: it is read before the country is known.
   in the OpenHEXA UI: [how-to](../contracts/snt_config/README.md#snt-configuration-dataset).
   The file must also pass `validate_config()`, which the SNT pipelines run right after loading it:
   a file missing a key the validator requires (for example
-  `SNT_DATASET_IDENTIFIERS.SNT_POPULATION_USER_PROVIDED`) loads and then fails.
+  `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`) loads and then fails.
 
 ```
 SNT_CONFIG                COUNTRY_CODE, COUNTRY_NAME, DHIS2_ADMINISTRATION_1/2,
@@ -758,7 +758,7 @@ code, and an upstream change reaches the pipelines only through a PR here that b
 
 | Dependency | Pin | Files |
 |---|---|---|
-| `snt_lib` | `git+https://git@github.com/BLSQ/snt_utils.git@v2.0.0` | all 22 that install it (every SNT and support pipeline) |
+| `snt_lib` | `git+https://git@github.com/BLSQ/snt_utils.git@v2.1.0` | all 22 that install it (every SNT and support pipeline) |
 | `openhexa.toolbox` | `git+https://github.com/BLSQ/openhexa-toolbox@v2.11.4` | 14 |
 | `openhexa.toolbox` | `…/openhexa-toolbox@v2.10.0` | `snt_era5_climate_data` |
 

@@ -281,7 +281,7 @@ def retrieve_shapes(snt_config: dict) -> gpd.GeoDataFrame | None:
         The shapes with missing and empty geometries dropped, or None if no valid shapes remain.
     """
     country_code = snt_config["SNT_CONFIG"].get("COUNTRY_CODE")
-    dataset_shapes_id = snt_config.get("SNT_DATASET_IDENTIFIERS", {}).get("DHIS2_DATASET_FORMATTED")
+    dataset_shapes_id = snt_config.get("SNT_DATASET_IDENTIFIERS", {}).get("SNT_DHIS2_FORMATTED")
     shapes = get_file_from_dataset(dataset_shapes_id, f"{country_code}_shapes.geojson")
 
     if shapes is None or shapes.shape[0] == 0:

@@ -40,7 +40,7 @@ One entry does two jobs at once:
 ```jsonc
 "INCIDENCE_CRUDE": {                              // ← the layer id
     "SOURCE_DATA": {                              // ── where the values are ──
-        "DATASET": { "NAME": "DHIS2_INCIDENCE", "VERSION": "latest" },   // ← a SNT_config.json key
+        "DATASET": { "NAME": "SNT_DHIS2_INCIDENCE", "VERSION": "latest" },   // ← a SNT_config.json key
         "FILENAME": "{COUNTRY_CODE}_incidence.csv",
         "COLUMN": "INCIDENCE_CRUDE"
     },
@@ -114,19 +114,18 @@ only when the layer fails to load. When adding a layer:
 
 ### 2.5 `DATASET.NAME` is a config key, not a dataset name
 
-`DATASET.NAME` holds neither the dataset's display name in the OpenHEXA UI nor its slug. It holds
-**a key of `SNT_DATASET_IDENTIFIERS` in that country's `SNT_config.json`**, which the SNT Explorer
-looks up to get the dataset identifier:
+`DATASET.NAME` holds **a key of `SNT_DATASET_IDENTIFIERS` in that country's `SNT_config.json`**,
+not the dataset's slug. The SNT Explorer looks the key up to get the dataset identifier:
 
 ```
-SNT_metadata.json          SNT_config.json                      OpenHEXA
-"NAME": "DHIS2_INCIDENCE"  →  SNT_DATASET_IDENTIFIERS:          →  the dataset
-                                "DHIS2_INCIDENCE":
-                                  "snt-dhis2-incidence"
+SNT_metadata.json                 SNT_config.json                OpenHEXA
+"NAME": "SNT_DHIS2_INCIDENCE"  →  SNT_DATASET_IDENTIFIERS:    →  the dataset
+                                    "SNT_DHIS2_INCIDENCE":
+                                      "snt-dhis2-incidence"
 ```
 
 The indirection makes an entry **country-portable**: each country's config maps the key to its own
-dataset. Write a slug or a UI name here and it resolves to nothing — the layer fails to load.
+dataset. Write the slug here and it resolves to nothing — the layer fails to load.
 
 - **A `NAME` is only valid if that key exists in the target country's config.** The key set is not
   identical across countries (NER's config carries `DHIS2_OUTLIERS_DETECTION`,
@@ -135,10 +134,12 @@ dataset. Write a slug or a UI name here and it resolves to nothing — the layer
 - **Cross-check it** with the validator in [§5](#5-validating) — the one `SOURCE_DATA` field that
   can be checked offline.
 
-> **An easy mistake.** The config keys follow no single convention — some carry an `SNT_` prefix and
-> some do not — so writing the dataset's display name (`SNT_DHIS2_INCIDENCE` for `DHIS2_INCIDENCE`)
-> is a natural slip. Cleaning the key names is [BACKLOG CFG-1](../../docs/BACKLOG.md#cfg-1); renaming
-> the field is [META-5](../../docs/BACKLOG.md#meta-5).
+> **Deriving the key.** Each key is its dataset's slug in uppercase, with `-` turned into `_`
+> (`snt-dhis2-incidence` → `SNT_DHIS2_INCIDENCE`;
+> [ADR 0049](../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md)). A dataset
+> that `snt_lib` creates gets that same text as its display name in the OpenHEXA UI; one created by
+> hand can be named anything, so copy the key from the config, not from the UI. Renaming the field
+> is [META-5](../../docs/BACKLOG.md#meta-5).
 
 ### 2.6 `TYPE`: `Threshold` versus `Ordinal`, and what `SCALE` means under each
 

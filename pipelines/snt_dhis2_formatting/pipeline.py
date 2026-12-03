@@ -128,7 +128,7 @@ def snt_dhis2_formatting(run_report_only: bool, use_custom_notebooks: bool):
             raise
 
         add_files_to_dataset(
-            dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("DHIS2_DATASET_FORMATTED", None),
+            dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("SNT_DHIS2_FORMATTED", None),
             country_code=country_code,
             file_paths=[
                 snt_dhis2_formatted_path / f"{country_code}_routine.parquet",
@@ -172,7 +172,7 @@ def dhis2_analytics_formatting(
 
     # Check if the reporting rates data file exists
     country_code = snt_config["SNT_CONFIG"]["COUNTRY_CODE"]
-    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_EXTRACTS"]
+    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_EXTRACTS"]
     if not dataset_file_exists(ds_id=ds_id, filename=f"{country_code}_dhis2_raw_analytics.parquet"):
         current_run.log_info("File analytics data not found, skipping formatting.")
         return
@@ -207,7 +207,7 @@ def dhis2_population_formatting(
 
     # Check if the reporting rates data file exists
     country_code = snt_config["SNT_CONFIG"]["COUNTRY_CODE"]
-    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_EXTRACTS"]
+    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_EXTRACTS"]
     if not dataset_file_exists(ds_id=ds_id, filename=f"{country_code}_dhis2_raw_population.parquet"):
         current_run.log_info("File population data not found, skipping formatting.")
         return
@@ -242,7 +242,7 @@ def dhis2_shapes_formatting(
 
     # Check if the reporting rates data file exists
     country_code = snt_config["SNT_CONFIG"]["COUNTRY_CODE"]
-    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_EXTRACTS"]
+    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_EXTRACTS"]
     if not dataset_file_exists(ds_id=ds_id, filename=f"{country_code}_dhis2_raw_shapes.parquet"):
         current_run.log_info("File shapes data not found, skipping formatting.")
         return
@@ -277,7 +277,7 @@ def dhis2_pyramid_formatting(
 
     # Check if the reporting rates data file exists
     country_code = snt_config["SNT_CONFIG"]["COUNTRY_CODE"]
-    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_EXTRACTS"]
+    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_EXTRACTS"]
     if not dataset_file_exists(ds_id=ds_id, filename=f"{country_code}_dhis2_raw_pyramid.parquet"):
         current_run.log_info("File pyramid data not found, skipping formatting.")
         return
@@ -312,7 +312,7 @@ def dhis2_reporting_rates_formatting(
 
     # Check if the reporting rates data file exists
     country_code = snt_config["SNT_CONFIG"]["COUNTRY_CODE"]
-    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_EXTRACTS"]
+    ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_EXTRACTS"]
     if not dataset_file_exists(ds_id=ds_id, filename=f"{country_code}_dhis2_raw_reporting.parquet"):
         current_run.log_info("File reporting rates data not found, skipping formatting.")
         return

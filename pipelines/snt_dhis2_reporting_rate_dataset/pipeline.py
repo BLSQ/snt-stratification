@@ -60,7 +60,7 @@ def snt_dhis2_reporting_rate_dataset(run_report_only: bool, use_custom_notebooks
         raise
 
     country_code = snt_config["SNT_CONFIG"]["COUNTRY_CODE"]
-    formatted_ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_FORMATTED"]
+    formatted_ds_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_FORMATTED"]
     rr_file = f"{country_code}_reporting.parquet"
 
     # Every notebook this pipeline may run; resolved before any runs, so a missing custom notebook
@@ -132,7 +132,7 @@ def snt_dhis2_reporting_rate_dataset(run_report_only: bool, use_custom_notebooks
         ]
         check_outputs_generated(file_paths=expected_outputs, run_start_ts=run_start_ts)
         add_files_to_dataset(
-            dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_REPORTING_RATE"],
+            dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_REPORTING_RATE"],
             country_code=country_code,
             file_paths=[
                 *expected_outputs,

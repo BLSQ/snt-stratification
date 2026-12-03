@@ -94,23 +94,23 @@ def snt_user_population(user_file: File, run_report_only: bool, use_custom_noteb
     )
 
     try:
-        dataset_pop_user_id = snt_config_dict["SNT_DATASET_IDENTIFIERS"]["SNT_POPULATION_USER_PROVIDED"]
+        dataset_pop_user_id = snt_config_dict["SNT_DATASET_IDENTIFIERS"]["SNT_POP_USER_PROVIDED"]
     except Exception as e:
         current_run.log_error(
-            f"Error occurred extracting dataset population user ID 'SNT_POPULATION_USER_PROVIDED': {e}"
+            f"Error occurred extracting dataset population user ID 'SNT_POP_USER_PROVIDED': {e}"
         )
         raise
 
     if not run_report_only:
         # Load pyramid data from the dataset
         pyramid_data = get_file_from_dataset(
-            dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("DHIS2_DATASET_FORMATTED", None),
+            dataset_id=snt_config_dict["SNT_DATASET_IDENTIFIERS"].get("SNT_DHIS2_FORMATTED", None),
             filename=f"{country_code}_pyramid.parquet",
         )
 
         if pyramid_data is None or pyramid_data.empty:
             current_run.log_error(
-                f"{country_code}_pyramid.parquet not found in DHIS2_DATASET_FORMATTED, "
+                f"{country_code}_pyramid.parquet not found in SNT_DHIS2_FORMATTED, "
                 "perhaps DHIS2 formatting pipeline has not yet been executed."
             )
             raise FileNotFoundError(f"{country_code}_pyramid.parquet not found.")

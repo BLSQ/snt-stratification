@@ -190,7 +190,7 @@ def snt_dhis2_incidence(
         check_outputs_generated(file_paths=expected_outputs, run_start_ts=run_start_ts)
 
         add_files_to_dataset(
-            dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_INCIDENCE"],
+            dataset_id=snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_INCIDENCE"],
             country_code=country_code,
             file_paths=[
                 *expected_outputs,
@@ -249,11 +249,11 @@ def resolve_population_dataset(snt_config: dict, population_selection: str) -> s
         KeyError: If the matching dataset identifier is missing from SNT_DATASET_IDENTIFIERS.
     """
     if population_selection == "DHIS2":
-        return snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_FORMATTED"]
+        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_FORMATTED"]
     if population_selection == "Population-transformed":
-        return snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_POPULATION_TRANSFORMATION"]
+        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_POP_TRANSFORMATION"]
     if population_selection == "User-provided":
-        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_POPULATION_USER_PROVIDED"]
+        return snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_POP_USER_PROVIDED"]
     raise ValueError(f"Unknown population selection: {population_selection}")
 
 

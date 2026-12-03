@@ -39,5 +39,6 @@ The format specified in [`contracts/snt_metadata_json/`](../../contracts/snt_met
 - A table without `YEAR` cannot be shown over time, and some results have no year at all
   ([BACKLOG META-9](../BACKLOG.md#meta-9)).
 - `DATASET.NAME` is easy to get wrong, and was: six of seven entries in the 2026-09-08 draft used
-  display names. See [META-5](../BACKLOG.md#meta-5) and [CFG-1](../BACKLOG.md#cfg-1).
+  display names. See [META-5](../BACKLOG.md#meta-5) and
+  [0049](0049-dataset-key-is-the-uppercased-slug.md).
 - Open questions on the format are the `META-*` items in [`BACKLOG.md`](../BACKLOG.md#snt-explorer-metadata).

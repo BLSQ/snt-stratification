@@ -126,8 +126,8 @@ def snt_era5_climate_data(
         variables_to_run = ERA5_VARIABLES
         current_run.log_info(f"Variables to process: {variables_to_run}")
 
-        dhis2_formatted_dataset = snt_config["SNT_DATASET_IDENTIFIERS"]["DHIS2_DATASET_FORMATTED"]
-        era5_dataset_id = snt_config["SNT_DATASET_IDENTIFIERS"]["ERA5_DATASET_CLIMATE"]
+        dhis2_formatted_dataset = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_DHIS2_FORMATTED"]
+        era5_dataset_id = snt_config["SNT_DATASET_IDENTIFIERS"]["SNT_ERA5_CLIMATE"]
         boundaries = get_file_from_dataset(
             dataset_id=dhis2_formatted_dataset,
             filename=f"{country_code}_shapes.geojson",
