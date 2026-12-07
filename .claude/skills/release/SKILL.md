@@ -275,7 +275,9 @@ files under `pipelines/<that pipeline>/` are listed. The shared R line reads
 `Shared R library (shared/r/, …): all N file(s) match release <tag>.`, and it logs "No .snt_release
 marker written". Nothing changes.
 
-**3.11 Run the 20 SNT pipelines, in both workspaces.** In the order below. Run each step in both
+**3.11 Run the 20 SNT pipelines, in both workspaces.** In the order of
+[`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies); the
+table below adds the parameters, the snapshots and which alternative runs last. Run each step in both
 workspaces before the next one, with identical parameters, except:
 - reference: **`Pull scripts` ON**, every run (its label varies: "Pull scripts", "Pull notebooks
   from repository");
@@ -286,28 +288,28 @@ ID with the connector: the candidate's codes are `snt-<name>`; the reference's c
 so find them by name. Steps 12–16 need only step 2, so run them alongside 5–11 to save time.
 📸 = a snapshot after the run, in both workspaces (below).
 
-| # | Pipeline | Needs | Parameters (others at their defaults) | 📸 |
-|---|---|---|---|---|
-| 1 | `snt_dhis2_extract` | | DHIS2 connection (its slug); Period start and end, e.g. `202301`, `202412`; Overwrite on | |
-| 2 | `snt_dhis2_formatting` | 1 | | |
-| 3 | `snt_user_population` | 2 | only with a population file: User population file, its path | |
-| 4 | `snt_dhis2_population_transformation` | 2, 3 | Population source `DHIS2` (`User-provided` if 3 ran); the Part 1–3 fields empty | |
-| 5 | `snt_dhis2_outliers_imputation_iqr` | 2 | | 📸 |
-| 6 | `snt_dhis2_outliers_imputation_median` | 2 | | 📸 |
-| 7 | `snt_dhis2_outliers_imputation_path` | 2 | | 📸 |
-| 8 | `snt_dhis2_outliers_imputation_magic_glasses` | 2 | slow | 📸 |
-| 9 | `snt_dhis2_outliers_imputation_mean` | 2 | last of the five: later steps read its output | 📸 |
-| 10 | `snt_dhis2_reporting_rate_dataset` | 2 | | 📸 |
-| 11 | `snt_dhis2_reporting_rate_dataelement` | 9 | last of the two: incidence reads its output | 📸 |
-| 12 | `snt_era5_climate_data` | 2 | Climate data store connection; long | |
-| 13 | `snt_worldpop_extract` | 2 | Year start and end: the extract's years | |
-| 14 | `snt_map_extracts` | 2, 13 | Year start and end: as in 13 | |
-| 15 | `snt_healthcare_access` | 2, 13 | Year: the year before the current one (its report reads that year's raster whatever you pick) | |
-| 16 | `snt_dhs_indicators` | 2 | only where the DHS zips are in `data/dhs/raw/` | |
-| 17 | `snt_dhis2_incidence` | 4, 9, 11 (16) | N1 method `PRES`; Routine data `imputed`; Population `DHIS2`; the rest empty | |
-| 18 | `snt_dhis2_quality_of_care` | 9 | Data action `imputed` | |
-| 19 | `snt_seasonality_cases` | 2 | | |
-| 20 | `snt_seasonality_rainfall` | 12 | | |
+| # | Pipeline | Parameters (others at their defaults) | 📸 |
+|---|---|---|---|
+| 1 | `snt_dhis2_extract` | DHIS2 connection (its slug); Period start and end, e.g. `202301`, `202412`; Overwrite on | |
+| 2 | `snt_dhis2_formatting` | | |
+| 3 | `snt_user_population` | only with a population file: User population file, its path | |
+| 4 | `snt_dhis2_population_transformation` | Population source `DHIS2` (`User-provided` if 3 ran); the Part 1–3 fields empty | |
+| 5 | `snt_dhis2_outliers_imputation_iqr` | | 📸 |
+| 6 | `snt_dhis2_outliers_imputation_median` | | 📸 |
+| 7 | `snt_dhis2_outliers_imputation_path` | | 📸 |
+| 8 | `snt_dhis2_outliers_imputation_magic_glasses` | slow | 📸 |
+| 9 | `snt_dhis2_outliers_imputation_mean` | last of the five: later steps read its output | 📸 |
+| 10 | `snt_dhis2_reporting_rate_dataset` | | 📸 |
+| 11 | `snt_dhis2_reporting_rate_dataelement` | last of the two: incidence reads its output | 📸 |
+| 12 | `snt_era5_climate_data` | Climate data store connection; long | |
+| 13 | `snt_worldpop_extract` | Year start and end: the extract's years | |
+| 14 | `snt_map_extracts` | Year start and end: as in 13 | |
+| 15 | `snt_healthcare_access` | Year: the year before the current one (its report reads that year's raster whatever you pick) | |
+| 16 | `snt_dhs_indicators` | only where the DHS zips are in `data/dhs/raw/` | |
+| 17 | `snt_dhis2_incidence` | N1 method `PRES`; Routine data `imputed`; Population `DHIS2`; the rest empty | |
+| 18 | `snt_dhis2_quality_of_care` | Data action `imputed` | |
+| 19 | `snt_seasonality_cases` | | |
+| 20 | `snt_seasonality_rainfall` | | |
 
 "Run reporting only" stays off everywhere. Alternative methods overwrite each other's outputs
 ([ADR 0002](../../../docs/decisions/0002-alternative-methods-last-run-wins.md)), hence the

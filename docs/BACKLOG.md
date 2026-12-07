@@ -1043,15 +1043,6 @@ to do together with [EDIT-1](#edit-1), or before it: a split file makes the swit
 
 ## Documentation
 
-### <a id="doc-1"></a>DOC-1 · Authoritative pipeline order and dependency map
-
-Giulia holds a mapping of pipeline order and dependencies; it belongs in
-[`DATA_ARCHITECTURE.md` §4.2](DATA_ARCHITECTURE.md#42-todo-giulia--authoritative-order--dependency-map).
-Expected to resolve the `A.n` numbering used in parameter help text, which stages are mandatory, the
-recommended outlier-imputation default and the preferred reporting-rate variant.
-
-**Owner:** Giulia. **Source:** DATA_ARCHITECTURE §9 #1.
-
 ### <a id="doc-2"></a>DOC-2 · Stamp readmes with the version they describe
 
 To make readme drift detectable, record at the top of each `readme.md` the version it was verified
@@ -1113,6 +1104,15 @@ in the archived predecessor repo `BLSQ/OpenHEXA-WebApp-Diary` may date them. Nee
 date line, never the decision.
 
 **Source:** `snt_webapp_orchestrator` BACKLOG. **Old ID:** orchestrator `DOC-2`.
+
+### <a id="doc-8"></a>DOC-8 · Recommended outlier-imputation and reporting-rate methods
+
+The five outlier-imputation methods and the two reporting rates are alternatives: the last one run
+is what later pipelines read ([ADR 0002](decisions/0002-alternative-methods-last-run-wins.md)).
+Which of each to use by default is not decided. Once it is, write it in
+[`DATA_ARCHITECTURE.md` §4.2](DATA_ARCHITECTURE.md#42-run-order-and-dependencies).
+
+**Owner:** Giulia. **Source:** what DOC-1 left open when §4.2 was written, 2026-12-07.
 
 ---
 

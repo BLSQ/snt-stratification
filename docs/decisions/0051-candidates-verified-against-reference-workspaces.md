@@ -56,9 +56,7 @@ D-19's point 3 (promotion creates a new full release on the rc's commit) stands.
   The agent checks the commit before each reference run; if it moved, the runs since are repeated.
 - More work per country: two workspaces to set up, 20 pipelines to push by hand into the reference,
   20 runs in each workspace, seven snapshots.
-- The pipeline order the skill uses is also the answer to
-  [DOC-1](../BACKLOG.md#doc-1), which is recorded in
-  [`DATA_ARCHITECTURE.md` §4.2](../DATA_ARCHITECTURE.md#42-todo-giulia--authoritative-order--dependency-map)
-  separately.
+- The pipeline order the skill uses is the one in
+  [`DATA_ARCHITECTURE.md` §4.2](../DATA_ARCHITECTURE.md#42-run-order-and-dependencies).
 
 Source: discussion 2026-12-03 to 2026-12-07 (Jira SNT25-731).
