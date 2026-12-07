@@ -9,7 +9,7 @@ in both, the same file names, and for every table the same columns (names and or
 count. "content" (identical values, row order ignored) is reported too but is not a pass criterion:
 {CC}_parameters.json and report files are expected to differ. For a release that changes code, a
 FAIL or "differs" line is expected where the change explains it; the `release` skill (SKILL.md,
-step 3.10) says how to read the output.
+step 3.12) says how to read the output.
 """
 
 import json

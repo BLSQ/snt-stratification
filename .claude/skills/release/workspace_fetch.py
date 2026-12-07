@@ -1,4 +1,4 @@
-"""Read an OpenHEXA workspace from this machine, for the `release` skill (SKILL.md, step 3.10).
+"""Read an OpenHEXA workspace from this machine, for the `release` skill (SKILL.md, steps 3.8 and 3.11-3.12).
 
 Two commands, run from the repo root in the `snt-stratification` conda environment:
 
