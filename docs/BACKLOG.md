@@ -737,6 +737,37 @@ in `contracts/` too (R22).
 
 **Source:** Phase 5 discussion (CFG-4), 2026-11-16.
 
+### <a id="boot-8"></a>BOOT-8 · A rotated or revoked API token fails the deployers late and unclearly
+
+Both deployers read the workspace API key from the CUSTOM connection named by `api_connection`
+([`openhexa_deployment.md`](bootstrap/openhexa_deployment.md#authentication-use-the-openhexa-deploy-connection-token-not-the-runs-token)).
+`get_api_token()` checks only that the connection exists and its `token` field is not empty, so a
+rotated or revoked key passes, and the run logs "Using the API token from connection '…'". The key
+is first used at the first `pipelineByCode` lookup. By then the release, manifest and tarball are
+downloaded and, in a real run, the analytics files are already synced (existing ones moved to
+`archive/<tag>/`). Then every pipeline fails on its own with the same `UNAUTHENTICATED` error
+("Resolver requires an authenticated user"), and in the current code so does every webapp.
+`.snt_release` is still written with the new tag, before the final abort. The final message lists
+every pipeline, says "The workspace is now partially updated", which is wrong in a dry run, and never
+mentions the token. Seen in `snt-testing` on 2026-12-09: a dry run of `v0.3.0` with connection `oh`
+gave 26 identical errors. The behaviour of a real run was read from the code, not run.
+
+Keys will now be rotated regularly, so this will keep happening. To decide and do:
+
+- Check the key once, right after reading it and before anything is downloaded or written: one
+  cheap authenticated query with that key. On `UNAUTHENTICATED`, abort with one `[ERROR]` that
+  names the connection, says the key was refused (probably rotated or revoked), and says how to
+  replace it. Not verified: whether such a query also catches a key whose member lost the Editor
+  role, since that fails as `PERMISSION_DENIED` on upload only.
+- Make the final message correct in a dry run.
+- Change `snt_pipeline_deployer` the same way: its `get_api_token()` is a copy, and
+  `tests/test_pipeline_deployer.py` fails when the two drift. Add an offline test for the refused key.
+- Write the operator steps for replacing the key in the connection, in the deployer `readme.md`s.
+  Automating how the key is minted and placed is a separate question
+  ([`openhexa_deployment.md`](bootstrap/openhexa_deployment.md) §7.3b, [OH-7](#oh-7)).
+
+**Source:** Token rotation, `snt-testing` run `73ab1c21-3286-4eff-b0dd-b1069a3e6b34`, 2026-12-09.
+
 ---
 
 ## Releases & deploy
