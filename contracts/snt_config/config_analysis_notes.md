@@ -178,15 +178,12 @@ POPULATION  POP_UNDER_5  POP_PREGNANT_WOMEN  POP_0_1_Y  POP_1_2_Y  POP_5_10_Y  P
 - Only `POPULATION` has a real consumer today (`snt_dhis2_population_transformation`).
   `POP_UNDER_5` and `POP_PREGNANT_WOMEN` are read only through the incidence disaggregation feature.
 
-> 🐛 **Known defect — do not "fix" it in the config.** Selecting "Pregnant Women" in
-> `snt_dhis2_incidence` always fails: the indicator suffix is `_PREGNANT_WOMAN` (singular) but the
-> population column every producer writes is `POP_PREGNANT_WOMEN` (plural), so
-> `select_population_column()` calls `stop()`. It fails loudly — no bad data. The fix belongs in
-> `select_population_column()`, **not** in a config rename: the singular value legitimately drives
-> the indicator suffix. See `docs/DATA_ARCHITECTURE.md` §6.1.
+> **One spelling for pregnant women.** `POP_PREGNANT_WOMEN` here and `SUSP_ / TEST_ / CONF_ /
+> PRES_PREGNANT_WOMEN` in the routine indicators: the same plural suffix on both sides, which is
+> what `snt_dhis2_incidence` composes ([ADR 0051](../../docs/decisions/0051-pregnant-women-spelled-plural.md), `docs/DATA_ARCHITECTURE.md` §6.1). The
+> five archived country configs predate it and still have the singular indicator keys.
 >
-> **App rule:** emit `POP_PREGNANT_WOMEN` (plural) here and `*_PREGNANT_WOMAN` (singular) in the
-> routine indicators. Yes, they disagree. That is currently correct.
+> **App rule:** emit `_PREGNANT_WOMEN` everywhere.
 
 ---
 
@@ -280,7 +277,7 @@ So the two forms answer two different questions:
 - **bare** — "give me the total for this data element" → use for the core indicators (`SUSP`,
   `TEST`, `CONF`, `PRES`, `MALTREAT`, …).
 - **dotted** — "give me only the under-5 slice of this data element" → use for the disaggregated
-  keys (`TEST_UNDER_5`, `CONF_PREGNANT_WOMAN`, …), where the age or pregnancy split lives in the
+  keys (`TEST_UNDER_5`, `CONF_PREGNANT_WOMEN`, …), where the age or pregnancy split lives in the
   data element's category combination rather than in a separate data element.
 
 #### The three traps this creates
@@ -304,7 +301,7 @@ So the two forms answer two different questions:
 2. In DHIS2, find the data element(s) that carry that concept. Copy the **UID**, not the name.
 3. One data element covers it → single-entry list. Several → list them all; they are summed.
 4. Need only an age or pregnancy slice → append `.` + the **category option combo UID**, and put it
-   under the matching `*_UNDER_5` / `*_PREGNANT_WOMAN` key, not under the core key.
+   under the matching `*_UNDER_5` / `*_PREGNANT_WOMEN` key, not under the core key.
 5. Concept absent from this instance → leave `[]`. Do not delete the key; do not invent a UID.
 
 ### 4.2 The controlled vocabulary
@@ -326,11 +323,11 @@ tell the user *which indicators they lose* by leaving a key empty — the pipeli
 **Disaggregations — canonical spelling only:**
 
 `snt_dhis2_incidence` composes `{SUSP|PRES}_{SEL}`, `TEST_{SEL}`, `CONF_{SEL}` with
-`SEL ∈ {UNDER_5, PREGNANT_WOMAN}`. So the only spellings that work are:
+`SEL ∈ {UNDER_5, PREGNANT_WOMEN}`. So the only spellings that work are:
 
 ```
 SUSP_UNDER_5   TEST_UNDER_5   CONF_UNDER_5   PRES_UNDER_5
-SUSP_PREGNANT_WOMAN   TEST_PREGNANT_WOMAN   CONF_PREGNANT_WOMAN   PRES_PREGNANT_WOMAN
+SUSP_PREGNANT_WOMEN   TEST_PREGNANT_WOMEN   CONF_PREGNANT_WOMEN   PRES_PREGNANT_WOMEN
 ```
 
 The columns must be **present**, or the run stops with
@@ -504,7 +501,7 @@ Ordered by how much they block the app.
 |---|---|
 | Config schema summary | `docs/DATA_ARCHITECTURE.md` §5.4 |
 | Existing validation controls and their behaviour | `docs/DATA_ARCHITECTURE.md` §6 |
-| The `POP_PREGNANT_WOMAN` defect, traced | `docs/DATA_ARCHITECTURE.md` §6.1 |
+| Population groups in incidence (suffixes, failure) | `docs/DATA_ARCHITECTURE.md` §6.1 |
 | Indicator vocabulary, French etymology, confidence flags | `docs/GLOSSARY.md` §2 |
 | Admin-level rules, naming and schema conventions | `CLAUDE.md` → Schema, Configuration |
 | `validate_config()` — the universal gate | external: `github.com/BLSQ/snt_utils`, `snt_pipeline_utils`; the pipelines pin a commit (`docs/DATA_ARCHITECTURE.md` §7.1) |

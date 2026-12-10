@@ -136,7 +136,7 @@ def snt_dhis2_incidence(
         # Helper to format the parameters for injection
         mapping_dictionary = {
             "Children Under 5 Years Old": "UNDER_5",
-            "Pregnant Women": "PREGNANT_WOMAN",
+            "Pregnant Women": "PREGNANT_WOMEN",
         }
 
         notebook_params = {

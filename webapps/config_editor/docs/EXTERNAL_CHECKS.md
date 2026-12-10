@@ -18,7 +18,7 @@ it.
 |---|---|---|---|
 | 1 | All-`NA` guard in `snt_dhis2_incidence` | W4 severity | ❓ open |
 | 2 | ~~R gate equivalent to the Python one~~ | §5.1 completeness | ✅ answered 2026-11-17: there is no R gate |
-| 3 | Upstream `POP_PREGNANT_WOMEN` fix | CLAUDE.md rule 3 | ❓ open, ongoing |
+| 3 | ~~Upstream `POP_PREGNANT_WOMEN` fix~~ | CLAUDE.md rule 3 | ✅ answered 2026-12-03: one plural spelling, rule 3 reversed |
 | 4 | ~~OpenHEXA workspace write mechanism~~ | §7 step 2 | ✅ answered 2026-11-26: webapp writes are being removed; a pipeline writes |
 | 5 | OpenHEXA user identity in the page | §11 q4 | ❓ open |
 | 6 | §12.1 paths and symbol names | §12 accuracy | ❓ open |
@@ -70,14 +70,14 @@ the R pipelines refuse — the app's §5.1 rules are a reimplementation of the P
 Answering this is also the cheapest input to the §12.2 decision on how to keep the two
 `validate_config()` implementations in agreement, which is still unmade.
 
-## 3. Has `POP_PREGNANT_WOMEN` / `_PREGNANT_WOMAN` been fixed upstream?
+## 3. ~~Has `POP_PREGNANT_WOMEN` / `_PREGNANT_WOMAN` been fixed upstream?~~
 
-**Where to look:** `select_population_column()` in the SNT pipelines repo.
-
-CLAUDE.md rule 3 tells this app to emit the mismatched spellings **on purpose**, because that is
-what the pipelines currently expect. The moment someone fixes the defect upstream, that rule becomes
-actively harmful and must be reversed here. Nothing will notify us. Re-check whenever the pipelines
-repo moves.
+**Answered 2026-12-03: fixed by using one spelling.** The routine-indicator keys were renamed to the
+plural, `SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMEN`, matching `POP_PREGNANT_WOMEN`, in the
+skeleton, this app and `snt_dhis2_incidence` together
+([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)). CLAUDE.md rule 3 now says to emit the plural everywhere, and the app reads a
+draft's old singular keys back under the new names. Nothing is left to watch upstream:
+`select_population_column()` maps each group suffix to its population column explicitly.
 
 ## 4. ~~How does an OpenHEXA web app write to the workspace filesystem?~~
 
