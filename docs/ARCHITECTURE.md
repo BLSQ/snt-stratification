@@ -157,8 +157,8 @@ stands in for it here:
 A DAG engine would fight how SNT is used: pipelines are re-run independently with different
 parameters, alternative methods overwrite each other on purpose
 ([ADR 0002](decisions/0002-alternative-methods-last-run-wins.md)), and an operator may supply their
-own input instead of running the upstream pipeline. The run order should still be written down; it
-is not yet ([DOC-1](BACKLOG.md#doc-1)).
+own input instead of running the upstream pipeline. The run order to follow
+is written down in [`DATA_ARCHITECTURE.md` §4.2](DATA_ARCHITECTURE.md#42-run-order-and-dependencies).
 
 ### 2.2 The parts of a workspace
 

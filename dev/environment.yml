@@ -30,6 +30,8 @@ dependencies:
   - nbdime>=4.0.4       # readable notebook diffs
   - pytest              # offline tests in ../tests/
   - jsonschema          # tests validate fixtures against ../contracts/*.schema.json
+  - pandas              # release skill: workspace_fetch.py summarises dataset tables
+  - pyarrow             #   and reads their .parquet files
   - pip
   - pip:
       # Not on conda-forge. For editor autocomplete on the @pipeline / @parameter

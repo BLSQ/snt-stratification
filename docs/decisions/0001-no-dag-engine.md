@@ -27,7 +27,7 @@ and a filename, never which pipeline produced them.
 ## Consequences
 
 - Nothing enforces run order. Run order is a strong suggestion, not a dependency, and the
-  operator-facing order is not written down yet ([BACKLOG DOC-1](../BACKLOG.md#doc-1)).
+  operator-facing order is in [`DATA_ARCHITECTURE.md` §4.2](../DATA_ARCHITECTURE.md#42-run-order-and-dependencies).
 - A results table can mix data vintages, e.g. incidence from January's imputation run joined to
   reporting rates from March's routine data. Never assume an upstream ran today.
 - Provenance rests on the `{CC}_parameters.json` published beside each output and on the OpenHEXA

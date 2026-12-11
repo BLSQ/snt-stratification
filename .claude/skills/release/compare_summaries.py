@@ -1,30 +1,52 @@
-"""Compare two dataset summaries written by dataset_summary.py.
+"""Compare two dataset summaries written by workspace_fetch.py.
 
-Usage (from the repo root; A = the baseline workspace, B = the candidate):
+Usage (from the repo root; A = the reference workspace, B = the candidate):
     python3 .claude/skills/release/compare_summaries.py A_summary.json B_summary.json
 
-Pass = every dataset present in both, the same file names, and for every table the same columns
-(names and order) and row count. "content" (identical values, row order ignored) is reported too
-but is not a pass criterion: {CC}_parameters.json and report files are expected to differ. For a
-release that changes code, a FAIL or "differs" line is expected where the change explains it; the
-`release` skill (SKILL.md, step 3.10) says how to read the output.
+Datasets are matched by slug, not by config key: ADR 0049 renamed 11 keys but no slug, so a
+reference on the old keys compares with a candidate on the new ones. Pass = every dataset present
+in both, the same file names, and for every table the same columns (names and order) and row
+count. "content" (identical values, row order ignored) is reported too but is not a pass criterion:
+{CC}_parameters.json and report files are expected to differ. For a release that changes code, a
+FAIL or "differs" line is expected where the change explains it; the `release` skill (SKILL.md,
+step 3.12) says how to read the output.
 """
 
 import json
 import sys
 from pathlib import Path
 
+
+def by_slug(summary: dict) -> dict:
+    """Index a summary's datasets by slug, whatever they are keyed by in the file.
+
+    Parameters
+    ----------
+    summary : dict
+        A summary as written by workspace_fetch.py (keyed by slug) or by the older
+        dataset_summary.py (keyed by config key, with the slug inside each entry).
+
+    Returns
+    -------
+    dict
+        The dataset entries, keyed by slug.
+    """
+    return {entry.get("slug") or key: entry for key, entry in summary["datasets"].items()}
+
+
 a_path, b_path = sys.argv[1], sys.argv[2]
 a = json.loads(Path(a_path).read_text(encoding="utf-8"))
 b = json.loads(Path(b_path).read_text(encoding="utf-8"))
 print(f"A = {a['workspace']} ({a['generated_at']})\nB = {b['workspace']} ({b['generated_at']})\n")
+sa, sb = by_slug(a), by_slug(b)
 
 failures = 0
-for key in sorted(set(a["datasets"]) | set(b["datasets"])):
-    da, db = a["datasets"].get(key, {}), b["datasets"].get(key, {})
+for slug in sorted(set(sa) | set(sb)):
+    da, db = sa.get(slug, {}), sb.get(slug, {})
     if not da.get("present") and not db.get("present"):
         continue
-    print(f"== {key} ({da.get('slug') or db.get('slug')})")
+    keys = {da.get("key"), db.get("key")} - {None}
+    print(f"== {slug} (key {' / '.join(sorted(keys)) or '?'})")
     if not (da.get("present") and db.get("present")):
         print(f"   FAIL present in A: {bool(da.get('present'))}, in B: {bool(db.get('present'))}")
         failures += 1

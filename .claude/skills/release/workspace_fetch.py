@@ -1,0 +1,266 @@
+"""Read an OpenHEXA workspace from this machine, for the `release` skill (SKILL.md, steps 3.8 and 3.11-3.12).
+
+Two commands, run from the repo root in the `snt-stratification` conda environment:
+
+    python3 .claude/skills/release/workspace_fetch.py summary <slug> <label> <out dir> [--only SLUG,...]
+    python3 .claude/skills/release/workspace_fetch.py file <slug> <file path> <out dir>
+
+``summary`` writes ``<out dir>/<workspace slug>__<label>_summary.json``: for every file in the latest
+version of each dataset named in the workspace's SNT_config.json (or only the dataset slugs given
+with ``--only``), its size, sha256 and, for tables (.parquet/.csv), the row count, columns, dtypes and
+an order-independent content hash. Datasets are keyed by slug, which ADR 0049 left unchanged, so a
+workspace on the old dataset keys compares with one on the new keys. The data is read in memory and
+never written: only names, counts and hashes are. Compare two summaries with compare_summaries.py.
+
+``file`` downloads one workspace file, such as ``snt_status/status_latest.json``, into
+``<out dir>``. Data files (.csv, .parquet, .xlsx, .rds, .geojson, .tif) are refused.
+
+The token is the one ``openhexa workspaces add <workspace slug>`` saved in ``~/.openhexa.ini``; it is
+never printed. ``<out dir>`` must be under the repo's git-ignored ``ignore/`` folder, or outside the
+repo.
+"""
+
+import argparse
+import configparser
+import hashlib
+import io
+import json
+import os
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pandas as pd
+import requests
+from openhexa.sdk import workspace
+from openhexa.sdk.utils import graphql
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+CONFIG_DATASET = "snt-configuration"
+CONFIG_FILE = "SNT_config.json"
+DATA_SUFFIXES = {".csv", ".parquet", ".xlsx", ".xls", ".rds", ".geojson", ".tif", ".tiff"}
+
+
+def connect(slug: str) -> None:
+    """Point the OpenHEXA SDK at a workspace, with the token the CLI saved for it.
+
+    Sets ``HEXA_SERVER_URL``, ``HEXA_TOKEN`` and ``HEXA_WORKSPACE`` for this process; the SDK reads
+    them when it is called, not when it is imported.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug.
+    """
+    ini = configparser.ConfigParser()
+    ini.read(Path.home() / ".openhexa.ini")
+    if not ini.has_option("workspaces", slug):
+        sys.exit(f"No token for {slug} in ~/.openhexa.ini. Run first: openhexa workspaces add {slug}")
+    os.environ["HEXA_SERVER_URL"] = ini["openhexa"]["url"]
+    os.environ["HEXA_TOKEN"] = ini["workspaces"][slug]
+    os.environ["HEXA_WORKSPACE"] = slug
+
+
+def checked_out_dir(path: str) -> Path:
+    """Refuse an output folder inside the repo but outside ``ignore/``, so nothing lands in git.
+
+    Parameters
+    ----------
+    path : str
+        The output folder given on the command line.
+
+    Returns
+    -------
+    Path
+        The resolved folder, created if missing.
+    """
+    out = Path(path).resolve()
+    if out.is_relative_to(REPO_ROOT) and not out.is_relative_to(REPO_ROOT / "ignore"):
+        sys.exit(f"{out} is inside the repo but not under ignore/: pick a folder under ignore/.")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+def download_object(slug: str, key: str) -> bytes:
+    """Download one file of the workspace's bucket.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug.
+    key : str
+        The file's path in the workspace, e.g. ``snt_status/status_latest.json``.
+
+    Returns
+    -------
+    bytes
+        The file's content.
+    """
+    rsp = graphql(
+        """
+        mutation($input: PrepareObjectDownloadInput!) {
+          prepareObjectDownload(input: $input) { success errors downloadUrl }
+        }
+        """,
+        {"input": {"workspaceSlug": slug, "objectKey": key}},
+    )["prepareObjectDownload"]
+    if not rsp["success"]:
+        sys.exit(f"Cannot download {key} from {slug}: {rsp['errors']}")
+    response = requests.get(rsp["downloadUrl"], timeout=600)
+    response.raise_for_status()
+    return response.content
+
+
+def load_config(slug: str) -> tuple[dict, str]:
+    """Read the workspace's SNT_config.json from where its pipelines read it.
+
+    The latest version of the SNT_CONFIGURATION dataset when the workspace has one with a version
+    (ADR 0043); otherwise ``configuration/SNT_config.json``, as in a workspace on the old repo.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug.
+
+    Returns
+    -------
+    tuple[dict, str]
+        The config, and a description of where it was read from.
+    """
+    try:
+        dataset = workspace.get_dataset(CONFIG_DATASET)
+    except Exception:  # the SDK raises when the dataset does not exist
+        dataset = None
+    version = dataset.latest_version if dataset is not None else None
+    if version is None:
+        key = f"configuration/{CONFIG_FILE}"
+        return json.loads(download_object(slug, key)), key
+    # A dataset with a version is what the pipelines read: no fallback to disk from here on.
+    config_file = version.get_file(CONFIG_FILE)
+    if config_file is None:
+        sys.exit(f"{CONFIG_FILE} is not in version {version.name} of {CONFIG_DATASET}")
+    response = requests.get(config_file.download_url, timeout=600)
+    response.raise_for_status()
+    return response.json(), f"dataset {CONFIG_DATASET}, version {version.name}"
+
+
+def table_summary(content: bytes, suffix: str) -> dict:
+    """Describe a table by its shape and an order-independent hash of its content.
+
+    Parameters
+    ----------
+    content : bytes
+        The file's content.
+    suffix : str
+        ``.parquet`` or ``.csv``.
+
+    Returns
+    -------
+    dict
+        ``rows``, ``columns``, ``dtypes`` and ``content_hash`` (sha256 of the sorted row hashes, so
+        row order does not matter; values are compared as text).
+    """
+    if suffix == ".parquet":
+        df = pd.read_parquet(io.BytesIO(content))
+    else:
+        df = pd.read_csv(io.BytesIO(content), low_memory=False)
+    row_hashes = pd.util.hash_pandas_object(df.astype(str), index=False).sort_values().to_numpy()
+    return {
+        "rows": len(df),
+        "columns": list(df.columns),
+        "dtypes": {c: str(t) for c, t in df.dtypes.items()},
+        "content_hash": hashlib.sha256(row_hashes.tobytes()).hexdigest(),
+    }
+
+
+def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> None:
+    """Write the summary of the workspace's SNT datasets.
+
+    Prints one line per file as it goes: a summary downloads every file, and the DHIS2 extracts are
+    large.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug.
+    label : str
+        A name for this snapshot, e.g. ``final`` or ``after-outliers-iqr``.
+    out_dir : Path
+        Where to write ``<slug>__<label>_summary.json``.
+    only : list[str] | None
+        Dataset slugs to summarise; all those in the config when None.
+    """
+    config, config_source = load_config(slug)
+    print(f"Config read from {config_source}", flush=True)
+    keys = {s: k for k, s in config["SNT_DATASET_IDENTIFIERS"].items()}
+    result = {
+        "workspace": slug,
+        "label": label,
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "config_source": config_source,
+        "datasets": {},
+    }
+    for ds_slug in only or sorted(keys):
+        entry = {"key": keys.get(ds_slug), "slug": ds_slug, "present": False}
+        try:
+            dataset = workspace.get_dataset(ds_slug)
+        except Exception as e:
+            dataset = None
+            reason = "not in this workspace" if "does not exist" in str(e) else f"not readable ({e})"
+            print(f"{ds_slug}: {reason}", flush=True)
+        version = dataset.latest_version if dataset is not None else None
+        if version is not None:
+            files = {}
+            for f in version.files:
+                print(f"  {ds_slug} / {f.filename} …", flush=True)
+                content = requests.get(f.download_url, timeout=600).content
+                info = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+                suffix = Path(f.filename).suffix.lower()
+                if suffix in {".parquet", ".csv"}:
+                    try:
+                        info |= table_summary(content, suffix)
+                    except Exception as e:
+                        info["read_error"] = str(e)
+                files[f.filename] = info
+            entry |= {
+                "present": True,
+                "version": version.name,
+                "version_created_at": str(version.created_at),
+                "files": files,
+            }
+            print(f"{ds_slug}: version {version.name}, {len(files)} file(s)", flush=True)
+        result["datasets"][ds_slug] = entry
+    out = out_dir / f"{slug}__{label}_summary.json"
+    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"Written: {out}")
+
+
+def main() -> None:
+    """Parse the command line and run ``summary`` or ``file``; exit with a message on a wrong argument."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    s = sub.add_parser("summary", help="summarise the workspace's SNT datasets")
+    s.add_argument("slug")
+    s.add_argument("label")
+    s.add_argument("out_dir")
+    s.add_argument("--only", help="comma-separated dataset slugs")
+    f = sub.add_parser("file", help="download one workspace file")
+    f.add_argument("slug")
+    f.add_argument("path")
+    f.add_argument("out_dir")
+    args = parser.parse_args()
+
+    out_dir = checked_out_dir(args.out_dir)
+    connect(args.slug)
+    if args.command == "summary":
+        summary(args.slug, args.label, out_dir, args.only.split(",") if args.only else None)
+    else:
+        if Path(args.path).suffix.lower() in DATA_SUFFIXES:
+            sys.exit(f"{args.path} is a data file: refused, so no country data lands on disk.")
+        target = out_dir / f"{args.slug}__{Path(args.path).name}"
+        target.write_bytes(download_object(args.slug, args.path))
+        print(f"Written: {target}")
+
+
+if __name__ == "__main__":
+    main()

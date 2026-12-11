@@ -88,8 +88,7 @@ Notes that the table cannot carry:
   (`snt_user_population` → `SNT_POP_USER_PROVIDED`) and transformed
   (`snt_dhis2_population_transformation` → `SNT_DHIS2_POP_TRANSFORMATION`, itself built from
   either of the first two). Consumers choose by dataset, not by filename — see [§3.2](#32-stages).
-- **Run order within a stage is not enforced** and the authoritative operator-facing order is
-  still [`[TODO: Giulia]` (§4.2)](#42-todo-giulia--authoritative-order--dependency-map).
+- **Run order is not enforced.** The order to follow is in [§4.2](#42-run-order-and-dependencies).
 
 ---
 
@@ -520,13 +519,37 @@ support pipeline `snt_config_publish`, run by the config editor, besides uploads
   (`SNT_CONFIG_VERSION`, `SNT_CONFIG_VERSION_ID`): to check that every result came from the same
   config, compare those keys across datasets.
 
-### 4.2 `[TODO: Giulia]` — authoritative order & dependency map
+### 4.2 Run order and dependencies
 
-Giulia holds a mapping of pipeline order and dependencies. **Action point: paste it here**
-([BACKLOG DOC-1](BACKLOG.md#doc-1)).
-Expected to resolve: the `A.n` numbering used in parameter help text (`A.2 DHIS2 Formatting`,
-`A.5 DHIS2 Population Transformation`); which stages are mandatory vs optional; which outlier
-imputation variant is the recommended default; which reporting-rate variant to prefer.
+The order in which to run the 20 SNT pipelines in a workspace. **Needs** names the steps whose
+outputs a pipeline reads, so they must have run first; the datasets are in [§1.1](#11-the-pipelines-at-a-glance).
+Nothing enforces it ([§4.1](#41-how-runs-actually-happen)). Only the extract and the formatting are
+needed in every analysis (`mandatory` in the orchestrator's
+[`pipeline_map.json`](../webapps/orchestrator/app/pipeline_map.json)); every other step runs when
+its output is wanted.
+
+| Group | # | Pipeline | Needs | Notes |
+|---|---|---|---|---|
+| A. DHIS2 base | 1 | `snt_dhis2_extract` | | |
+| | 2 | `snt_dhis2_formatting` | 1 | |
+| | 3 | `snt_user_population` | 2 | only with an operator population file |
+| | 4 | `snt_dhis2_population_transformation` | 2; 3 with `pop_source` `User-provided` | |
+| B. Outliers | 5–9 | `snt_dhis2_outliers_imputation_iqr`, `_median`, `_path`, `_magic_glasses`, `_mean` | 2 | alternatives: the last one run is what later steps read |
+| C. Reporting rate | 10 | `snt_dhis2_reporting_rate_dataset` | 2 | alternatives: the last one run is what later steps read |
+| | 11 | `snt_dhis2_reporting_rate_dataelement` | 2; an outlier method, unless its routine data is `raw` | |
+| D. External sources | 12 | `snt_era5_climate_data` | 2 | needs only step 2, so it can run alongside B and C |
+| | 13 | `snt_worldpop_extract` | 2 | as 12 |
+| | 14 | `snt_map_extracts` | 2 | as 12; uses the WorldPop rasters 13 cached, and downloads the missing ones |
+| | 15 | `snt_healthcare_access` | 2 | as 14 |
+| | 16 | `snt_dhs_indicators` | 2 | only with DHS survey files in `data/dhs/raw/` |
+| E. Indicators | 17 | `snt_dhis2_incidence` | 2; an outlier method, unless its routine data is `raw`; a reporting rate; 3 or 4 per `population_selection`; 16 when care-seeking comes from DHS | |
+| | 18 | `snt_dhis2_quality_of_care` | an outlier method | |
+| | 19 | `snt_seasonality_cases` | 2 | |
+| | 20 | `snt_seasonality_rainfall` | 2, 12 | |
+
+Which outlier method and which reporting rate to use by default is not decided
+([BACKLOG DOC-8](BACKLOG.md#doc-8)). The `release` skill runs every step in this order, with all
+the alternatives ([ADR 0052](decisions/0052-candidates-verified-against-reference-workspaces.md)).
 
 ### 4.3 In-pipeline task orchestration
 
