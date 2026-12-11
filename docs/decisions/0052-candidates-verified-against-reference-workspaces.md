@@ -1,4 +1,4 @@
-# 0051. Release candidates are verified against reference workspaces on the old pipelines
+# 0052. Release candidates are verified against reference workspaces on the old pipelines
 
 Date: 2026-12-07
 Status: Accepted (supersedes points 1 and 2 of D-19 in [`MIGRATION_PLAN.md`](../MIGRATION_PLAN.md))

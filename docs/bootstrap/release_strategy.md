@@ -134,7 +134,7 @@ What has to be settled first:
    the `openhexa-deploy` connection set up each time
    ([`openhexa_deployment.md`](openhexa_deployment.md) §7.3b). It is compared with a reference
    workspace per country on the old `snt_development` pipelines
-   ([ADR 0051](../decisions/0051-candidates-verified-against-reference-workspaces.md)). The deployer cannot delete pipelines or files ([`deployer.md`](deployer.md) §7.5), so a reused workspace would keep strays.
+   ([ADR 0052](../decisions/0052-candidates-verified-against-reference-workspaces.md)). The deployer cannot delete pipelines or files ([`deployer.md`](deployer.md) §7.5), so a reused workspace would keep strays.
    This fits D25: one workspace per release. The procedure is the `release` skill
    ([`.claude/skills/release/`](../../.claude/skills/release/SKILL.md)). Per-PR staging is still
    open, with the rest of this proposal.

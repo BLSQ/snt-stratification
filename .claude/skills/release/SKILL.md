@@ -7,7 +7,7 @@ description: Cut, verify and promote a release of snt-stratification — the pre
 
 This file is the procedure. The reasons behind it are in the docs it links, so don't restate them:
 the release train ([`ARCHITECTURE.md` §1.4](../../../docs/ARCHITECTURE.md#14-release-train), ADR
-0037), how candidates are verified ([ADR 0051](../../../docs/decisions/0051-candidates-verified-against-reference-workspaces.md)),
+0037), how candidates are verified ([ADR 0052](../../../docs/decisions/0052-candidates-verified-against-reference-workspaces.md)),
 tags that never move ([`release_strategy.md`](../../../docs/bootstrap/release_strategy.md#release-tags-are-never-moved)),
 the release assets ([`release_manifest.md`](../../../contracts/release_manifest.md#release-assets-beside-the-manifest)),
 the deployer ([`deployer.md`](../../../docs/bootstrap/deployer.md)), the checker's modes
@@ -144,7 +144,7 @@ workspaces:
   workspace per release). Slug from the tag and the country code: `snt-v100-rc1-bfa-test`. A slug
   cannot be changed later;
 - **reference:** a workspace running the old `snt_development` pipelines, the code live countries
-  run, at one recorded commit of its `main` (ADR 0051). Slug `snt-v100-ref-bfa`. It is set up once
+  run, at one recorded commit of its `main` (ADR 0052). Slug `snt-v100-ref-bfa`. It is set up once
   per country and kept across the release's candidates; each candidate runs §3.11 in it again, so
   that both extracts are taken together. Never deploy a candidate into it.
 
@@ -172,10 +172,15 @@ only in the two workspaces of that header. Tick each item as it is done, in ever
    `SNT_CONFIGURATION`, check its slug is `snt-configuration`, and upload `SNT_config.json` as a
    new version. Start from the reference's config (§3.3) and rename its 11 old dataset keys, as in
    the table of [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md);
-   the slugs stay the same. Its `COUNTRY_CODE` must be the country's: it decides which variants
-   run. The file must pass `validate_config()` (the how-to shows how to check it): a config that
-   lacks a key the current `snt_lib` requires, such as `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`,
-   stops every pipeline.
+   the slugs stay the same. Rename also any `SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMAN`
+   indicator key to `…_PREGNANT_WOMEN`
+   ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)):
+   `validate_config()` does not catch them, but a "Pregnant Women" incidence run stops, and the
+   comparison with the reference shows those routine columns under their new names. Its
+   `COUNTRY_CODE` must be the country's: it decides which variants run. The file must pass
+   `validate_config()` (the how-to shows how to check it): a config that lacks a key the current
+   `snt_lib` requires, such as `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`, stops every
+   pipeline.
 5. Connections → New → **Custom**, name `openhexa-deploy`, one field `token`, marked secret. Its value is the
    workspace token shown under Pipelines → Create → "From OpenHEXA CLI"
    ([`openhexa_deployment.md`](../../../docs/bootstrap/openhexa_deployment.md) §7.3b).

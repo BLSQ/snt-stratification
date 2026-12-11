@@ -134,23 +134,24 @@ drops that indicator with no error. Worth confirming this is intended and not an
 | `TEST_UNDER_5` | `TEST_UNDER5` (16) | — | — | — | 2 |
 | `CONF_UNDER_5` | `CONF_UNDER5` (16) | — | — | — | 2 |
 | `PRES_UNDER_5` | `PRES_UNDER5` (6) | — | — | — | 1 |
-| `SUSP_PREGNANT_WOMAN` | — | — | — | — | 1 |
-| `TEST_PREGNANT_WOMAN` | — | — | — | — | 2 |
-| `CONF_PREGNANT_WOMAN` | — | — | — | — | 2 |
-| `PRES_PREGNANT_WOMAN` | — | — | — | — | 1 |
+| `SUSP_PREGNANT_WOMEN` | — | — | — | — | `SUSP_PREGNANT_WOMAN` (1) |
+| `TEST_PREGNANT_WOMEN` | — | — | — | — | `TEST_PREGNANT_WOMAN` (2) |
+| `CONF_PREGNANT_WOMEN` | — | — | — | — | `CONF_PREGNANT_WOMAN` (2) |
+| `PRES_PREGNANT_WOMEN` | — | — | — | — | `PRES_PREGNANT_WOMAN` (1) |
 | `*_ABOVE_5` (SUSP/TEST/CONF/PRES) | `*_ABOVE5` (62/62/62/30) | — | — | — | 1–2 each |
 | `MALSEV_UNDER_5` / `_ABOVE_5` | — | — | — | `MALSEV_UNDER5` / `_ABOVE5` (1/1) | 1 / 1 |
 | `MALADM_*`, `MALDTH_*`, `MALSIMP_*`, `MALTREAT_*` (`_UNDER_5`/`_ABOVE_5`/`_PREGNANT_WOMAN`) | — | — | — | — | 1–2 each |
 
 > 🐛 **Consequence, verified in the code.** `snt_dhis2_incidence` builds its target column names as
-> `{SUSP|PRES}_{SEL}`, `TEST_{SEL}`, `CONF_{SEL}` with `SEL ∈ {UNDER_5, PREGNANT_WOMAN}` — the
-> **underscored** spelling. **BDI's `SUSP_UNDER5` / `TEST_UNDER5` / `CONF_UNDER5` will not match**,
+> `{SUSP|PRES}_{SEL}`, `TEST_{SEL}`, `CONF_{SEL}` with `SEL ∈ {UNDER_5, PREGNANT_WOMEN}` — the
+> **underscored**, plural spelling. **BDI's `SUSP_UNDER5` / `TEST_UNDER5` / `CONF_UNDER5` will not match**,
 > so "Analyze by Population Group → Children Under 5" fails for BDI with
 > `[ERROR] Required columns for disaggregation 'UNDER_5' are missing`. Same for COD's
-> `MALSEV_UNDER5` / `MALSEV_ABOVE5` (harmless today — nothing consumes `MALSEV`).
+> `MALSEV_UNDER5` / `MALSEV_ABOVE5` (harmless today — nothing consumes `MALSEV`), and for NER's
+> singular `*_PREGNANT_WOMAN` with "Pregnant Women" ([ADR 0051](../../docs/decisions/0051-pregnant-women-spelled-plural.md)).
 >
-> **The app should write `_UNDER_5` / `_ABOVE_5` / `_PREGNANT_WOMAN` only**, and offer to rename the
-> no-underscore spellings on import.
+> **The app should write `_UNDER_5` / `_ABOVE_5` / `_PREGNANT_WOMEN` only**, and offer to rename the
+> no-underscore and singular spellings on import.
 
 > ❓ **Ask about BDI's UID counts.** `SUSP_ABOVE5` = 62 UIDs, `SUSP_UNDER5` = 16, and `SUSP` itself =
 > 5 bare UIDs. The 62 + 16 are `UID.COC` pairs enumerating the age COCs of the same data elements —

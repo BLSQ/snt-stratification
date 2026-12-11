@@ -549,7 +549,7 @@ its output is wanted.
 
 Which outlier method and which reporting rate to use by default is not decided
 ([BACKLOG DOC-8](BACKLOG.md#doc-8)). The `release` skill runs every step in this order, with all
-the alternatives ([ADR 0051](decisions/0051-candidates-verified-against-reference-workspaces.md)).
+the alternatives ([ADR 0052](decisions/0052-candidates-verified-against-reference-workspaces.md)).
 
 ### 4.3 In-pipeline task orchestration
 
@@ -711,38 +711,25 @@ Validation is **in-line and advisory**, not a framework. What exists today:
 | Time×space completeness | `make_cartesian_admin_period()`, `make_full_time_space_data()`, `fill_missing_cases_ts()` | fills gaps |
 | DHS recode consistency | `check_dhs_same_version()` | logs |
 
-### 6.1 Confirmed defect — `POP_PREGNANT_WOMAN` vs `POP_PREGNANT_WOMEN`
+### 6.1 Population groups in `snt_dhis2_incidence`
 
-Selecting **"Pregnant Women"** in `snt_dhis2_incidence` fails, every time, in every country.
+The optional **"Analyze by Population Group"** parameter of `snt_dhis2_incidence` maps its label to
+a suffix (`pipeline.py`): `"Children Under 5 Years Old" → UNDER_5`, `"Pregnant Women" →
+PREGNANT_WOMEN`. The same suffix names both sides of the calculation:
 
-The chain, all verified:
+- **routine indicators** — `{SUSP|PRES}_{SEL}`, `TEST_{SEL}`, `CONF_{SEL}`, as defined under
+  `DHIS2_INDICATOR_DEFINITIONS` in the config and carried as columns by the DHIS2 chain;
+- **population** — `POP_{SEL}`, written by every population producer
+  (`snt_dhis2_formatting_population.ipynb`, `snt_dhis2_population_transformation`,
+  `snt_user_population`) from `POPULATION_INDICATOR_DEFINITIONS` or its own parameters.
 
-1. `snt_dhis2_incidence/pipeline.py:133` maps the UI label to the singular
-   `"Pregnant Women" → "PREGNANT_WOMAN"`.
-2. That single value is then used for **two different naming domains**:
-   - *indicator suffix* — `target_colnames <- glue("{prefix_all}_{DISAGGREGATION_SELECTION}")` →
-     `SUSP_PREGNANT_WOMAN`, `TEST_PREGNANT_WOMAN`, … which **matches** the singular keys in
-     `SNT_config_NER.json`. ✅
-   - *population column* — `POPULATION_SELECTION <- paste0("POP_", DISAGGREGATION_SELECTION)` →
-     `POP_PREGNANT_WOMAN`. ❌
-3. Every producer of that column uses the **plural**: `snt_dhis2_formatting_population.ipynb`
-   (`disaggregation_cols <- c("POP_UNDER_5", "POP_PREGNANT_WOMEN", …)`),
-   `snt_dhis2_population_transformation.ipynb`, `snt_user_population/pipeline.py`
-   (`DISAGGREGATION_COLS`), and the
-   `POPULATION_INDICATOR_DEFINITIONS` key in all five country configs.
-4. `select_population_column()` therefore takes its else-branch and calls `stop()`.
-
-The failure is **loud, not silent** — it raises with
-`Population Disaggregation: Column 'POP_PREGNANT_WOMAN' not found in Population dataset!` — so no
-bad data is produced, and `pipeline.py`'s help text already warns the run will fail if the group is
-unavailable. That warning makes a genuine bug look like expected behaviour.
-
-The `"Children Under 5 Years Old" → "UNDER_5" → "POP_UNDER_5"` path is unaffected: singular and
-plural coincide.
-
-**The fix is not a rename of the mapped value** — that value legitimately drives the singular
-indicator suffix. It needs an explicit disaggregation → population-column mapping in
-`select_population_column()`. Open: [BACKLOG PIPE-5](BACKLOG.md#pipe-5).
+`select_population_column()` looks the population column up in an explicit map of the supported
+groups. A group whose indicator or population columns are missing stops the run with `[ERROR]` and
+says what to define or re-run; nothing is computed on a partial or total population instead. The
+plural spelling was chosen for both sides in
+[ADR 0051](decisions/0051-pregnant-women-spelled-plural.md): a config or routine data from before
+it has `*_PREGNANT_WOMAN` indicators and fails at the indicator step until the keys are renamed and
+the chain re-run.
 
 ### 6.2 Known blind spots
 

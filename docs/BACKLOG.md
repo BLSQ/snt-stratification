@@ -448,17 +448,6 @@ are ([ADR 0002](decisions/0002-alternative-methods-last-run-wins.md)).
 **Blocked on:** whoever resumes the Shiny-app work. **Source:** CLAUDE.md *Suggestions* and
 *Traps*; DATA_ARCHITECTURE §9 #5.
 
-### <a id="pipe-5"></a>PIPE-5 · Fix the "Pregnant Women" selection in `snt_dhis2_incidence`
-
-Confirmed defect: the mapped value `PREGNANT_WOMAN` composes `POP_PREGNANT_WOMAN`, while every
-producer writes `POP_PREGNANT_WOMEN`, so the selection always stops with an error. The fix belongs in
-`select_population_column()` (an explicit disaggregation → population-column mapping), not in the
-mapping value, which correctly drives the indicator suffix. Needs a decision on the fix. Facts:
-[`DATA_ARCHITECTURE.md` §6.1](DATA_ARCHITECTURE.md#61-confirmed-defect--pop_pregnant_woman-vs-pop_pregnant_women).
-Related: [DOM-15](#dom-15).
-
-**Source:** DATA_ARCHITECTURE §9 #4.
-
 ### <a id="pipe-6"></a>PIPE-6 · Hardening candidates
 
 [`DATA_ARCHITECTURE.md` §6.2](DATA_ARCHITECTURE.md#62-known-blind-spots) lists known blind spots,
@@ -736,6 +725,37 @@ would only check that the file exists, not validate it. Changes the checker's re
 in `contracts/` too (R22).
 
 **Source:** Phase 5 discussion (CFG-4), 2026-11-16.
+
+### <a id="boot-8"></a>BOOT-8 · A rotated or revoked API token fails the deployers late and unclearly
+
+Both deployers read the workspace API key from the CUSTOM connection named by `api_connection`
+([`openhexa_deployment.md`](bootstrap/openhexa_deployment.md#authentication-use-the-openhexa-deploy-connection-token-not-the-runs-token)).
+`get_api_token()` checks only that the connection exists and its `token` field is not empty, so a
+rotated or revoked key passes, and the run logs "Using the API token from connection '…'". The key
+is first used at the first `pipelineByCode` lookup. By then the release, manifest and tarball are
+downloaded and, in a real run, the analytics files are already synced (existing ones moved to
+`archive/<tag>/`). Then every pipeline fails on its own with the same `UNAUTHENTICATED` error
+("Resolver requires an authenticated user"), and in the current code so does every webapp.
+`.snt_release` is still written with the new tag, before the final abort. The final message lists
+every pipeline, says "The workspace is now partially updated", which is wrong in a dry run, and never
+mentions the token. Seen in `snt-testing` on 2026-12-09: a dry run of `v0.3.0` with connection `oh`
+gave 26 identical errors. The behaviour of a real run was read from the code, not run.
+
+Keys will now be rotated regularly, so this will keep happening. To decide and do:
+
+- Check the key once, right after reading it and before anything is downloaded or written: one
+  cheap authenticated query with that key. On `UNAUTHENTICATED`, abort with one `[ERROR]` that
+  names the connection, says the key was refused (probably rotated or revoked), and says how to
+  replace it. Not verified: whether such a query also catches a key whose member lost the Editor
+  role, since that fails as `PERMISSION_DENIED` on upload only.
+- Make the final message correct in a dry run.
+- Change `snt_pipeline_deployer` the same way: its `get_api_token()` is a copy, and
+  `tests/test_pipeline_deployer.py` fails when the two drift. Add an offline test for the refused key.
+- Write the operator steps for replacing the key in the connection, in the deployer `readme.md`s.
+  Automating how the key is minted and placed is a separate question
+  ([`openhexa_deployment.md`](bootstrap/openhexa_deployment.md) §7.3b, [OH-7](#oh-7)).
+
+**Source:** Token rotation, `snt-testing` run `73ab1c21-3286-4eff-b0dd-b1069a3e6b34`, 2026-12-09.
 
 ---
 
@@ -1261,10 +1281,6 @@ GLOSSARY §7.
   a plain sum of `ALLOUT` with no malaria subtraction. Is the name wrong, or the computation?
 - <a id="dom-14"></a>**DOM-14** · `ITN_USE_RATE_RATE`: doubled suffix in the old `SNT_metadata.json`.
   Renaming it is operator-visible, so it needs a migration rather than an edit.
-- <a id="dom-15"></a>**DOM-15** · `_PREGNANT_WOMAN` (indicator suffix, singular) vs
-  `POP_PREGNANT_WOMEN` (population column, plural): the confirmed defect in
-  `select_population_column()` ([PIPE-5](#pipe-5)). Fixing the code would also let the glossary state
-  one spelling.
 - <a id="dom-16"></a>**DOM-16** · `_UNDER5` vs `_UNDER_5` and `_ABOVE5` vs `_ABOVE_5` vary across
   country configs. Is one canonical, or are both genuinely in use in the respective DHIS2 instances?
 
