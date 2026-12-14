@@ -20,6 +20,11 @@ Two webapps, each in `webapps/<name>/` with `app/` (the deployable bundle, the o
   `SNT_CONFIGURATION` dataset by running the `snt_config_publish` pipeline (ticket SNT25-661). A
   single file, `app/index.html`, in English; its French copy stays in `design/`.
 
+A third folder, **`setup_guide/`**, is a prototype in no release: a one-page guide that takes a new
+user from an empty workspace to the orchestrator. It has no `app/` (its page is in `design/`), so no
+release ships it and the deployer never installs it; it is uploaded by hand
+([`setup_guide/README.md`](setup_guide/README.md)).
+
 ## Working here
 
 - **Hand small, faster-by-hand tasks back to the user** — looking up URLs/paths/IDs in the
