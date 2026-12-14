@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SNT workspace setup</title>
+    <style>
+      :root {
+        --ink: #1f2933;
+        --muted: #52606d;
+        --line: #d9e2ec;
+        --bg: #f5f7fa;
+        --card: #ffffff;
+        --side: #f8fafc;
+        --accent: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --ok: #15803d;
+        --ok-soft: #f0fdf4;
+        --warn: #b45309;
+        --warn-soft: #fffbeb;
+        --fail: #b91c1c;
+        --fail-soft: #fef2f2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px 24px 56px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 32px 0 10px;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92em;
+        background: #eef2f7;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 1px 5px;
+        overflow-wrap: anywhere;
+      }
+      strong {
+        font-weight: 700;
+      }
+
+      /* header */
+      .meta {
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        align-items: center;
+      }
+      .bar {
+        flex: 1 1 220px;
+        max-width: 360px;
+        height: 10px;
+        background: var(--line);
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .bar > span {
+        display: block;
+        height: 100%;
+        background: var(--ok);
+      }
+      .progress {
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .linkish {
+        background: none;
+        border: none;
+        padding: 0;
+        color: var(--accent);
+        cursor: pointer;
+        font: inherit;
+        text-decoration: underline;
+      }
+      .notice {
+        margin: 14px 0 0;
+        padding: 10px 14px;
+        border-left: 4px solid var(--warn);
+        background: var(--warn-soft);
+      }
+      .box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-top: 18px;
+      }
+      .box ul {
+        margin: 6px 0 0;
+        padding-left: 4px;
+        list-style: none;
+      }
+      .box li {
+        margin: 4px 0;
+      }
+
+      /* cards */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+      .card.next {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        padding: 14px 18px;
+        background: none;
+        border: none;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .badge {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .next .badge {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .done .badge {
+        background: var(--ok);
+        border-color: var(--ok);
+        color: #fff;
+      }
+      .card-icon {
+        font-size: 22px;
+      }
+      .card-title {
+        font-weight: 700;
+        font-size: 17px;
+        flex: 1;
+      }
+      .done .card-title {
+        color: var(--muted);
+      }
+      .now {
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--accent);
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
+      .chevron {
+        color: var(--muted);
+      }
+      .card-body {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+        gap: 24px;
+        padding: 4px 18px 18px 64px;
+      }
+      @media (max-width: 860px) {
+        .card-body {
+          grid-template-columns: 1fr;
+          padding-left: 18px;
+        }
+      }
+
+      /* actions (left column) */
+      ol.actions {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        counter-reset: act;
+      }
+      ol.actions > li {
+        counter-increment: act;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 9px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      ol.actions > li:last-child {
+        border-bottom: none;
+      }
+      ol.actions > li::before {
+        content: counter(act);
+        flex: none;
+        width: 24px;
+        height: 24px;
+        margin-top: 2px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .act {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 7px;
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        filter: brightness(1.1);
+      }
+      .copyline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .copyline code {
+        font-size: 15px;
+        padding: 3px 8px;
+        user-select: all;
+      }
+      .copy {
+        font: inherit;
+        font-size: 14px;
+        padding: 3px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .tick {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+        padding: 8px 14px;
+        border: 2px solid var(--ok);
+        border-radius: 8px;
+        font-weight: 700;
+        color: var(--ok);
+        cursor: pointer;
+      }
+      .tick input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--ok);
+      }
+
+      /* side box (right column) */
+      aside.side {
+        background: var(--side);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 14px;
+        align-self: start;
+      }
+      .note {
+        padding: 8px 0 8px 10px;
+        margin: 6px 0;
+        border-left: 4px solid var(--line);
+      }
+      .note-label {
+        display: block;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .note.why {
+        border-color: var(--accent);
+      }
+      .note.warn {
+        border-color: var(--warn);
+        background: var(--warn-soft);
+      }
+      .note.done {
+        border-color: var(--ok);
+        background: var(--ok-soft);
+      }
+      .note.fail {
+        border-color: var(--fail);
+        background: var(--fail-soft);
+      }
+      .note .btn {
+        margin-top: 6px;
+      }
+
+      .all-done {
+        border-left: 5px solid var(--ok);
+        background: var(--ok-soft);
+      }
+      .slug-form input {
+        font: inherit;
+        padding: 8px 10px;
+        width: 100%;
+        max-width: 640px;
+        margin: 8px 0;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        display: block;
+      }
+      .slug-form .btn {
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+      }
+      .error {
+        color: var(--fail);
+      }
+      footer {
+        margin-top: 36px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="guide"></main>
+
+    <!-- Pure logic and step content: no DOM, window or storage access here.
+         Tested by guide.test.mjs (same folder), which loads this script by its id.
+         Text markers: **bold** and `code`; nothing else is interpreted. -->
+    <script id="guide-logic">
+      const SetupGuide = (() => {
+        const UI_HOST = "https://app.openhexa.org";
+        const RELEASE_TAG = "v0.4.0";
+        const SLUG_KEY = "snt_setup_guide.slug";
+        const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+        const CDS = "https://cds.climate.copernicus.eu";
+
+        const PREREQUISITES = [
+          "👤 The **Editor** role (or higher) in this workspace",
+          "🔐 The **DHIS2 URL**, a **username** and a **password**, from the country team",
+          "🌦️ For ERA5: nothing to ask anyone. The last card sets it up, any time.",
+        ];
+
+        // A card: { id, icon, title, actions: [{ text, link?, copy? }], side: [{ kind, text, link? }] }
+        // link: { label, path } (inside the workspace) or { label, href } (outside).
+        // side kinds: why · warn · done · fail.
+        const STEPS = [
+          {
+            id: "image",
+            icon: "🖥️",
+            title: "Set the image",
+            actions: [
+              { text: "Open **Settings**", link: { label: "Open Settings", path: "settings/" } },
+              { text: "Stay on the **General** tab" },
+              { text: "Click **Edit** (top right)" },
+              { text: "In the **Image** field, paste:", copy: "blsq/openhexa-blsq-r-environment:latest" },
+              { text: "Click **Save**" },
+            ],
+            side: [
+              { kind: "why", text: "Every R pipeline runs on this image. A new workspace has none." },
+              { kind: "done", text: "**Settings** shows this image under **Image**." },
+            ],
+          },
+          {
+            id: "deploy-connection",
+            icon: "🔑",
+            title: "Create the `openhexa-deploy` connection",
+            actions: [
+              { text: "Open **Pipelines**", link: { label: "Open Pipelines", path: "pipelines/" } },
+              { text: "Click **Create** → **From OpenHEXA CLI**" },
+              { text: "Copy the **API key** (the long token)" },
+              { text: "**Close the dialog**: you don't create a pipeline here" },
+              { text: "Open **Connections**", link: { label: "Open Connections", path: "connections/" } },
+              { text: "Click **Add connection** → **Custom**" },
+              { text: "Connection name:", copy: "openhexa-deploy" },
+              { text: "Add one field, named:", copy: "token" },
+              { text: "Paste the **API key** as its value, and mark it **secret**" },
+              { text: "Save the connection" },
+            ],
+            side: [
+              { kind: "why", text: "The deployer uses this connection to install the SNT pipelines and webapps." },
+              { kind: "warn", text: "What the deployer installs is credited to **the person whose key this is**." },
+              { kind: "done", text: "**Connections** lists `openhexa-deploy`." },
+            ],
+          },
+          {
+            id: "deployer-template",
+            icon: "📦",
+            title: "Install the deployer",
+            actions: [
+              {
+                text: "Open the **deployer template**",
+                link: { label: "Open the template", path: "templates/snt_workspace_deployer/" },
+              },
+              { text: "Create a pipeline from it, in **this** workspace" },
+            ],
+            side: [
+              { kind: "why", text: "The deployer is the pipeline that installs everything else." },
+              { kind: "done", text: "**Pipelines** lists **SNT Workspace Deployer**." },
+            ],
+          },
+          {
+            id: "deployer-run",
+            icon: "🚀",
+            title: "Run the deployer",
+            actions: [
+              { text: "Open **Pipelines**", link: { label: "Open Pipelines", path: "pipelines/" } },
+              { text: "Open **SNT Workspace Deployer** → click **Run**" },
+              { text: "**Release tag**: type", copy: RELEASE_TAG },
+              { text: "**GitHub repository**: leave `BLSQ/snt-stratification`" },
+              { text: "**OpenHEXA API connection**: leave `openhexa-deploy`" },
+              { text: "**Backup existing files**: on · **Dry run**: off" },
+              { text: "Click **Run**, then wait until the run finishes" },
+            ],
+            side: [
+              {
+                kind: "why",
+                text: "It installs the SNT pipelines, their R code, the config editor and the orchestrator.",
+              },
+              { kind: "warn", text: "**Type the release tag.** Until **v1.0.0** is out, an empty tag stops the run." },
+              {
+                kind: "done",
+                text:
+                  "No error, and the run's messages show `Pipelines: N/N deployed.` (both numbers equal), " +
+                  "`Webapps: 2/2 installed or up to date.` and `Wrote release marker: …`",
+              },
+              {
+                kind: "fail",
+                text: "Each problem starts with `Cannot deploy:` in the messages. Running it again with the same tag is safe.",
+              },
+            ],
+          },
+          {
+            id: "dhis2-connection",
+            icon: "🔌",
+            title: "Create the DHIS2 connection",
+            actions: [
+              { text: "Open **Connections**", link: { label: "Open Connections", path: "connections/" } },
+              { text: "Click **Add connection** → **DHIS2 Instance**" },
+              { text: "Enter the DHIS2 **URL**, **username** and **password**" },
+              { text: "Save, and **write down the connection's name**" },
+            ],
+            side: [
+              { kind: "why", text: "The extraction reads the routine data from DHIS2 through this connection." },
+              { kind: "warn", text: "The URL, username and password come from **the country team**." },
+              { kind: "done", text: "**Connections** lists your DHIS2 connection." },
+            ],
+          },
+          {
+            id: "config",
+            icon: "📝",
+            title: "Fill in and publish the config",
+            actions: [
+              {
+                text: "Open the **config editor**",
+                link: { label: "Open the config editor", path: "webapps/snt-config-editor/" },
+              },
+              { text: "Fill in the form, section by section" },
+              { text: "Click **Publish to SNT_CONFIGURATION**" },
+            ],
+            side: [
+              { kind: "why", text: "Every SNT pipeline reads the country's settings from this file." },
+              { kind: "done", text: "The editor shows the published version, named like `SNT_<country code>_<date>`." },
+            ],
+          },
+          {
+            id: "orchestrator",
+            icon: "🧭",
+            title: "Go to the orchestrator",
+            actions: [
+              {
+                text: "Open the **orchestrator**",
+                link: { label: "Open the orchestrator", path: "webapps/snt-pipelines-orchestrator-cockpit/" },
+              },
+              { text: "Says its **pipeline list** is missing? Follow its link, run it once, reload" },
+              { text: "Start with the **DHIS2 extraction**" },
+              { text: "Pick your **DHIS2 connection** (step 5) and a **period**, e.g. `202301` → `202412`" },
+              { text: "Click **Run**" },
+            ],
+            side: [
+              { kind: "why", text: "From here, the orchestrator guides you through the SNT pipelines." },
+              { kind: "done", text: "The DHIS2 extraction run succeeds." },
+            ],
+          },
+        ];
+
+        const ERA5_CARD = {
+          id: "era5",
+          icon: "🌦️",
+          title: "Climate Data Store connection, for ERA5",
+          actions: [
+            { text: "Open the **Climate Data Store**", link: { label: "Open the Climate Data Store", href: CDS } },
+            { text: "Click **Login - Register** (top right): create a free **ECMWF account**" },
+            {
+              text: "Logged in, open the **ERA5-Land download page**",
+              link: { label: "Open ERA5-Land", href: CDS + "/datasets/reanalysis-era5-land?tab=download" },
+            },
+            { text: "Scroll to the **bottom of the form** → accept the **Terms of use**" },
+            { text: "Open your **profile page**", link: { label: "Open your profile", href: CDS + "/profile" } },
+            { text: "Copy the **Personal Access Token**" },
+            { text: "Open **Connections** (in OpenHEXA)", link: { label: "Open Connections", path: "connections/" } },
+            { text: "Click **Add connection** → **Custom**" },
+            { text: "Connection name, for example:", copy: "climate-data-store" },
+            { text: "Add one field, named:", copy: "api_key" },
+            { text: "Paste the **token** as its value, and mark it **secret**" },
+            { text: "Save the connection" },
+          ],
+          side: [
+            {
+              kind: "why",
+              text: "The ERA5 pipeline downloads rainfall data from Copernicus, outside Bluesquare. It needs a free account and its key.",
+            },
+            { kind: "warn", text: "**Accept the Terms of use.** Without it, downloads are refused, even with a valid key." },
+            { kind: "done", text: "**Connections** lists the new connection. The ERA5 pipeline asks for it **by name**." },
+            {
+              kind: "fail",
+              text: "No token on the profile page? The **API how-to page** shows it once you're logged in, on its `key:` line.",
+              link: { label: "Open the API how-to", href: CDS + "/how-to-api" },
+            },
+          ],
+        };
+
+        const STEP_IDS = STEPS.map((s) => s.id);
+        const RICH_RE = /\*\*([^*]+?)\*\*|`([^`]+?)`/g;
+
+        function parseRich(text) {
+          const s = String(text == null ? "" : text);
+          const parts = [];
+          let last = 0;
+          for (const m of s.matchAll(RICH_RE)) {
+            if (m.index > last) parts.push({ kind: "text", text: s.slice(last, m.index) });
+            parts.push(m[1] != null ? { kind: "bold", text: m[1] } : { kind: "code", text: m[2] });
+            last = m.index + m[0].length;
+          }
+          if (last < s.length) parts.push({ kind: "text", text: s.slice(last) });
+          return parts;
+        }
+
+        function workspaceUrl(slug, path) {
+          return UI_HOST + "/workspaces/" + encodeURIComponent(slug) + "/" + path;
+        }
+
+        function linkHref(slug, link) {
+          return link.href ? link.href : workspaceUrl(slug, link.path);
+        }
+
+        function parseSlugInput(input) {
+          let s = String(input == null ? "" : input).trim();
+          const at = s.indexOf("/workspaces/");
+          if (at !== -1) s = s.slice(at + "/workspaces/".length).split(/[/?#]/)[0];
+          return SLUG_RE.test(s) ? s : null;
+        }
+
+        function resolveSlug(win, storage) {
+          const injected = win && win.OPENHEXA && win.OPENHEXA.workspaceSlug;
+          if (injected) return injected;
+          try {
+            return (storage && storage.getItem(SLUG_KEY)) || null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function progressKey(slug) {
+          return "snt_setup_guide.progress." + slug;
+        }
+
+        function inStepOrder(ids) {
+          return STEP_IDS.filter((id) => ids.includes(id));
+        }
+
+        function loadProgress(storage, slug) {
+          try {
+            const raw = storage && storage.getItem(progressKey(slug));
+            const ids = raw ? JSON.parse(raw) : [];
+            return Array.isArray(ids) ? inStepOrder(ids) : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function saveProgress(storage, slug, doneIds) {
+          if (!storage) return false;
+          try {
+            storage.setItem(progressKey(slug), JSON.stringify(inStepOrder(doneIds)));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function nextOpenStep(doneIds) {
+          return STEP_IDS.find((id) => !doneIds.includes(id)) || null;
+        }
+
+        function progressLabel(doneIds) {
+          return inStepOrder(doneIds).length + " of " + STEPS.length + " done";
+        }
+
+        return Object.freeze({
+          UI_HOST,
+          RELEASE_TAG,
+          SLUG_KEY,
+          PREREQUISITES,
+          STEPS,
+          ERA5_CARD,
+          parseRich,
+          workspaceUrl,
+          linkHref,
+          parseSlugInput,
+          resolveSlug,
+          progressKey,
+          loadProgress,
+          saveProgress,
+          nextOpenStep,
+          progressLabel,
+        });
+      })();
+    </script>
+
+    <!-- Rendering. Every text goes through textContent or attribute setters, never innerHTML. -->
+    <script>
+      (() => {
+        const G = SetupGuide;
+        const root = document.getElementById("guide");
+        const injected = Boolean(window.OPENHEXA && window.OPENHEXA.workspaceSlug);
+
+        let storage = null;
+        try {
+          storage = window.localStorage;
+          storage.getItem(G.SLUG_KEY);
+        } catch (e) {
+          storage = null;
+        }
+
+        let slug = G.resolveSlug(window, storage);
+        let done = slug ? G.loadProgress(storage, slug) : [];
+        let savedOk = Boolean(storage);
+        const opened = new Set(); // cards the user expanded by hand
+        let focusStep = null; // card header to focus after the next render, so keyboard users keep their place
+
+        const NOTE_LABEL = {
+          why: "💡 Why",
+          warn: "⚠️ Careful",
+          done: "✅ You're done when",
+          fail: "🔁 If it doesn't work",
+        };
+
+        function el(tag, cls, text) {
+          const e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (text != null) e.textContent = text;
+          return e;
+        }
+
+        function rich(tag, cls, text) {
+          const e = el(tag, cls);
+          G.parseRich(text).forEach((p) => {
+            if (p.kind === "bold") e.appendChild(el("strong", null, p.text));
+            else if (p.kind === "code") e.appendChild(el("code", null, p.text));
+            else e.appendChild(document.createTextNode(p.text));
+          });
+          return e;
+        }
+
+        function anchor(link) {
+          const a = el("a", "btn", "🔗 " + link.label + " ↗");
+          a.href = G.linkHref(slug, link);
+          a.target = "_blank";
+          a.rel = "noopener";
+          return a;
+        }
+
+        function copyLine(text) {
+          const wrap = el("span", "copyline");
+          const code = el("code", null, text);
+          const b = el("button", "copy", "📋 Copy");
+          b.type = "button";
+          b.addEventListener("click", () => {
+            const flash = (label) => {
+              b.textContent = label;
+              setTimeout(() => (b.textContent = "📋 Copy"), 2000);
+            };
+            const select = () => {
+              const r = document.createRange();
+              r.selectNodeContents(code);
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(r);
+              flash("Press Ctrl+C");
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(() => flash("✓ Copied"), select);
+            } else {
+              select();
+            }
+          });
+          wrap.appendChild(code);
+          wrap.appendChild(b);
+          return wrap;
+        }
+
+        function setDone(id, isDone) {
+          done = isDone ? done.concat(id) : done.filter((d) => d !== id);
+          savedOk = G.saveProgress(storage, slug, done);
+          if (savedOk) done = G.loadProgress(storage, slug);
+          opened.delete(id);
+          focusStep = G.nextOpenStep(done) || id;
+          render();
+        }
+
+        function actionList(card) {
+          const ol = el("ol", "actions");
+          card.actions.forEach((a) => {
+            const li = el("li");
+            const row = el("div", "act");
+            row.appendChild(rich("span", null, a.text));
+            if (a.copy) row.appendChild(copyLine(a.copy));
+            if (a.link) row.appendChild(anchor(a.link));
+            li.appendChild(row);
+            ol.appendChild(li);
+          });
+          return ol;
+        }
+
+        function sideBox(card) {
+          const aside = el("aside", "side");
+          card.side.forEach((n) => {
+            const note = el("div", "note " + n.kind);
+            note.appendChild(el("span", "note-label", NOTE_LABEL[n.kind]));
+            note.appendChild(rich("div", null, n.text));
+            if (n.link) note.appendChild(anchor(n.link));
+            aside.appendChild(note);
+          });
+          return aside;
+        }
+
+        function cardBody(card, counted) {
+          const body = el("div", "card-body");
+          const left = el("div");
+          left.appendChild(actionList(card));
+          if (counted) {
+            const label = el("label", "tick");
+            const box = el("input");
+            box.type = "checkbox";
+            box.checked = done.includes(card.id);
+            box.addEventListener("change", () => setDone(card.id, box.checked));
+            label.appendChild(box);
+            label.appendChild(document.createTextNode("✅ I've done this step"));
+            left.appendChild(label);
+          }
+          body.appendChild(left);
+          body.appendChild(sideBox(card));
+          return body;
+        }
+
+        function card(step, number, counted) {
+          const isDone = done.includes(step.id);
+          const isNext = counted && step.id === G.nextOpenStep(done);
+          const isOpen = isNext || opened.has(step.id);
+
+          const section = el("section", "card" + (isDone ? " done" : "") + (isNext ? " next" : ""));
+          section.dataset.step = step.id;
+          const head = el("button", "card-head");
+          head.type = "button";
+          head.setAttribute("aria-expanded", String(isOpen));
+          head.appendChild(el("span", "badge", isDone ? "✓" : number));
+          head.appendChild(el("span", "card-icon", step.icon));
+          head.appendChild(rich("span", "card-title", step.title));
+          if (isNext) head.appendChild(el("span", "now", "👉 Now"));
+          else head.appendChild(el("span", "chevron", isOpen ? "▲" : "▼"));
+          head.addEventListener("click", () => {
+            if (isNext) return;
+            if (opened.has(step.id)) opened.delete(step.id);
+            else opened.add(step.id);
+            focusStep = step.id;
+            render();
+          });
+          section.appendChild(head);
+          if (isOpen) section.appendChild(cardBody(step, counted));
+          return section;
+        }
+
+        function renderSlugForm(error) {
+          root.replaceChildren();
+          root.appendChild(el("h1", null, "🧭 SNT workspace setup"));
+          const box = el("form", "box slug-form");
+          box.appendChild(
+            el(
+              "p",
+              null,
+              "This page is not running inside an OpenHEXA workspace. Paste the workspace's address, or its slug, so the links open the right pages.",
+            ),
+          );
+          const input = el("input");
+          input.placeholder = "e.g. https://app.openhexa.org/workspaces/my-first-snt-workspace/";
+          input.setAttribute("aria-label", "Workspace slug or address");
+          box.appendChild(input);
+          if (error) box.appendChild(el("p", "error", error));
+          const go = el("button", "btn", "Continue");
+          go.type = "submit";
+          box.appendChild(go);
+          box.addEventListener("submit", (ev) => {
+            ev.preventDefault();
+            const s = G.parseSlugInput(input.value);
+            if (!s) return renderSlugForm("That is not a workspace address or slug.");
+            slug = s;
+            try {
+              if (storage) storage.setItem(G.SLUG_KEY, s);
+            } catch (e) {
+              /* the slug is then asked again next time */
+            }
+            done = G.loadProgress(storage, slug);
+            render();
+          });
+          root.appendChild(box);
+          input.focus();
+        }
+
+        function render() {
+          if (!slug) return renderSlugForm();
+          root.replaceChildren();
+
+          root.appendChild(el("h1", null, "🧭 SNT workspace setup"));
+          const meta = el("div", "meta");
+          const bar = el("div", "bar");
+          const fill = el("span");
+          fill.style.width = Math.round((done.length / G.STEPS.length) * 100) + "%";
+          bar.appendChild(fill);
+          meta.appendChild(bar);
+          meta.appendChild(el("span", "progress", G.progressLabel(done)));
+          meta.appendChild(el("span", null, "Workspace: " + slug));
+          if (!injected) {
+            const change = el("button", "linkish", "Change workspace");
+            change.type = "button";
+            change.addEventListener("click", () => {
+              slug = null;
+              render();
+            });
+            meta.appendChild(change);
+          }
+          const reset = el("button", "linkish", "Reset progress");
+          reset.type = "button";
+          reset.addEventListener("click", () => {
+            if (!window.confirm("Untick every step for this workspace?")) return;
+            savedOk = G.saveProgress(storage, slug, []);
+            done = [];
+            opened.clear();
+            render();
+          });
+          meta.appendChild(reset);
+          root.appendChild(meta);
+
+          if (!storage || !savedOk) {
+            root.appendChild(
+              el(
+                "p",
+                "notice",
+                "⚠️ This browser is not keeping your progress (private window or blocked site data). Your ticks will be lost when you close the page.",
+              ),
+            );
+          }
+
+          const pre = el("div", "box");
+          pre.appendChild(el("strong", null, "🧰 Before you start, have ready:"));
+          const ul = el("ul");
+          G.PREREQUISITES.forEach((p) => ul.appendChild(rich("li", null, p)));
+          pre.appendChild(ul);
+          root.appendChild(pre);
+
+          root.appendChild(el("h2", null, "Steps"));
+          G.STEPS.forEach((s, i) => root.appendChild(card(s, String(i + 1), true)));
+
+          if (!G.nextOpenStep(done)) {
+            const fin = el("div", "box all-done");
+            fin.appendChild(el("p", null, "🎉 All steps are done. From now on, work from the orchestrator."));
+            const orch = G.STEPS.find((s) => s.id === "orchestrator").actions.find((a) => a.link).link;
+            fin.appendChild(anchor(orch));
+            root.appendChild(fin);
+          }
+
+          root.appendChild(el("h2", null, "Later, for ERA5"));
+          root.appendChild(card(G.ERA5_CARD, "+", false));
+
+          root.appendChild(
+            el(
+              "footer",
+              null,
+              "Progress is saved in this browser only: another browser, computer or colleague starts from zero, and ticks are lost in a private window or when site data is cleared.",
+            ),
+          );
+
+          if (focusStep) {
+            const target = Array.from(root.querySelectorAll("section.card")).find(
+              (s) => s.dataset.step === focusStep,
+            );
+            if (target) target.querySelector(".card-head").focus();
+            focusStep = null;
+          }
+        }
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
