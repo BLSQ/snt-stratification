@@ -34,11 +34,9 @@ It is **not** deployed with any pipeline: `openhexa pipelines push` packages onl
 time.
 
 **The [`snt_metadata_json_trim`](../pipelines/snt_metadata_json_trim/readme.md) pipeline** downloads
-it from the old repository, `BLSQ/snt_development`, not from this one
-([BACKLOG META-18](../docs/BACKLOG.md#meta-18)). The ref it downloads from is set by the
-`repository_ref` parameter:
+it from this repository. The ref it downloads from is set by the `repository_ref` parameter:
 
-- `latest` (default) — the latest published GitHub release;
+- `latest` (default) — the latest full GitHub release, or `main` while there is none;
 - a release tag;
 - a branch such as `main`.
 

@@ -369,19 +369,6 @@ if Niger already uses those layers in the Explorer:
 
 **Owner:** NER country team, SNT team.
 
-### <a id="meta-18"></a>META-18 · The trim pipeline still downloads the master list from the old repo
-
-`snt_metadata_json_trim` fetches `catalogs/SNT_metadata_master.json` from `BLSQ/snt_development`
-(`REPOSITORY` in its `pipeline.py`), so the SNT Explorer in a workspace set up from this repo gets
-the old repo's master list, while the incidence and reporting-rate reports read this repo's
-([`catalogs/README.md`](../catalogs/README.md#how-it-reaches-a-workspace)). Its default
-`repository_ref`, `latest`, asks GitHub for the latest full release, which ignores pre-releases, so
-pointing it at this repo returns nothing until `v1.0.0` is a full release. Switch `REPOSITORY` to
-`BLSQ/snt-stratification` once it is (or give `latest` a fallback, as the reports have), and update
-the pipeline's readme and parameter help text.
-
-**Source:** SNT25-725 (PIPE-13 fix), 2026-12-02.
-
 ### <a id="meta-19"></a>META-19 · The trim pipeline should pick the master list of the installed release
 
 The incidence and reporting-rate reports download the master list at the release named in the
@@ -395,8 +382,6 @@ try the marker first, under the same rule as the reports (the marker names this 
 repository), and update the pipeline's readme, its parameter help text and
 [`catalogs/README.md`](../catalogs/README.md#how-it-reaches-a-workspace). Operators can already
 match the two by setting `repository_ref` to the installed tag by hand.
-
-**Blocked on:** [META-18](#meta-18) (the pipeline must download from this repository first).
 
 **Source:** scoping of META-18, 2026-12-02.
 
