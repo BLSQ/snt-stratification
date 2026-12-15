@@ -1,13 +1,13 @@
 # SNT Metadata JSON Trim Pipeline
 
 The **SNT Metadata JSON Trim** pipeline takes the master list of SNT Explorer data layers
-(**`SNT_metadata_master.json`**, fetched from the `snt_development` repository) and keeps only the
-layers whose data actually exists in this workspace. It publishes the trimmed catalogue, **`SNT_metadata_trimmed.json`**, and a run report to
+(**`SNT_metadata_master.json`**, fetched from this repository, `BLSQ/snt-stratification`) and keeps
+only the layers whose data actually exists in this workspace. It publishes the trimmed catalogue, **`SNT_metadata_trimmed.json`**, and a run report to
 the **`SNT_METADATA`** dataset, creating that dataset on first run.
 
-> **Status:** a tool for NER only (`xxx-snt-process`) for now. It is **not** published through
-> `snt-development` and has no `push_*.yaml` workflow. Adopting it as an SNT template pipeline is a
-> separate decision.
+> **Status:** a support pipeline (`kind: support` in [`registry.json`](../registry.json)), shipped with
+> every release of this repository. It is not one of the 20 SNT pipelines, and none of them reads its
+> output.
 
 ## Parameters
 
@@ -15,9 +15,13 @@ the **`SNT_METADATA`** dataset, creating that dataset on first run.
   * **Name:** Master list version (release tag or branch)
   * **Description:** Which version of
     [`catalogs/SNT_metadata_master.json`](../../catalogs/SNT_metadata_master.json) to fetch from
-    `github.com/BLSQ/snt_development`:
-    * `latest` — the latest published GitHub release (drafts and pre-releases excluded).
-    * a release tag (e.g. `v2026.10.0`) — pins that release.
+    `github.com/BLSQ/snt-stratification`:
+    * `latest` — the latest full GitHub release (drafts and pre-releases excluded). While there is no
+      full release, the `main` branch is used instead, and the run logs it.
+    * a release tag (e.g. `v1.0.0-rc.1`), pre-releases included — pins that release. Up to `v0.3.0`,
+      the list names datasets by the keys used before
+      [ADR 0049](../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md): with a current
+      `SNT_config.json`, most of its layers are dropped as `CONFIG_KEY_MISSING`.
     * a branch (e.g. `main`) — the current state of that branch. GitHub may serve a copy up to a few
       minutes old after a push.
 
@@ -34,11 +38,11 @@ the **`SNT_METADATA`** dataset, creating that dataset on first run.
    **`SNT_CONFIGURATION`** for **`COUNTRY_CODE`** and **`SNT_DATASET_IDENTIFIERS`**, and log
    that version's name and id. If it cannot be loaded, the run fails (nothing written).
 2. **Get the master list:** If `metadata_file` is given, read it. Otherwise resolve `repository_ref`
-   (`latest` → the latest release's tag) and download `catalogs/SNT_metadata_master.json` at that
-   ref, unauthenticated (the repository is public). Its SHA256 is recorded in the report. If the
+   (`latest` → the latest full release's tag, or `main` while there is none) and download
+   `catalogs/SNT_metadata_master.json` at that ref, unauthenticated (the repository is public). Its SHA256 is recorded in the report. If the
    download fails, or the content is not a JSON object, the run fails with an error naming the cause. The
-   possible causes are: no release published yet, unknown ref, or a ref that predates the master
-   list. The run never falls back to another ref.
+   possible causes are: unknown ref, a ref that predates the master list, a network or GitHub error,
+   or invalid JSON. Apart from `latest` with no full release, the run never falls back to another ref.
 3. **Check each distinct source once:** Group layers by (`DATASET.NAME`, `DATASET.VERSION`,
    `FILENAME` with `{COUNTRY_CODE}` substituted). Checks for each group, in order:
    1. `DATASET.NAME` is a key of `SNT_DATASET_IDENTIFIERS`.
@@ -59,7 +63,7 @@ the cause, and the run status is *failed*:
 | Cause | Written to the output folder | Published |
 |---|---|---|
 | `SNT_config.json` cannot be loaded (step 1) | nothing | nothing |
-| Master list cannot be fetched or parsed (step 2): no release yet, unknown ref, ref predates the master list, network or GitHub error, invalid JSON | nothing | nothing |
+| Master list cannot be fetched or parsed (step 2): unknown ref, ref predates the master list, network or GitHub error, invalid JSON | nothing | nothing |
 | The output files cannot be written (step 5) | — | nothing |
 | **No layer is kept** | both files (read the report for every drop reason) | nothing — the previous `SNT_METADATA` version stays the latest |
 | Publishing fails (step 6) | both files | nothing |
@@ -113,7 +117,8 @@ Both are overwritten on each run.
 >   dataset version**, which records which vintage each kept layer was validated against.
 > - **`MASTER.SHA256` ties the run to a release.** It is the SHA256 of the master list's bytes, the
 >   same hash `release_manifest.json` records for `catalogs/SNT_metadata_master.json`, so a run can
->   be matched to the release it trimmed.
+>   be matched to the release it trimmed. A list fetched from a branch may match no release;
+>   `MASTER.REF_RESOLVED` says which ref was used.
 > - **A kept layer is only as fresh as its dataset version.** The check is made against whatever
 >   version is latest *at run time*. Re-run this pipeline after upstream pipelines publish.
 > - **"Last run wins" is visible here.** Alternative pipelines that publish to the same dataset

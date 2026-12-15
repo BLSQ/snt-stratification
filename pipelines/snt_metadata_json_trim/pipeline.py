@@ -24,15 +24,17 @@ OUTPUT_DATASET_DESCRIPTION = (
 TRIMMED_FILENAME = "SNT_metadata_trimmed.json"
 REPORT_FILENAME = "SNT_metadata_trimmed_report.json"
 
-# Where the master list is fetched from. "latest" resolves to the latest published GitHub release.
-REPOSITORY = "BLSQ/snt_development"
+# Where the master list is fetched from: this pipeline's own repository. "latest" resolves to its latest
+# full GitHub release (GitHub does not count pre-releases), or to FALLBACK_REF while it has none.
+REPOSITORY = "BLSQ/snt-stratification"
+FALLBACK_REF = "main"
 MASTER_REPO_PATH = "catalogs/SNT_metadata_master.json"
 LATEST_RELEASE = "latest"
 HTTP_TIMEOUT_SECONDS = 30
 
 
 class MasterNotFoundError(Exception):
-    """The requested ref has no master list: no release yet, unknown ref, or ref older than the file."""
+    """The requested ref has no master list: unknown ref, or ref older than the file."""
 
 
 # Drop reasons, in the order the checks run. Anything other than COLUMN_NOT_FOUND means the column
@@ -70,8 +72,9 @@ class SourceCheck:
     default="latest",  # must be a literal: the OpenHEXA CLI parses defaults via AST (= LATEST_RELEASE)
     required=True,
     help=(
-        "Which version of SNT_metadata_master.json to fetch from the snt_development repository: "
-        "'latest' (the latest release), a release tag, or a branch such as 'main'. "
+        "Which version of SNT_metadata_master.json to fetch from the snt-stratification repository: "
+        "'latest' (the latest full release, or the main branch while there is none), a release tag, "
+        "or a branch such as 'main'. "
         "Ignored when a file is given below."
     ),
 )
@@ -233,7 +236,10 @@ def http_get(url: str) -> bytes:
 
 
 def resolve_ref(ref: str) -> str:
-    """Turn "latest" into the tag of the latest published release; return any other ref unchanged.
+    """Turn "latest" into the tag of the latest full release; return any other ref unchanged.
+
+    GitHub leaves pre-releases out of "latest". While the repository has no full release, "latest"
+    falls back to FALLBACK_REF, and the run logs it. Any other GitHub error is raised.
 
     Parameters
     ----------
@@ -244,23 +250,16 @@ def resolve_ref(ref: str) -> str:
     -------
     str
         The ref to fetch from.
-
-    Raises
-    ------
-    MasterNotFoundError
-        If ref is "latest" and the repository has no published release.
     """
     if ref != LATEST_RELEASE:
         return ref
     try:
         release = json.loads(http_get(f"https://api.github.com/repos/{REPOSITORY}/releases/latest"))
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            raise MasterNotFoundError(
-                f"no release has been published yet in {REPOSITORY}. Set repository_ref to a branch "
-                "such as 'main'"
-            ) from e
-        raise
+        if e.code != 404:
+            raise
+        current_run.log_info(f"No full release of {REPOSITORY} yet: using the {FALLBACK_REF} branch.")
+        return FALLBACK_REF
     return release["tag_name"]
 
 
