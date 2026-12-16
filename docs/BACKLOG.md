@@ -530,6 +530,20 @@ readme.
 **Owner:** `snt_dhis2_extract` owner (`_TBD_` in [OWNERSHIP.md](OWNERSHIP.md)). **Source:**
 self-sync commit 4 review, 2026-11-18.
 
+### <a id="pipe-14"></a>PIPE-14 · `snt_dhs_indicators`: stops when the survey predates a change of ADM1 units
+
+Each computation notebook stops unless the survey's ADM1 names match the DHIS2 `ADM1_NAME` values
+exactly (`check_perfect_match()` in `shared/r/snt_utils.r`). In Burkina Faso the 2021 survey
+(`BF…81SV`) has 13 ADM1 units and the DHIS2 pyramid now has 17, so the pipeline fails at the first
+notebook and publishes nothing. `snt_development` fails the same way. Any country whose ADM1 units
+changed after its last survey is affected. Correcting names is not enough, because the number of
+units changed. Decide how to assign the survey's estimates to today's units: for example, a
+per-country table giving each ADM2 its ADM1 at the time of the survey, since the published tables
+already repeat the ADM1 estimate for every ADM2. This needs the SNT team's agreement on the method.
+
+**Owner:** `snt_dhs_indicators` owner (`_TBD_` in [OWNERSHIP.md](OWNERSHIP.md)), with the SNT team
+for the method. **Source:** verification of `v1.0.0-rc.1` in Burkina Faso, 2026-12-15.
+
 ---
 
 ## Country variants
