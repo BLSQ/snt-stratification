@@ -21,8 +21,8 @@ there, and no country workspace runs from this repo yet (root rule 2).
 
 | Who | Runs |
 |---|---|
-| **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
-| **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`workspace_fetch.py`](workspace_fetch.py) and [`compare_summaries.py`](compare_summaries.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
+| **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, [`push_reference.py`](push_reference.py), creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
+| **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`wait_runs.py`](wait_runs.py), [`wait_files.py`](wait_files.py), [`workspace_fetch.py`](workspace_fetch.py), [`compare_summaries.py`](compare_summaries.py) and [`check_config.py`](check_config.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
 
 - **Run pipelines only in the workspaces named in the report's header**: the candidate and the
   reference of the country being verified. The connector also sees the live country workspaces
@@ -33,14 +33,107 @@ there, and no country workspace runs from this repo yet (root rule 2).
 - **Every command you hand over** has literal values: replace `<tag>`, `<sha>`, `<cc>` and the
   other placeholders, and start with a `cd`. A pasted `<…>` is a shell redirect.
 
-**How to write to the maintainer.** Short steps they can follow without rereading:
-- Start every message with three lines: **Now** (what this step does), **Next**, **Done so far**.
-- One action per message for clicks in the OpenHEXA website. At most about 7 lines per step.
-- Put each value to copy in bold. Give a rough time for each step.
-- Say what they should see, what to do if it differs, and what to report back.
-- While a long run goes on (ERA5 and magic glasses can take hours), say "Nothing to do; back in
-  ~X min". The maintainer says "check" when back, or starts `/loop` to have you check on your own.
+## How to guide the maintainer
+
+"The maintainer" is whoever runs the verification with you. Write to all of them like this from the
+first message, without being asked: many have never done a release.
+
+**One message = one step**, built like this one:
+
+```markdown
+**Now:** give the candidate workspace its configuration (3.2, step 4) · ~2 min\
+**Next:** the deploy connection\
+**Done so far:** workspace, image, DHIS2 and climate connections
+
+1. Open [Datasets of the candidate](https://app.openhexa.org/workspaces/snt-v100-rc1-bfa-test/datasets).
+2. Create a dataset named **SNT_CONFIGURATION**.
+3. Add a version holding [the candidate's SNT_config.json](ignore/v1.0.0-rc.1_verification/BFA/REDOP/config/candidate/SNT_config.json).
+
+⚠️ The reference has a file of the same name: take the one in `config/candidate/`.
+
+You should see the dataset with one version and one file. Say **done**, or tell me what differs.
+```
+
+- At most about 7 lines of steps. Each value to copy is in bold.
+- **Every action in OpenHEXA has a link to its exact page**, with the real workspace in it (table
+  below), and every file to upload has a link to the local file. Never only "go to Connections".
+- ⚠️ only where a mix-up is likely: the two `SNT_config.json`, the two workspaces, a live workspace.
 - Ask a question only at the step that needs the answer, one at a time, with the file to open.
+- While a run goes on (ERA5 and magic glasses can take hours), say "Nothing to do: I continue on my
+  own in ~X min", and wait as below.
+
+**After each "done", check the result yourself**, then say in one line what you found and give the next
+step. If it differs, say what you see and how to fix it; don't go on. The pages start with
+`https://app.openhexa.org/workspaces/<slug>`:
+
+| Action | Page | Check, with the connector |
+|---|---|---|
+| Workspace created | `https://app.openhexa.org/workspaces` | the workspace exists under the exact slug of the report |
+| Image set | `/settings` | `dockerImage` |
+| Connections | `/connections` | same name and slug in both workspaces, type, field names. Values are hidden: a wrong password shows only at the first run |
+| Candidate's config | `/datasets`, then `/datasets/snt-configuration/from/<slug>` | slug `snt-configuration`; the latest version holds `SNT_config.json`, with the size in bytes of the local file |
+| Files uploaded | `/files/configuration`, `/files/data/dhs/raw`, … | exact name and size in bytes, or `wait_files.py` |
+| Pipelines pushed | `/pipelines` | the number of pipelines: 20 in the reference (`push_reference.py --dry-run`) |
+| A run to look at | `/pipelines/<code>/runs/<run id>` | `wait_runs.py` |
+| Webapps installed | `/webapps` | both there, private |
+
+**Every `git push` you hand over names its branch** (`git push origin <branch>`), after you have checked
+which branch is checked out. When the maintainer says it is pushed, check that it arrived: these two
+must print the same SHA. "Pushed" without this check has been wrong before.
+```bash
+git rev-parse HEAD
+gh api repos/<owner>/<repo>/commits/<branch> --jq .sha
+```
+
+## Waiting
+
+You do the waiting. For everything a script can see, start the script in the background, in the same
+turn, and go on when it ends: the end of a background command wakes you. Both scripts run from the repo
+root and only read.
+
+| To wait for | Start in the background |
+|---|---|
+| the two runs of a step of 3.11 | `wait_runs.py`, with `--label` and `--out` as in 3.11: it also checks and compares them |
+| any other run (3.5–3.10) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <slug>:<run id>` |
+| files the maintainer uploads (3.2, 3.3) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_files.py <folder> <file name> <file name> --in <reference slug> <candidate slug>` |
+| an external server that is down (3.11) | `until curl -sSf -o /dev/null -m 20 https://data.worldpop.org/GIS/Population/; do sleep 300; done`, here for WorldPop |
+
+- `wait_files.py` ends when each file is in both workspaces under that exact name and with the same
+  size. When you know the right size, write `<file name>:<bytes>`.
+- Closing the session stops these scripts, not the runs in OpenHEXA. Tell the maintainer so before the
+  first long wait. In the next session, start the script again with the same run IDs, from the report.
+
+## Fresh sessions
+
+A country takes days, and in a long session you lose track without noticing. You can't see how full the
+session is, so go by these moments. Suggest a fresh session:
+- after the setup (3.10, or 3.8 where 3.9 and 3.10 are not run);
+- after pipeline 11 of 3.11;
+- before the final comparison (3.12);
+- as soon as the conversation has been summarised automatically, or you contradict the report.
+
+Each time, in this order:
+1. Bring the report up to date.
+2. Write `handoff.md` beside it, whole, from [`handoff_template.md`](handoff_template.md).
+3. Follow-up work found so far goes where it lasts (next section), never only in the handoff or the
+   message.
+4. Give the maintainer this message to paste in a new session, with its values filled in. They may also
+   go on in this one: then continue.
+   ```text
+   Continue verifying <tag> in <CC> (<INSTANCE>) with the release skill. Read ignore/<tag>_verification/<CC>/<INSTANCE>/handoff.md first, then report.md in the same folder. Jira: <key>. Next: <step>.
+   ```
+
+**When you start from a handoff:** read it and the report, start the waiting scripts again for the runs
+in progress, check that `snt_development`'s `main` has not moved (3.3), then go on with its next step.
+Where the two files disagree, the report wins.
+
+**Keep the session short.** Read a pipeline's parameters from the downloaded code, not from OpenHEXA,
+which returns the whole source:
+```bash
+sed -n '/^@pipeline(/,/^def /p' ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_dhis2_extract/pipeline.py
+sed -n '/^@pipeline(/,/^def /p' ~/snt-release-work/snt_development-<sha>/snt_dhis2_extract/pipeline.py
+```
+Read a run through `wait_runs.py`, which counts repeated messages once, rather than listing its messages.
 
 ## The verification record
 
@@ -87,8 +180,10 @@ be incomplete. One country and instance at a time, from the repo root:
    Never add `--delete`.
 2. In the clone's `README.md`, add this country's row, or update it: the result is "in progress" while
    the report has no verdict, and the decision is "open" until §4 or §5.
-3. Show the list of copied files, then hand over the `git add`, `git commit` and `git push` commands
-   for the clone. Everyone pushes to `main`; there is no pull request.
+3. Show the list of copied files, then hand over the `git add`, `git commit` and `git push origin main`
+   commands for the clone, starting with a `cd` to it. Everyone pushes to `main`; there is no pull
+   request. Then check that the push arrived ("How to guide the maintainer"), with
+   `git -C ../snt-release-verification rev-parse HEAD` and the repo `BLSQ/snt-release-verification`.
 
 **The candidate's own files** are copied by a separate command, only in §4 and §5, so that pushing a
 country never overwrites a newer `decision.md`. Same order: scan, pull, copy, list, commands.
@@ -98,8 +193,13 @@ git -C ../snt-release-verification pull
 rsync -dv --include='decision.md' --include='cut_record.md' --include='release_notes.md' --exclude='*' ignore/<tag>_verification/ ../snt-release-verification/<tag>/
 ```
 
-A closed record is not rewritten: add what is found later as a dated note. Follow-up work goes to
-[`BACKLOG.md`](../../../docs/BACKLOG.md), and the record links to it by code and title.
+A closed record is not rewritten: add what is found later as a dated note.
+
+**Follow-up work** is written down the day it is found:
+- a defect or a gap in this repo: [`BACKLOG.md`](../../../docs/BACKLOG.md). The record links to it by
+  code and title;
+- anything else left to do for this verification or this skill: a comment on the release's Jira ticket,
+  named in the report's header. Show the maintainer the text, and post it after their yes.
 
 **The reminder.** Show this text, word for word, after 3.3, after 3.10 (after 3.8 where 3.9 and 3.10
 are not run), after pipelines 4, 9, 11, 16 and 20 of 3.11 (run or skipped), and after 3.12:
@@ -179,11 +279,11 @@ job failed:
   attached;
 - because of the code, fix it in a pull request and cut the next number.
 
-Then download the release into a folder outside the repo. The expected counts for §3 come from its
-manifest:
+Then download the release into a folder outside the repo that survives a restart (`/tmp` does not). The
+expected counts for §3 come from its manifest:
 
 ```bash
-mkdir -p /tmp/snt-<tag>-check && cd /tmp/snt-<tag>-check
+mkdir -p ~/snt-release-work/<tag> && cd ~/snt-release-work/<tag>
 gh release download <tag> --repo BLSQ/snt-stratification --pattern 'release_manifest.json' --pattern 'snt-stratification-<tag>.tar.gz' --clobber
 tar xzf snt-stratification-<tag>.tar.gz
 python3 -c "
@@ -219,73 +319,115 @@ A second DHIS2 instance of the same country needs its own two workspaces: add th
 slugs, `snt-v100-rc1-ner-nmdr-test` and `snt-v100-ref-ner-nmdr`.
 
 The maintainer names, per country, the pipelines to skip and why (no reporting rate by dataset in
-that DHIS2, no DHS survey, no population file, …). Record each in the report's header.
+that DHIS2, no DHS survey, no population file, …). Whenever a step is skipped, now or during 3.11, say
+at once which later steps it blocks
+([`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies)) and
+in which country they will be tested instead. Record all of it in the report's header.
 
-Per country, run 3.1–3.6, 3.8 and 3.11–3.14; 3.7, 3.9 and 3.10 in one candidate workspace are
+Per country, run 3.1–3.6, 3.8 and 3.11–3.13; 3.7, 3.9 and 3.10 in one candidate workspace are
 enough, since they do not depend on the country. A country whose DHIS2 connection or configuration
-cannot be had is not verified for this release: name it in 3.14.
+cannot be had is not verified for this release: name it in 3.13.
 
-**3.1 Open the report.** Copy [`report_template.md`](report_template.md) to
+**What can run in parallel.** After 3.2, do 3.4 first, which is short. Then you run
+3.5–3.10 in the candidate while the maintainer sets up the reference (3.3). Don't mix 3.3 and 3.4:
+`openhexa workspaces add` changes the active workspace, the one every later push goes to.
+
+**3.1 Open the report and prepare the configs.** Copy [`report_template.md`](report_template.md) to
 `ignore/<tag>_verification/<CC>/<INSTANCE>/report.md` and fill in its header with the maintainer: the
 DHIS2 instance and connection name, the data period, both slugs, the pipelines to skip. You start
 runs only in the two workspaces of that header. Tick each item as it is done, in every later step.
 Tell the maintainer that the record can also be copied to the private repo, and that you will ask at
-the end (3.14).
+the end (3.13).
 
-**3.2 Set up the candidate workspace** (the maintainer). In this order:
-1. Settings → General → **Image** `blsq/openhexa-blsq-r-environment:latest`. A fresh workspace has
+Then prepare what the setup needs, before the maintainer uploads anything:
+1. **The old code**, downloaded once: 3.3 and 3.12 both use it. Take the head of `snt_development`'s
+   `main`, unless the report of an earlier candidate already records the reference's SHA. Record it as
+   `snt_development@<sha>`.
+   ```bash
+   gh api repos/BLSQ/snt_development/commits/main --jq .sha
+   mkdir -p ~/snt-release-work/snt_development-<sha> && gh api repos/BLSQ/snt_development/tarball/<sha> | tar xz -C ~/snt-release-work/snt_development-<sha> --strip-components=1
+   ```
+2. **The live config**, as `config/live/SNT_config.json` in the country's record. The maintainer
+   downloads it from the live workspace: Files → `configuration/SNT_config.json`. If a script says that
+   a token is refused, don't have them add the live workspace to the CLI: it would become the active one
+   for pushes.
+3. **The reference's config**, as `config/reference/SNT_config.json`: the live one, unchanged, if the
+   check below accepts it. A live config with an older structure is rejected (Burkina Faso's is,
+   [ADR 0054](../../../docs/decisions/0054-reference-config-adapted-when-rejected.md)). Then
+   start from the reference config of the country's last verified candidate, in the private repo, or
+   complete the live one. Keep the live country settings, DHIS2 IDs and slugs.
+4. **The candidate's config**, as `config/candidate/SNT_config.json`: the reference's, with its 11 old
+   dataset keys renamed as in the table of
+   [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md) (the slugs stay the
+   same), and any `SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMAN` indicator key renamed to
+   `…_PREGNANT_WOMEN` ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)). The
+   comparison with the reference then shows those routine columns under their new names. Its
+   `COUNTRY_CODE` must be the country's: it decides which variants run.
+5. **Check both.** `--lib` is the `snt_lib` version the pipelines install, the ref after
+   `snt_utils.git@` in `snt_dhis2_extract/requirements.txt` of each download (today `release-v1` for the
+   old code, `v2.1.0` for the candidate):
+   ```bash
+   conda run -n snt-stratification python3 .claude/skills/release/check_config.py ignore/<tag>_verification/<CC>/<INSTANCE>/config/reference/SNT_config.json --lib release-v1 --like ignore/<tag>_verification/<CC>/<INSTANCE>/config/live/SNT_config.json
+   conda run -n snt-stratification python3 .claude/skills/release/check_config.py ignore/<tag>_verification/<CC>/<INSTANCE>/config/candidate/SNT_config.json --lib v2.1.0 --like ignore/<tag>_verification/<CC>/<INSTANCE>/config/reference/SNT_config.json
+   ```
+   **Expected:** `VALID` twice. Between the candidate and the reference, only renamed indicator keys may
+   differ. If the reference differs from the live config, sum up the differences for the maintainer, get
+   their yes, and note it in the report.
+
+**3.2 Set up the candidate workspace** (the maintainer). In this order, one message each, checked after
+each "done":
+1. Create the workspace, with the slug of the report as its name, then Settings → General → **Image** `blsq/openhexa-blsq-r-environment:latest`. A fresh workspace has
    no R image until you set it, and every R pipeline needs it.
 2. Connections → the country's DHIS2 connection, **with the same name in both workspaces**. Its
    slug is a pipeline parameter.
-3. Connections → New → **Custom**, the Climate data store connection for ERA5: one field `api_key`,
-   marked secret, holding the CDS API key. Same name in both workspaces.
+3. Connections → New → **Custom**, the Climate data store connection for ERA5: one field `api_key`
+   (`key` works too), marked secret, holding the CDS API key. Same name in both workspaces.
 4. Datasets → the config, as in the
    [how-to](../../../contracts/snt_config/README.md#snt-configuration-dataset): create the dataset
-   `SNT_CONFIGURATION`, check its slug is `snt-configuration`, and upload `SNT_config.json` as a
-   new version. Start from the reference's config (§3.3) and rename its 11 old dataset keys, as in
-   the table of [ADR 0049](../../../docs/decisions/0049-dataset-key-is-the-uppercased-slug.md);
-   the slugs stay the same. Rename also any `SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMAN`
-   indicator key to `…_PREGNANT_WOMEN`
-   ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)):
-   `validate_config()` does not catch them, but a "Pregnant Women" incidence run stops, and the
-   comparison with the reference shows those routine columns under their new names. Its
-   `COUNTRY_CODE` must be the country's: it decides which variants run. The file must pass
-   `validate_config()` (the how-to shows how to check it): a config that lacks a key the current
-   `snt_lib` requires, such as `SNT_DATASET_IDENTIFIERS.SNT_POP_USER_PROVIDED`, stops every
-   pipeline.
+   `SNT_CONFIGURATION`, check its slug is `snt-configuration`, and upload the **candidate's**
+   `SNT_config.json` (3.1) as a new version.
 5. Connections → New → **Custom**, name `openhexa-deploy`, one field `token`, marked secret. Its value is the
    workspace token shown under Pipelines → Create → "From OpenHEXA CLI"
    ([`openhexa_deployment.md`](../../../docs/bootstrap/openhexa_deployment.md) §7.3b).
-6. Only where the country has them, the same files in both workspaces: the DHS survey zips in
-   Files → `data/dhs/raw/` ([`snt_dhs_indicators` readme](../../../pipelines/snt_dhs_indicators/readme.md#inputs)),
-   and the user population `.csv`.
+6. Only where the country has one, the user population `.csv`, the same file in both workspaces. Wait
+   for it with `wait_files.py` ("Waiting").
+
+The DHS survey files are needed only at step 16 of 3.11, so ask for them while 5–11 run, not now: four
+zips of the latest survey, the `HR`, `PR`, `KR` and `BR` files ending in `SV.ZIP` (for Burkina Faso
+`BFHR81SV.ZIP`, `BFPR81SV.ZIP`, `BFKR81SV.ZIP`, `BFBR81SV.ZIP`), copied from the live workspace's
+`data/dhs/raw/` to the same folder in both
+([`snt_dhs_indicators` readme](../../../pipelines/snt_dhs_indicators/readme.md#inputs)).
 
 **3.3 Set up the reference workspace** (the maintainer; once per country and release).
-1. As 3.2 steps 1–3 and 6: image, DHIS2 connection, Climate data store connection, files.
-2. Files → upload the country's live config to `configuration/SNT_config.json`, as it is: the old
-   repo reads it there, with the old key names. The live config is Files →
-   `configuration/SNT_config.json` in the country's live workspace.
-3. Push the 20 SNT pipelines from a fresh clone of `snt_development` at the head of `main`. If
-   `/tmp/snt_development_ref` exists already, run `git -C /tmp/snt_development_ref pull` instead
-   of the clone.
+1. As 3.2 steps 1–3 and 6: workspace, image, DHIS2 connection, Climate data store connection, files.
+2. Files → `configuration/`: upload the **reference's** `SNT_config.json` (3.1), with the old key names:
+   the old code reads it there. Add the live workspace's `configuration/SNT_metadata.json`, as it is.
+   Without it, the HTML reports of steps 10 and 17 are missing in the reference (the data is not
+   affected). If the live workspace has none, use `deprecated/configuration/SNT_metadata.json` of the
+   old code. The candidate does not need it.
+3. Save the workspace's token (Pipelines → Create → "From OpenHEXA CLI"). Hand this block over alone: it
+   asks for the token, and anything pasted after it would be taken as the answer.
    ```bash
-   git clone https://github.com/BLSQ/snt_development.git /tmp/snt_development_ref
-   cd /tmp/snt_development_ref
-   git rev-parse HEAD
    conda activate snt-stratification
    openhexa workspaces add snt-v100-ref-bfa
-   for p in snt_dhis2_extract snt_dhis2_formatting snt_user_population snt_dhis2_population_transformation snt_dhis2_outliers_imputation_iqr snt_dhis2_outliers_imputation_median snt_dhis2_outliers_imputation_path snt_dhis2_outliers_imputation_magic_glasses snt_dhis2_outliers_imputation_mean snt_dhis2_reporting_rate_dataset snt_dhis2_reporting_rate_dataelement snt_era5_climate_data snt_worldpop_extract snt_map_extracts snt_healthcare_access snt_dhs_indicators snt_dhis2_incidence snt_dhis2_quality_of_care snt_seasonality_cases snt_seasonality_rainfall; do openhexa pipelines push "$p" --name "snt_development@$(git rev-parse --short HEAD)"; done
    ```
-   `openhexa workspaces add` asks for the reference's token (Pipelines → Create → "From OpenHEXA
-   CLI"). Each push asks which pipeline to update: answer `1` (create one), then `Y`.
-   **Expected:** 20 pipelines in the reference. Record the SHA from `git rev-parse HEAD` in the
-   report as `snt_development@<sha>`.
+4. Push the 20 SNT pipelines from the old code downloaded in 3.1, with
+   [`push_reference.py`](push_reference.py), from this repo's root. It takes the workspace from its first
+   argument, not from the active one, and asks nothing:
+   ```bash
+   conda activate snt-stratification
+   python3 .claude/skills/release/push_reference.py snt-v100-ref-bfa ~/snt-release-work/snt_development-<sha>
+   ```
+   **Expected last line:** `20 of 20 pipelines are in snt-v100-ref-bfa at snt_development@<short sha>.`
+   If some are missing, run it again: it creates only those. Run it yourself with `--dry-run`, which
+   pushes nothing, to check the result at any time.
 
 The reference's notebooks and shared R come from GitHub, not from the push: each run with **`Pull
 scripts` ON** fetches them from `snt_development`'s `main`. So before each reference run, check that
 `main` has not moved: `gh api repos/BLSQ/snt_development/commits/main --jq .sha` must print the
-recorded SHA. If it moved, stop and tell the maintainer: they push the 20 pipelines again (choosing
-the existing pipeline's number), the report records the new SHA, and the runs since are repeated.
+recorded SHA. If it moved, stop and tell the maintainer. The 20 pipelines must then be **updated**, not
+created: download the new commit as in 3.1, and they run the command of step 4 with the new folder and
+`--update`. The report records the new SHA, and the runs since are repeated.
 `Pull scripts` never delivers a country variant ([ADR 0003](../../../docs/decisions/0003-country-variants-outside-pull-scripts.md)),
 so the reference runs the generic notebooks only.
 
@@ -293,17 +435,21 @@ End with the reminder.
 
 **3.4 Push the deployer to the candidate by hand, from the release's tarball** (the maintainer). A
 fresh workspace has no deployer, and its template carries the last published tag, not this candidate.
+Two blocks, handed over one at a time: the first asks for the token, the same as in 3.2.
 ```bash
-cd /tmp/snt-<tag>-check
 conda activate snt-stratification
 openhexa workspaces add <candidate slug>
-openhexa pipelines push /tmp/snt-<tag>-check/snt-stratification-<tag>/pipelines/snt_workspace_deployer --name <tag>
 ```
-`openhexa workspaces add` asks for the same token as in 3.2. **Don't pass `--code`.** In a fresh
-workspace it fails with `Pipeline with code '…' not found`, because `--code` only selects an
-existing pipeline. Without it the CLI asks which pipeline to update: answer `1` (create one), then
-`Y`. **Expected:** code `snt-workspace-deployer`. The version may be named `v1` despite `--name`
-(that happened at `v0.1.0`), which is fine: 3.6 relabels it.
+```bash
+cd ~/snt-release-work/<tag>
+conda activate snt-stratification
+openhexa pipelines push ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_workspace_deployer --name <tag>
+```
+**Don't pass `--code`.** In a fresh workspace it fails with `Pipeline with code '…' not found`, because
+`--code` only selects an existing pipeline. Without it the CLI asks which pipeline to update: choose the
+number of the line "Create a new … pipeline" (`1` in an empty workspace). Then check that the question
+names the candidate, and answer `Y`. **Expected:** code `snt-workspace-deployer`. The version may be
+named `v1` despite `--name` (that happened at `v0.1.0`), which is fine: 3.6 relabels it.
 
 **3.5 Deployer, dry run.** Run `snt-workspace-deployer` with GitHub repository
 `BLSQ/snt-stratification`, Release tag `<tag>`, OpenHEXA API connection `openhexa-deploy`, Backup existing files
@@ -353,12 +499,13 @@ What this step proves is the mode switch and the pre-release rule; 3.8 already s
 `snt_dhis2_extract`), Release tag `<tag>`, `openhexa-deploy`, Pull R scripts on, Dry run on. **Expected:** only
 files under `pipelines/<that pipeline>/` are listed. The shared R line reads
 `Shared R library (shared/r/, …): all N file(s) match release <tag>.`, and it logs "No .snt_release
-marker written". Nothing changes. End with the reminder.
+marker written". Nothing changes. End with the reminder, then suggest a fresh session ("Fresh sessions").
 
 **3.11 Run the 20 SNT pipelines, in both workspaces.** In the order of
 [`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies); the
-table below adds the parameters, the snapshots and which alternative runs last. Run each step in both
-workspaces before the next one, with identical parameters, except:
+table below adds the parameters and which alternative runs last. Run each step in both workspaces, and
+compare it, before the next one, so that a problem shows at the step that caused it. Use identical
+parameters, except:
 - reference: **`Pull scripts` ON**, every run (its label varies: "Pull scripts", "Pull notebooks
   from repository");
 - candidate: **`Use custom notebooks` OFF**, every run, so it runs this release's own notebooks.
@@ -366,55 +513,58 @@ workspaces before the next one, with identical parameters, except:
 Start the two extracts within minutes of each other, because DHIS2 data moves. Find each pipeline's
 ID with the connector: the candidate's codes are `snt-<name>`; the reference's come from the push,
 so find them by name. Steps 12–16 need only step 2, so run them alongside 5–11 to save time.
-📸 = a snapshot after the run, in both workspaces (below).
 
-| # | Pipeline | Parameters (others at their defaults) | 📸 |
-|---|---|---|---|
-| 1 | `snt_dhis2_extract` | DHIS2 connection (its slug); Period start and end, e.g. `202301`, `202412`; Overwrite on | |
-| 2 | `snt_dhis2_formatting` | | |
-| 3 | `snt_user_population` | only with a population file: User population file, its path | |
-| 4 | `snt_dhis2_population_transformation` | Population source `DHIS2` (`User-provided` if 3 ran); the Part 1–3 fields empty | |
-| 5 | `snt_dhis2_outliers_imputation_iqr` | | 📸 |
-| 6 | `snt_dhis2_outliers_imputation_median` | | 📸 |
-| 7 | `snt_dhis2_outliers_imputation_path` | | 📸 |
-| 8 | `snt_dhis2_outliers_imputation_magic_glasses` | slow | 📸 |
-| 9 | `snt_dhis2_outliers_imputation_mean` | last of the five: later steps read its output | 📸 |
-| 10 | `snt_dhis2_reporting_rate_dataset` | | 📸 |
-| 11 | `snt_dhis2_reporting_rate_dataelement` | last of the two: incidence reads its output | 📸 |
-| 12 | `snt_era5_climate_data` | Climate data store connection; long | |
-| 13 | `snt_worldpop_extract` | Year start and end: the extract's years | |
-| 14 | `snt_map_extracts` | Year start and end: as in 13 | |
-| 15 | `snt_healthcare_access` | Year: the year before the current one (its report reads that year's raster whatever you pick) | |
-| 16 | `snt_dhs_indicators` | only where the DHS zips are in `data/dhs/raw/` | |
-| 17 | `snt_dhis2_incidence` | N1 method `PRES`; Routine data `imputed`; Population `DHIS2`; the rest empty | |
-| 18 | `snt_dhis2_quality_of_care` | Data action `imputed` | |
-| 19 | `snt_seasonality_cases` | | |
-| 20 | `snt_seasonality_rainfall` | | |
+| # | Pipeline | Parameters (others at their defaults) |
+|---|---|---|
+| 1 | `snt_dhis2_extract` | DHIS2 connection (its slug); Period start and end, e.g. `202301`, `202412`; Overwrite on |
+| 2 | `snt_dhis2_formatting` | |
+| 3 | `snt_user_population` | only with a population file: User population file, its path |
+| 4 | `snt_dhis2_population_transformation` | Population source `DHIS2` (`User-provided` if 3 ran); the Part 1–3 fields empty |
+| 5 | `snt_dhis2_outliers_imputation_iqr` | |
+| 6 | `snt_dhis2_outliers_imputation_median` | |
+| 7 | `snt_dhis2_outliers_imputation_path` | |
+| 8 | `snt_dhis2_outliers_imputation_magic_glasses` | slow |
+| 9 | `snt_dhis2_outliers_imputation_mean` | last of the five: later steps read its output |
+| 10 | `snt_dhis2_reporting_rate_dataset` | |
+| 11 | `snt_dhis2_reporting_rate_dataelement` | last of the two: incidence reads its output |
+| 12 | `snt_era5_climate_data` | Climate data store connection; long |
+| 13 | `snt_worldpop_extract` | Year start and end: the extract's years |
+| 14 | `snt_map_extracts` | Year start and end: as in 13 |
+| 15 | `snt_healthcare_access` | Year: the year before the current one (its report reads that year's raster whatever you pick) |
+| 16 | `snt_dhs_indicators` | only where there is a DHS survey: ask for its four zips first (3.2) |
+| 17 | `snt_dhis2_incidence` | N1 method `PRES`; Routine data `imputed`; Population `DHIS2`; the rest empty |
+| 18 | `snt_dhis2_quality_of_care` | Data action `imputed` |
+| 19 | `snt_seasonality_cases` | |
+| 20 | `snt_seasonality_rainfall` | |
 
 "Run reporting only" stays off everywhere. Alternative methods overwrite each other's outputs
 ([ADR 0002](../../../docs/decisions/0002-alternative-methods-last-run-wins.md)), hence the
-snapshots, and the order of 5–9 and 10–11. Write the parameters used in the report. Show the
-reminder after 4, 9, 11, 16 and 20.
+order of 5–9 and 10–11: never start one of them before the previous one is compared. Write the
+parameters used in the report. Show the reminder after 4, 9, 11, 16 and 20, and suggest a
+fresh session after 11.
 
-**After each run, in both workspaces**, check and record:
-- the status, the first `[ERROR]` and the `[WARNING]`s worth keeping;
-- a new version in each dataset the pipeline publishes (its `readme.md` names them), and exactly
-  one dataset per slug: a second one, or a slug with a suffix, means it was created under another
-  slug. Stop and tell the maintainer;
-- in the candidate: every published table has `YEAR` (R21) and UPPERCASE column names (R10). A miss
-  is a finding for [`BACKLOG.md`](../../../docs/BACKLOG.md), not a failed verification, if the
-  reference misses it too;
-- the HTML report the run wrote.
-
-**📸 Snapshot**, after steps 5–11. The dataset slugs are in the config, usually
-`snt-dhis2-outliers-imputation` (5–9) and `snt-dhis2-reporting-rate` (10, 11). From the repo root,
-in the `snt-stratification` conda environment, with the step number and method as the label:
+**At each step**, start both runs, write their IDs in the report, then start this in the background. The
+label is the step number and a short name:
 ```bash
-python3 .claude/skills/release/workspace_fetch.py summary <reference slug> 05_iqr ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots --only snt-dhis2-outliers-imputation
-python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> 05_iqr ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots --only snt-dhis2-outliers-imputation
-python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<reference slug>__05_iqr_summary.json ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<candidate slug>__05_iqr_summary.json
+conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <reference slug>:<run id> <candidate slug>:<run id> --label 05_iqr --out ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
 ```
-Read it as in 3.12.
+It waits for both runs, prints their warnings and errors, and compares the datasets they published.
+Record in the report the status, the first `[ERROR]`, the `[WARNING]`s worth keeping and the result,
+read as in 3.12. Then start the next step, without waiting for the maintainer, unless a line below says
+to stop:
+- **`FAIL`:** find the cause (3.12) before the next step. **`FAIL present in A: …, in B: …`** means the
+  two published under different slugs. Stop and tell the maintainer, as for two datasets of the same
+  name in one workspace.
+- **`CHECK … published no dataset version`:** the step has not passed, even if its status is `success`.
+  Read its warnings: an external server may be down (below).
+- **`PASS` on step 13 with a warning `Error retrieving WorldPop data for <CC> <year>`:** 13 publishes
+  without the years it could not download, so the step has not passed if any year is named. Run it again
+  in both when the server answers.
+- **`CHECK … wrote no HTML report`:** a finding if only the candidate misses it.
+- **`CHECK … the latest version is …`:** a later run has replaced the dataset, so this step can no
+  longer be compared. Run it again in both.
+- **`CHECK candidate: … no YEAR column`** (R21) or **`not uppercase`** (R10): a finding for
+  [`BACKLOG.md`](../../../docs/BACKLOG.md), not a failed verification, if the reference misses it too.
 
 **When a run fails:**
 - **Country notebooks.** A candidate run that uses a variant logs a `[WARNING]` naming it, and its
@@ -435,8 +585,28 @@ Read it as in 3.12.
   workaround: skip step 1 and share **one** existing `snt-dhis2-extracts` dataset into both
   workspaces. Check that its slug equals the extracts key in both configs and that neither
   workspace has a local copy of its own. Record that the extract went unverified.
+- **Burkina Faso: `snt_dhs_indicators` fails in both**, at `snt_dhs_bednets_computation.ipynb`: the 2021
+  survey has 13 ADM1 units and DHIS2 now has 17
+  ([PIPE-14 · stops when the survey predates a change of ADM1 units](../../../docs/BACKLOG.md#pipe-14)).
+  Record it as known, not as a finding, and go on: incidence then skips its N3 adjustment, in both.
 
-**3.12 Compare the outputs.** Summarise both workspaces and compare them:
+**When an external server is down.** Steps 12 (Copernicus), 13–15 (WorldPop) and 14 (Malaria Atlas
+Project) download from servers nobody here controls. Go on with the steps that don't need that server,
+and wait for it in the background ("Waiting"). For WorldPop:
+- **13 needs the server**, even when the files are already there. If it stays down, skip 13 and name the
+  country that will test it. There, run 13 before 14 and 15, with no file copied by hand, so that the
+  download itself is tested.
+- **14 and 15 can run without it**, from population files the maintainer copies to
+  `data/worldpop/rasters/` in both workspaces. The names must be exact, with the country code in
+  lowercase and one file per year: `bfa_pop_2022_CN_100m_R2025A_v1.tif`. 14 needs every year of its
+  period, 15 the year of its `Year` parameter. The
+  [`snt-testing` workspace](https://app.openhexa.org/workspaces/snt-testing/files) has files for Burkina
+  Faso and the Democratic Republic of the Congo, in the same folder. Record in the report that the
+  files were copied.
+
+**3.12 Compare the outputs.** Suggest a fresh session first ("Fresh sessions"). Verification asks one
+question: is there a difference between the two workspaces that nobody can explain? Whether the values
+look right for the country is a separate question, outside this procedure. Summarise both workspaces and compare them:
 ```bash
 python3 .claude/skills/release/workspace_fetch.py summary <reference slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
 python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
@@ -444,14 +614,14 @@ python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<C
 ```
 A full summary of a real country takes about 15 minutes: run it in the background.
 
-**Pass** means every `FAIL` line and every `content differs` line is explained, in the report's
-§5. The explanation is what differs between the two codes, not this release's log. List it per
-pipeline: download the reference's code and diff it against the release's tarball.
+The script prints `FAIL` for **any** difference: a missing dataset or file, and for a table its
+columns, types, row count or values. A `FAIL` is a question, not a verdict. This step **passes** when
+every `FAIL` line is explained in the report's §5. The explanation is what differs between the two codes, not this release's log. List it per
+pipeline: diff the old code (3.1) against the release (§2).
 ```bash
-mkdir -p /tmp/snt-ref-<sha> && gh api repos/BLSQ/snt_development/tarball/<sha> | tar xz -C /tmp/snt-ref-<sha> --strip-components=1
-diff -rq /tmp/snt-ref-<sha>/pipelines/snt_dhis2_incidence /tmp/snt-<tag>-check/snt-stratification-<tag>/pipelines/snt_dhis2_incidence
-diff -q /tmp/snt-ref-<sha>/snt_dhis2_incidence/pipeline.py /tmp/snt-<tag>-check/snt-stratification-<tag>/pipelines/snt_dhis2_incidence/pipeline.py
-diff -rq /tmp/snt-ref-<sha>/code /tmp/snt-<tag>-check/snt-stratification-<tag>/shared/r
+diff -rq ~/snt-release-work/snt_development-<sha>/pipelines/snt_dhis2_incidence ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_dhis2_incidence
+diff -q ~/snt-release-work/snt_development-<sha>/snt_dhis2_incidence/pipeline.py ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_dhis2_incidence/pipeline.py
+diff -rq ~/snt-release-work/snt_development-<sha>/code ~/snt-release-work/<tag>/snt-stratification-<tag>/shared/r
 ```
 For each file that differs, find why: in this repo, `git log --oneline -- <that path>` and the
 architecture decision records it cites; in `snt_development`, the changes since the import snapshot
@@ -459,20 +629,22 @@ architecture decision records it cites; in `snt_development`, the changes since 
 `gh api repos/BLSQ/snt_development/compare/<snapshot sha>...<sha> --jq '.commits[].commit.message'`.
 A difference that no file explains is a finding.
 
-Expected lines:
-- `info … differs` for every `{CC}_parameters.json`, because it records run times;
-- `BFA_shapes.geojson` from formatting: same size, different bytes, unexplained since `v0.1.0`;
-- a country variant the candidate ran makes its outputs differ (the reference runs the generic
-  notebook).
+Two kinds of file never have the same bytes. The script checks them by content, and their harmless
+differences print `ok`:
+- `{CC}_shapes.geojson`: its top-level `name` holds a random temporary file name. Everything else must
+  be equal, the shapes and their order included;
+- `{CC}_parameters.json`: the run time differs, and the candidate records settings the old code does
+  not (configuration version, notebooks replaced, `USE_CUSTOM_NOTEBOOKS` instead of `PULL_SCRIPTS`).
+  They are listed on the line. Any other setting that differs is a `FAIL`: usually the two runs did
+  not get the same parameters.
+
+A `FAIL` to expect: a country variant the candidate ran makes its outputs differ (the reference runs
+the generic notebook).
 
 End with the reminder.
 
-**3.13 Results check by an analyst.** The comparison shows that nothing changed by accident, not
-that the results are right. Ask the maintainer to have an analyst open the candidate's incidence and
-reporting-rate reports once, and record who, when and the verdict in the report's §7.
-
-**3.14 Close the report.** Fill in its known issues, verdict and release-notes row. A country is
-**verified** when 3.11 ran (skips named), 3.12 passed and 3.13 agreed. Name what was not verified:
+**3.13 Close the report.** Fill in its known issues, verdict and release-notes row. A country is
+**verified** when 3.11 ran (skips named) and 3.12 passed. Name what was not verified:
 a country, the extract, the webapp zips, the stale variants accepted in §1.4. Reports and summaries
 hold only paths, counts and hashes, but they stay in `ignore/`: never commit them to this repo.
 

@@ -7,8 +7,10 @@ Two commands, run from the repo root in the `snt-stratification` conda environme
 
 ``summary`` writes ``<out dir>/<workspace slug>__<label>_summary.json``: for every file in the latest
 version of each dataset named in the workspace's SNT_config.json (or only the dataset slugs given
-with ``--only``), its size, sha256 and, for tables (.parquet/.csv), the row count, columns, dtypes and
-an order-independent content hash. Datasets are keyed by slug, which ADR 0049 left unchanged, so a
+with ``--only``), its size, sha256 and a description of its content: for tables (.parquet/.csv) the row
+count, columns, dtypes and an order-independent hash; for shapes (.geojson) the number of features and
+a hash that ignores the random top-level name; for {CC}_parameters.json each setting's name and the
+hash of its value. Datasets are keyed by slug, which ADR 0049 left unchanged, so a
 workspace on the old dataset keys compares with one on the new keys. The data is read in memory and
 never written: only names, counts and hashes are. Compare two summaries with compare_summaries.py.
 
@@ -59,6 +61,31 @@ def connect(slug: str) -> None:
     os.environ["HEXA_SERVER_URL"] = ini["openhexa"]["url"]
     os.environ["HEXA_TOKEN"] = ini["workspaces"][slug]
     os.environ["HEXA_WORKSPACE"] = slug
+
+
+def require_access(slug: str) -> None:
+    """Stop with a clear message when the saved token of a workspace no longer works.
+
+    Asked for a file or a run, OpenHEXA answers a refused token with NOT_FOUND.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug, already connected with connect().
+    """
+    try:
+        found = graphql("query W($slug: String!) { workspace(slug: $slug) { slug } }", {"slug": slug})[
+            "workspace"
+        ]
+    except Exception as e:
+        if "UNAUTHENTICATED" not in str(e):
+            raise
+        found = None
+    if found is None:
+        sys.exit(
+            f"The token saved for {slug} is refused. `openhexa workspaces add {slug}` saves a new one. "
+            "It also makes this workspace the active one for pushes: never do it for a live workspace."
+        )
 
 
 def checked_out_dir(path: str) -> Path:
@@ -173,6 +200,73 @@ def table_summary(content: bytes, suffix: str) -> dict:
     }
 
 
+def hash_json(value: object) -> str:
+    """Hash a JSON value, whatever the order of its keys.
+
+    Parameters
+    ----------
+    value : object
+        A value read from a JSON file.
+
+    Returns
+    -------
+    str
+        The sha256 of its canonical form.
+    """
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+def describe_content(filename: str, content: bytes) -> dict:
+    """Describe what a table, a shapes file or a parameter file holds, for compare_summaries.py.
+
+    Parameters
+    ----------
+    filename : str
+        The file's name in the dataset.
+    content : bytes
+        The file's content.
+
+    Returns
+    -------
+    dict
+        Counts, names and hashes; empty for any other kind of file.
+    """
+    suffix = Path(filename).suffix.lower()
+    if suffix in {".parquet", ".csv"}:
+        return table_summary(content, suffix)
+    if suffix == ".geojson":
+        # The top-level "name" is the temporary file the shapes were written through: random.
+        shapes = {k: v for k, v in json.loads(content).items() if k != "name"}
+        return {"features": len(shapes["features"]), "content_hash": hash_json(shapes)}
+    if filename.endswith("_parameters.json"):
+        return {"parameters": {k: hash_json(v) for k, v in json.loads(content).items()}}
+    return {}
+
+
+def describe_file(filename: str, content: bytes) -> dict:
+    """Describe one dataset file by its size, hashes and structure, never by its values.
+
+    Parameters
+    ----------
+    filename : str
+        The file's name in the dataset.
+    content : bytes
+        The file's content.
+
+    Returns
+    -------
+    dict
+        ``bytes`` and ``sha256``, plus the description from describe_content, or ``read_error`` when the
+        file cannot be read.
+    """
+    info = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+    try:
+        info |= describe_content(filename, content)
+    except Exception as e:
+        info["read_error"] = str(e)
+    return info
+
+
 def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> None:
     """Write the summary of the workspace's SNT datasets.
 
@@ -213,15 +307,9 @@ def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> Non
             files = {}
             for f in version.files:
                 print(f"  {ds_slug} / {f.filename} …", flush=True)
-                content = requests.get(f.download_url, timeout=600).content
-                info = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
-                suffix = Path(f.filename).suffix.lower()
-                if suffix in {".parquet", ".csv"}:
-                    try:
-                        info |= table_summary(content, suffix)
-                    except Exception as e:
-                        info["read_error"] = str(e)
-                files[f.filename] = info
+                response = requests.get(f.download_url, timeout=600)
+                response.raise_for_status()
+                files[f.filename] = describe_file(f.filename, response.content)
             entry |= {
                 "present": True,
                 "version": version.name,
@@ -252,6 +340,7 @@ def main() -> None:
 
     out_dir = checked_out_dir(args.out_dir)
     connect(args.slug)
+    require_access(args.slug)
     if args.command == "summary":
         summary(args.slug, args.label, out_dir, args.only.split(",") if args.only else None)
     else:

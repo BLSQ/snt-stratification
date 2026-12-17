@@ -14,6 +14,7 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 |---|---|
 | Candidate | `<tag>`, commit `<sha>` |
 | Started / finished | |
+| Jira ticket | (where follow-up work goes) |
 | Country | `<CC>` |
 | DHIS2 instance | (SNIS, HMIS, NMDR, …) |
 | DHIS2 connection name | (the same in both workspaces) |
@@ -23,7 +24,7 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 | Reference code | `snt_development@<sha>` |
 | Candidate config | `SNT_CONFIGURATION`, version |
 | Reference config | Files → `configuration/SNT_config.json`, uploaded on |
-| Pipelines not run here | (each with the maintainer's reason) |
+| Pipelines not run here | (each with the maintainer's reason, the later steps it blocks, and the country that will test them) |
 
 **The agent runs pipelines only in the two workspaces above.**
 
@@ -37,7 +38,8 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 | Config uploaded (candidate: new keys; reference: old keys) | ⬜ | ⬜ |
 | `openhexa-deploy` connection | ⬜ | n/a |
 | Pipelines installed (candidate: the deployer; reference: 20 pushes) | ⬜ | ⬜ |
-| DHS survey zips in `data/dhs/raw/` (only where DHS data exists) | ⬜ | ⬜ |
+| `configuration/SNT_metadata.json` | n/a | ⬜ |
+| DHS survey zips in `data/dhs/raw/` (only where DHS data exists; before step 16) | ⬜ | ⬜ |
 | User population file (only if the country has one) | ⬜ | ⬜ |
 
 ## 2. Deployer and checker (candidate only)
@@ -55,14 +57,14 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 ## 3. Pipelines
 
 Parameters: the same in both workspaces, except `Pull scripts` ON in the reference and
-`Use custom notebooks` OFF in the candidate. 📸 = snapshot compared after the run.
+`Use custom notebooks` OFF in the candidate. Compared = the last line of `wait_runs.py`.
 
-| # | Pipeline | Parameters | Reference run | Candidate run | 📸 | Notes |
+| # | Pipeline | Parameters | Reference run | Candidate run | Compared | Notes |
 |---|---|---|---|---|---|---|
-| 1 | `snt_dhis2_extract` | | ⬜ | ⬜ | | |
-| 2 | `snt_dhis2_formatting` | | ⬜ | ⬜ | | |
-| 3 | `snt_user_population` | | ⬜ | ⬜ | | |
-| 4 | `snt_dhis2_population_transformation` | | ⬜ | ⬜ | | |
+| 1 | `snt_dhis2_extract` | | ⬜ | ⬜ | ⬜ | |
+| 2 | `snt_dhis2_formatting` | | ⬜ | ⬜ | ⬜ | |
+| 3 | `snt_user_population` | | ⬜ | ⬜ | ⬜ | |
+| 4 | `snt_dhis2_population_transformation` | | ⬜ | ⬜ | ⬜ | |
 | 5 | `snt_dhis2_outliers_imputation_iqr` | | ⬜ | ⬜ | ⬜ | |
 | 6 | `snt_dhis2_outliers_imputation_median` | | ⬜ | ⬜ | ⬜ | |
 | 7 | `snt_dhis2_outliers_imputation_path` | | ⬜ | ⬜ | ⬜ | |
@@ -70,15 +72,15 @@ Parameters: the same in both workspaces, except `Pull scripts` ON in the referen
 | 9 | `snt_dhis2_outliers_imputation_mean` | | ⬜ | ⬜ | ⬜ | |
 | 10 | `snt_dhis2_reporting_rate_dataset` | | ⬜ | ⬜ | ⬜ | |
 | 11 | `snt_dhis2_reporting_rate_dataelement` | | ⬜ | ⬜ | ⬜ | |
-| 12 | `snt_era5_climate_data` | | ⬜ | ⬜ | | |
-| 13 | `snt_worldpop_extract` | | ⬜ | ⬜ | | |
-| 14 | `snt_map_extracts` | | ⬜ | ⬜ | | |
-| 15 | `snt_healthcare_access` | | ⬜ | ⬜ | | |
-| 16 | `snt_dhs_indicators` | | ⬜ | ⬜ | | |
-| 17 | `snt_dhis2_incidence` | | ⬜ | ⬜ | | |
-| 18 | `snt_dhis2_quality_of_care` | | ⬜ | ⬜ | | |
-| 19 | `snt_seasonality_cases` | | ⬜ | ⬜ | | |
-| 20 | `snt_seasonality_rainfall` | | ⬜ | ⬜ | | |
+| 12 | `snt_era5_climate_data` | | ⬜ | ⬜ | ⬜ | |
+| 13 | `snt_worldpop_extract` | | ⬜ | ⬜ | ⬜ | |
+| 14 | `snt_map_extracts` | | ⬜ | ⬜ | ⬜ | |
+| 15 | `snt_healthcare_access` | | ⬜ | ⬜ | ⬜ | |
+| 16 | `snt_dhs_indicators` | | ⬜ | ⬜ | ⬜ | |
+| 17 | `snt_dhis2_incidence` | | ⬜ | ⬜ | ⬜ | |
+| 18 | `snt_dhis2_quality_of_care` | | ⬜ | ⬜ | ⬜ | |
+| 19 | `snt_seasonality_cases` | | ⬜ | ⬜ | ⬜ | |
+| 20 | `snt_seasonality_rainfall` | | ⬜ | ⬜ | ⬜ | |
 
 Each run cell: the tick and the run ID. Each Notes cell: the first `[ERROR]`, the `[WARNING]`s
 worth keeping, the country variant used (if any).
@@ -100,10 +102,9 @@ Final summaries compared: ⬜ · result (`PASS`, or the number of problems):
 |---|---|---|
 | | | |
 
-Every `FAIL` and `content differs` line has a row, and each row names its cause: a change in this
-repo since `snt_development` (file and commit or architecture decision record), a change in
-`snt_development` after the import snapshot, a country variant, or one of the expected lines in
-step 3.12. A row with no cause is a finding.
+Every `FAIL` line has a row, and each row names its cause: a change in this repo since
+`snt_development` (file and commit or architecture decision record), a change in `snt_development`
+after the import snapshot, or a country variant. A row with no cause is a finding.
 
 ## 6. Known issues accepted
 
@@ -111,16 +112,7 @@ step 3.12. A row with no cause is a finding.
 |---|---|---|
 | | | |
 
-## 7. Results check by an analyst
-
-Comparing with the reference shows that nothing changed by accident, not that the results are
-right. An analyst opens the candidate's incidence and reporting-rate reports once.
-
-| Who | Date | Reports opened | Verdict |
-|---|---|---|---|
-| | | | |
-
-## 8. Verdict
+## 7. Verdict
 
 ⬜ **Verified on real data** · ⬜ **Not verified** (why):
 
