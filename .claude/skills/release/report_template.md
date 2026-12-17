@@ -55,14 +55,14 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 ## 3. Pipelines
 
 Parameters: the same in both workspaces, except `Pull scripts` ON in the reference and
-`Use custom notebooks` OFF in the candidate. 📸 = snapshot compared after the run.
+`Use custom notebooks` OFF in the candidate. Compared = the last line of `wait_runs.py`.
 
-| # | Pipeline | Parameters | Reference run | Candidate run | 📸 | Notes |
+| # | Pipeline | Parameters | Reference run | Candidate run | Compared | Notes |
 |---|---|---|---|---|---|---|
-| 1 | `snt_dhis2_extract` | | ⬜ | ⬜ | | |
-| 2 | `snt_dhis2_formatting` | | ⬜ | ⬜ | | |
-| 3 | `snt_user_population` | | ⬜ | ⬜ | | |
-| 4 | `snt_dhis2_population_transformation` | | ⬜ | ⬜ | | |
+| 1 | `snt_dhis2_extract` | | ⬜ | ⬜ | ⬜ | |
+| 2 | `snt_dhis2_formatting` | | ⬜ | ⬜ | ⬜ | |
+| 3 | `snt_user_population` | | ⬜ | ⬜ | ⬜ | |
+| 4 | `snt_dhis2_population_transformation` | | ⬜ | ⬜ | ⬜ | |
 | 5 | `snt_dhis2_outliers_imputation_iqr` | | ⬜ | ⬜ | ⬜ | |
 | 6 | `snt_dhis2_outliers_imputation_median` | | ⬜ | ⬜ | ⬜ | |
 | 7 | `snt_dhis2_outliers_imputation_path` | | ⬜ | ⬜ | ⬜ | |
@@ -70,15 +70,15 @@ Parameters: the same in both workspaces, except `Pull scripts` ON in the referen
 | 9 | `snt_dhis2_outliers_imputation_mean` | | ⬜ | ⬜ | ⬜ | |
 | 10 | `snt_dhis2_reporting_rate_dataset` | | ⬜ | ⬜ | ⬜ | |
 | 11 | `snt_dhis2_reporting_rate_dataelement` | | ⬜ | ⬜ | ⬜ | |
-| 12 | `snt_era5_climate_data` | | ⬜ | ⬜ | | |
-| 13 | `snt_worldpop_extract` | | ⬜ | ⬜ | | |
-| 14 | `snt_map_extracts` | | ⬜ | ⬜ | | |
-| 15 | `snt_healthcare_access` | | ⬜ | ⬜ | | |
-| 16 | `snt_dhs_indicators` | | ⬜ | ⬜ | | |
-| 17 | `snt_dhis2_incidence` | | ⬜ | ⬜ | | |
-| 18 | `snt_dhis2_quality_of_care` | | ⬜ | ⬜ | | |
-| 19 | `snt_seasonality_cases` | | ⬜ | ⬜ | | |
-| 20 | `snt_seasonality_rainfall` | | ⬜ | ⬜ | | |
+| 12 | `snt_era5_climate_data` | | ⬜ | ⬜ | ⬜ | |
+| 13 | `snt_worldpop_extract` | | ⬜ | ⬜ | ⬜ | |
+| 14 | `snt_map_extracts` | | ⬜ | ⬜ | ⬜ | |
+| 15 | `snt_healthcare_access` | | ⬜ | ⬜ | ⬜ | |
+| 16 | `snt_dhs_indicators` | | ⬜ | ⬜ | ⬜ | |
+| 17 | `snt_dhis2_incidence` | | ⬜ | ⬜ | ⬜ | |
+| 18 | `snt_dhis2_quality_of_care` | | ⬜ | ⬜ | ⬜ | |
+| 19 | `snt_seasonality_cases` | | ⬜ | ⬜ | ⬜ | |
+| 20 | `snt_seasonality_rainfall` | | ⬜ | ⬜ | ⬜ | |
 
 Each run cell: the tick and the run ID. Each Notes cell: the first `[ERROR]`, the `[WARNING]`s
 worth keeping, the country variant used (if any).

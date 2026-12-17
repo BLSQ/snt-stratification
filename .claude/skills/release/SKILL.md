@@ -22,7 +22,7 @@ there, and no country workspace runs from this repo yet (root rule 2).
 | Who | Runs |
 |---|---|
 | **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
-| **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`workspace_fetch.py`](workspace_fetch.py) and [`compare_summaries.py`](compare_summaries.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
+| **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`wait_runs.py`](wait_runs.py), [`wait_files.py`](wait_files.py), [`workspace_fetch.py`](workspace_fetch.py) and [`compare_summaries.py`](compare_summaries.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
 
 - **Run pipelines only in the workspaces named in the report's header**: the candidate and the
   reference of the country being verified. The connector also sees the live country workspaces
@@ -38,9 +38,26 @@ there, and no country workspace runs from this repo yet (root rule 2).
 - One action per message for clicks in the OpenHEXA website. At most about 7 lines per step.
 - Put each value to copy in bold. Give a rough time for each step.
 - Say what they should see, what to do if it differs, and what to report back.
-- While a long run goes on (ERA5 and magic glasses can take hours), say "Nothing to do; back in
-  ~X min". The maintainer says "check" when back, or starts `/loop` to have you check on your own.
+- While a run goes on (ERA5 and magic glasses can take hours), say "Nothing to do: I continue on my
+  own in ~X min", and wait as below.
 - Ask a question only at the step that needs the answer, one at a time, with the file to open.
+
+## Waiting
+
+You do the waiting. For everything a script can see, start the script in the background, in the same
+turn, and go on when it ends: the end of a background command wakes you. Both scripts run from the repo
+root and only read.
+
+| To wait for | Start in the background |
+|---|---|
+| the two runs of a step of 3.11 | `wait_runs.py`, with `--label` and `--out` as in 3.11: it also checks and compares them |
+| any other run (3.5–3.10) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <slug>:<run id>` |
+| files the maintainer uploads (3.2, 3.3) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_files.py <folder> <file name> <file name> --in <reference slug> <candidate slug>` |
+
+- `wait_files.py` ends when each file is in both workspaces under that exact name and with the same
+  size. When you know the right size, write `<file name>:<bytes>`.
+- Closing the session stops these scripts, not the runs in OpenHEXA. Tell the maintainer so before the
+  first long wait. In the next session, start the script again with the same run IDs, from the report.
 
 ## The verification record
 
@@ -258,7 +275,7 @@ the end (3.13).
    ([`openhexa_deployment.md`](../../../docs/bootstrap/openhexa_deployment.md) §7.3b).
 6. Only where the country has them, the same files in both workspaces: the DHS survey zips in
    Files → `data/dhs/raw/` ([`snt_dhs_indicators` readme](../../../pipelines/snt_dhs_indicators/readme.md#inputs)),
-   and the user population `.csv`.
+   and the user population `.csv`. Wait for them with `wait_files.py` ("Waiting").
 
 **3.3 Set up the reference workspace** (the maintainer; once per country and release).
 1. As 3.2 steps 1–3 and 6: image, DHIS2 connection, Climate data store connection, files.
@@ -357,8 +374,9 @@ marker written". Nothing changes. End with the reminder.
 
 **3.11 Run the 20 SNT pipelines, in both workspaces.** In the order of
 [`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies); the
-table below adds the parameters, the snapshots and which alternative runs last. Run each step in both
-workspaces before the next one, with identical parameters, except:
+table below adds the parameters and which alternative runs last. Run each step in both workspaces, and
+compare it, before the next one, so that a problem shows at the step that caused it. Use identical
+parameters, except:
 - reference: **`Pull scripts` ON**, every run (its label varies: "Pull scripts", "Pull notebooks
   from repository");
 - candidate: **`Use custom notebooks` OFF**, every run, so it runs this release's own notebooks.
@@ -366,55 +384,54 @@ workspaces before the next one, with identical parameters, except:
 Start the two extracts within minutes of each other, because DHIS2 data moves. Find each pipeline's
 ID with the connector: the candidate's codes are `snt-<name>`; the reference's come from the push,
 so find them by name. Steps 12–16 need only step 2, so run them alongside 5–11 to save time.
-📸 = a snapshot after the run, in both workspaces (below).
 
-| # | Pipeline | Parameters (others at their defaults) | 📸 |
-|---|---|---|---|
-| 1 | `snt_dhis2_extract` | DHIS2 connection (its slug); Period start and end, e.g. `202301`, `202412`; Overwrite on | |
-| 2 | `snt_dhis2_formatting` | | |
-| 3 | `snt_user_population` | only with a population file: User population file, its path | |
-| 4 | `snt_dhis2_population_transformation` | Population source `DHIS2` (`User-provided` if 3 ran); the Part 1–3 fields empty | |
-| 5 | `snt_dhis2_outliers_imputation_iqr` | | 📸 |
-| 6 | `snt_dhis2_outliers_imputation_median` | | 📸 |
-| 7 | `snt_dhis2_outliers_imputation_path` | | 📸 |
-| 8 | `snt_dhis2_outliers_imputation_magic_glasses` | slow | 📸 |
-| 9 | `snt_dhis2_outliers_imputation_mean` | last of the five: later steps read its output | 📸 |
-| 10 | `snt_dhis2_reporting_rate_dataset` | | 📸 |
-| 11 | `snt_dhis2_reporting_rate_dataelement` | last of the two: incidence reads its output | 📸 |
-| 12 | `snt_era5_climate_data` | Climate data store connection; long | |
-| 13 | `snt_worldpop_extract` | Year start and end: the extract's years | |
-| 14 | `snt_map_extracts` | Year start and end: as in 13 | |
-| 15 | `snt_healthcare_access` | Year: the year before the current one (its report reads that year's raster whatever you pick) | |
-| 16 | `snt_dhs_indicators` | only where the DHS zips are in `data/dhs/raw/` | |
-| 17 | `snt_dhis2_incidence` | N1 method `PRES`; Routine data `imputed`; Population `DHIS2`; the rest empty | |
-| 18 | `snt_dhis2_quality_of_care` | Data action `imputed` | |
-| 19 | `snt_seasonality_cases` | | |
-| 20 | `snt_seasonality_rainfall` | | |
+| # | Pipeline | Parameters (others at their defaults) |
+|---|---|---|
+| 1 | `snt_dhis2_extract` | DHIS2 connection (its slug); Period start and end, e.g. `202301`, `202412`; Overwrite on |
+| 2 | `snt_dhis2_formatting` | |
+| 3 | `snt_user_population` | only with a population file: User population file, its path |
+| 4 | `snt_dhis2_population_transformation` | Population source `DHIS2` (`User-provided` if 3 ran); the Part 1–3 fields empty |
+| 5 | `snt_dhis2_outliers_imputation_iqr` | |
+| 6 | `snt_dhis2_outliers_imputation_median` | |
+| 7 | `snt_dhis2_outliers_imputation_path` | |
+| 8 | `snt_dhis2_outliers_imputation_magic_glasses` | slow |
+| 9 | `snt_dhis2_outliers_imputation_mean` | last of the five: later steps read its output |
+| 10 | `snt_dhis2_reporting_rate_dataset` | |
+| 11 | `snt_dhis2_reporting_rate_dataelement` | last of the two: incidence reads its output |
+| 12 | `snt_era5_climate_data` | Climate data store connection; long |
+| 13 | `snt_worldpop_extract` | Year start and end: the extract's years |
+| 14 | `snt_map_extracts` | Year start and end: as in 13 |
+| 15 | `snt_healthcare_access` | Year: the year before the current one (its report reads that year's raster whatever you pick) |
+| 16 | `snt_dhs_indicators` | only where the DHS zips are in `data/dhs/raw/` |
+| 17 | `snt_dhis2_incidence` | N1 method `PRES`; Routine data `imputed`; Population `DHIS2`; the rest empty |
+| 18 | `snt_dhis2_quality_of_care` | Data action `imputed` |
+| 19 | `snt_seasonality_cases` | |
+| 20 | `snt_seasonality_rainfall` | |
 
 "Run reporting only" stays off everywhere. Alternative methods overwrite each other's outputs
 ([ADR 0002](../../../docs/decisions/0002-alternative-methods-last-run-wins.md)), hence the
-snapshots, and the order of 5–9 and 10–11. Write the parameters used in the report. Show the
-reminder after 4, 9, 11, 16 and 20.
+order of 5–9 and 10–11: never start one of them before the previous one is compared. Write the
+parameters used in the report. Show the reminder after 4, 9, 11, 16 and 20.
 
-**After each run, in both workspaces**, check and record:
-- the status, the first `[ERROR]` and the `[WARNING]`s worth keeping;
-- a new version in each dataset the pipeline publishes (its `readme.md` names them), and exactly
-  one dataset per slug: a second one, or a slug with a suffix, means it was created under another
-  slug. Stop and tell the maintainer;
-- in the candidate: every published table has `YEAR` (R21) and UPPERCASE column names (R10). A miss
-  is a finding for [`BACKLOG.md`](../../../docs/BACKLOG.md), not a failed verification, if the
-  reference misses it too;
-- the HTML report the run wrote.
-
-**📸 Snapshot**, after steps 5–11. The dataset slugs are in the config, usually
-`snt-dhis2-outliers-imputation` (5–9) and `snt-dhis2-reporting-rate` (10, 11). From the repo root,
-in the `snt-stratification` conda environment, with the step number and method as the label:
+**At each step**, start both runs, write their IDs in the report, then start this in the background. The
+label is the step number and a short name:
 ```bash
-python3 .claude/skills/release/workspace_fetch.py summary <reference slug> 05_iqr ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots --only snt-dhis2-outliers-imputation
-python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> 05_iqr ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots --only snt-dhis2-outliers-imputation
-python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<reference slug>__05_iqr_summary.json ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<candidate slug>__05_iqr_summary.json
+conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <reference slug>:<run id> <candidate slug>:<run id> --label 05_iqr --out ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
 ```
-Read it as in 3.12.
+It waits for both runs, prints their warnings and errors, and compares the datasets they published.
+Record in the report the status, the first `[ERROR]`, the `[WARNING]`s worth keeping and the result,
+read as in 3.12. Then start the next step, without waiting for the maintainer, unless a line below says
+to stop:
+- **`FAIL`:** find the cause (3.12) before the next step. **`FAIL present in A: …, in B: …`** means the
+  two published under different slugs. Stop and tell the maintainer, as for two datasets of the same
+  name in one workspace.
+- **`CHECK … published no dataset version`:** the step has not passed, even if its status is `success`.
+  Read its warnings.
+- **`CHECK … wrote no HTML report`:** a finding if only the candidate misses it.
+- **`CHECK … the latest version is …`:** a later run has replaced the dataset, so this step can no
+  longer be compared. Run it again in both.
+- **`CHECK candidate: … no YEAR column`** (R21) or **`not uppercase`** (R10): a finding for
+  [`BACKLOG.md`](../../../docs/BACKLOG.md), not a failed verification, if the reference misses it too.
 
 **When a run fails:**
 - **Country notebooks.** A candidate run that uses a variant logs a `[WARNING]` naming it, and its
