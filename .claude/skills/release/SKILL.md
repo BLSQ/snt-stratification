@@ -53,6 +53,7 @@ root and only read.
 | the two runs of a step of 3.11 | `wait_runs.py`, with `--label` and `--out` as in 3.11: it also checks and compares them |
 | any other run (3.5–3.10) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <slug>:<run id>` |
 | files the maintainer uploads (3.2, 3.3) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_files.py <folder> <file name> <file name> --in <reference slug> <candidate slug>` |
+| an external server that is down (3.11) | `until curl -sSf -o /dev/null -m 20 https://data.worldpop.org/GIS/Population/; do sleep 300; done`, here for WorldPop |
 
 - `wait_files.py` ends when each file is in both workspaces under that exact name and with the same
   size. When you know the right size, write `<file name>:<bytes>`.
@@ -236,7 +237,10 @@ A second DHIS2 instance of the same country needs its own two workspaces: add th
 slugs, `snt-v100-rc1-ner-nmdr-test` and `snt-v100-ref-ner-nmdr`.
 
 The maintainer names, per country, the pipelines to skip and why (no reporting rate by dataset in
-that DHIS2, no DHS survey, no population file, …). Record each in the report's header.
+that DHIS2, no DHS survey, no population file, …). Whenever a step is skipped, now or during 3.11, say
+at once which later steps it blocks
+([`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies)) and
+in which country they will be tested instead. Record all of it in the report's header.
 
 Per country, run 3.1–3.6, 3.8 and 3.11–3.13; 3.7, 3.9 and 3.10 in one candidate workspace are
 enough, since they do not depend on the country. A country whose DHIS2 connection or configuration
@@ -426,7 +430,10 @@ to stop:
   two published under different slugs. Stop and tell the maintainer, as for two datasets of the same
   name in one workspace.
 - **`CHECK … published no dataset version`:** the step has not passed, even if its status is `success`.
-  Read its warnings.
+  Read its warnings: an external server may be down (below).
+- **`PASS` on step 13 with a warning `Error retrieving WorldPop data for <CC> <year>`:** 13 publishes
+  without the years it could not download, so the step has not passed if any year is named. Run it again
+  in both when the server answers.
 - **`CHECK … wrote no HTML report`:** a finding if only the candidate misses it.
 - **`CHECK … the latest version is …`:** a later run has replaced the dataset, so this step can no
   longer be compared. Run it again in both.
@@ -452,6 +459,24 @@ to stop:
   workaround: skip step 1 and share **one** existing `snt-dhis2-extracts` dataset into both
   workspaces. Check that its slug equals the extracts key in both configs and that neither
   workspace has a local copy of its own. Record that the extract went unverified.
+- **Burkina Faso: `snt_dhs_indicators` fails in both**, at `snt_dhs_bednets_computation.ipynb`: the 2021
+  survey has 13 ADM1 units and DHIS2 now has 17
+  ([PIPE-14 · stops when the survey predates a change of ADM1 units](../../../docs/BACKLOG.md#pipe-14)).
+  Record it as known, not as a finding, and go on: incidence then skips its N3 adjustment, in both.
+
+**When an external server is down.** Steps 12 (Copernicus), 13–15 (WorldPop) and 14 (Malaria Atlas
+Project) download from servers nobody here controls. Go on with the steps that don't need that server,
+and wait for it in the background ("Waiting"). For WorldPop:
+- **13 needs the server**, even when the files are already there. If it stays down, skip 13 and name the
+  country that will test it. There, run 13 before 14 and 15, with no file copied by hand, so that the
+  download itself is tested.
+- **14 and 15 can run without it**, from population files the maintainer copies to
+  `data/worldpop/rasters/` in both workspaces. The names must be exact, with the country code in
+  lowercase and one file per year: `bfa_pop_2022_CN_100m_R2025A_v1.tif`. 14 needs every year of its
+  period, 15 the year of its `Year` parameter. The
+  [`snt-testing` workspace](https://app.openhexa.org/workspaces/snt-testing/files) has files for Burkina
+  Faso and the Democratic Republic of the Congo, in the same folder. Record in the report that the
+  files were copied.
 
 **3.12 Compare the outputs.** Verification asks one question: is there a difference between the two
 workspaces that nobody can explain? Whether the values look right for the country is a separate

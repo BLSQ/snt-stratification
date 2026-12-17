@@ -23,7 +23,7 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 | Reference code | `snt_development@<sha>` |
 | Candidate config | `SNT_CONFIGURATION`, version |
 | Reference config | Files → `configuration/SNT_config.json`, uploaded on |
-| Pipelines not run here | (each with the maintainer's reason) |
+| Pipelines not run here | (each with the maintainer's reason, the later steps it blocks, and the country that will test them) |
 
 **The agent runs pipelines only in the two workspaces above.**
 
