@@ -37,7 +37,8 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 | Config uploaded (candidate: new keys; reference: old keys) | ⬜ | ⬜ |
 | `openhexa-deploy` connection | ⬜ | n/a |
 | Pipelines installed (candidate: the deployer; reference: 20 pushes) | ⬜ | ⬜ |
-| DHS survey zips in `data/dhs/raw/` (only where DHS data exists) | ⬜ | ⬜ |
+| `configuration/SNT_metadata.json` | n/a | ⬜ |
+| DHS survey zips in `data/dhs/raw/` (only where DHS data exists; before step 16) | ⬜ | ⬜ |
 | User population file (only if the country has one) | ⬜ | ⬜ |
 
 ## 2. Deployer and checker (candidate only)

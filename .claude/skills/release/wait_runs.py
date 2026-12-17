@@ -28,7 +28,7 @@ from pathlib import Path
 
 from compare_summaries import compare
 from openhexa.sdk.utils import graphql
-from workspace_fetch import checked_out_dir, connect, summary
+from workspace_fetch import checked_out_dir, connect, require_access, summary
 
 QUERY = """
 query Run($id: UUID!) {
@@ -64,6 +64,7 @@ def fetch_run(slug: str, run_id: str) -> dict:
     connect(slug)
     run = graphql(QUERY, {"id": run_id})["pipelineRun"]
     if run is None:
+        require_access(slug)
         raise RuntimeError(f"run {run_id} not found in {slug}")
     return run
 

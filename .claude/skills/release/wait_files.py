@@ -17,7 +17,7 @@ import sys
 import time
 
 from openhexa.sdk.utils import graphql
-from workspace_fetch import connect
+from workspace_fetch import connect, require_access
 
 QUERY = """
 query File($slug: String!, $key: String!) {
@@ -44,12 +44,11 @@ def file_sizes(slug: str, folder: str, names: list[str]) -> dict[str, int | None
         The size in bytes per name, None when the file is not there.
     """
     connect(slug)
+    require_access(slug)
     sizes = {}
     for name in names:
-        workspace = graphql(QUERY, {"slug": slug, "key": f"{folder.strip('/')}/{name}"})["workspace"]
-        if workspace is None:
-            sys.exit(f"Workspace {slug} not found with the saved token.")
-        found = workspace["bucket"]["object"]
+        key = f"{folder.strip('/')}/{name}"
+        found = graphql(QUERY, {"slug": slug, "key": key})["workspace"]["bucket"]["object"]
         sizes[name] = found["size"] if found else None
     return sizes
 

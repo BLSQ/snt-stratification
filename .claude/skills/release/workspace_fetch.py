@@ -63,6 +63,31 @@ def connect(slug: str) -> None:
     os.environ["HEXA_WORKSPACE"] = slug
 
 
+def require_access(slug: str) -> None:
+    """Stop with a clear message when the saved token of a workspace no longer works.
+
+    Asked for a file or a run, OpenHEXA answers a refused token with NOT_FOUND.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug, already connected with connect().
+    """
+    try:
+        found = graphql("query W($slug: String!) { workspace(slug: $slug) { slug } }", {"slug": slug})[
+            "workspace"
+        ]
+    except Exception as e:
+        if "UNAUTHENTICATED" not in str(e):
+            raise
+        found = None
+    if found is None:
+        sys.exit(
+            f"The token saved for {slug} is refused. `openhexa workspaces add {slug}` saves a new one. "
+            "It also makes this workspace the active one for pushes: never do it for a live workspace."
+        )
+
+
 def checked_out_dir(path: str) -> Path:
     """Refuse an output folder inside the repo but outside ``ignore/``, so nothing lands in git.
 
@@ -315,6 +340,7 @@ def main() -> None:
 
     out_dir = checked_out_dir(args.out_dir)
     connect(args.slug)
+    require_access(args.slug)
     if args.command == "summary":
         summary(args.slug, args.label, out_dir, args.only.split(",") if args.only else None)
     else:
