@@ -100,10 +100,9 @@ Final summaries compared: ⬜ · result (`PASS`, or the number of problems):
 |---|---|---|
 | | | |
 
-Every `FAIL` and `content differs` line has a row, and each row names its cause: a change in this
-repo since `snt_development` (file and commit or architecture decision record), a change in
-`snt_development` after the import snapshot, a country variant, or one of the expected lines in
-step 3.12. A row with no cause is a finding.
+Every `FAIL` line has a row, and each row names its cause: a change in this repo since
+`snt_development` (file and commit or architecture decision record), a change in `snt_development`
+after the import snapshot, or a country variant. A row with no cause is a finding.
 
 ## 6. Known issues accepted
 

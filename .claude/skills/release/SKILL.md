@@ -446,8 +446,9 @@ python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<C
 ```
 A full summary of a real country takes about 15 minutes: run it in the background.
 
-**Pass** means every `FAIL` line and every `content differs` line is explained, in the report's
-§5. The explanation is what differs between the two codes, not this release's log. List it per
+The script prints `FAIL` for **any** difference: a missing dataset or file, and for a table its
+columns, types, row count or values. A `FAIL` is a question, not a verdict. This step **passes** when
+every `FAIL` line is explained in the report's §5. The explanation is what differs between the two codes, not this release's log. List it per
 pipeline: download the reference's code and diff it against the release's tarball.
 ```bash
 mkdir -p /tmp/snt-ref-<sha> && gh api repos/BLSQ/snt_development/tarball/<sha> | tar xz -C /tmp/snt-ref-<sha> --strip-components=1
@@ -461,11 +462,17 @@ architecture decision records it cites; in `snt_development`, the changes since 
 `gh api repos/BLSQ/snt_development/compare/<snapshot sha>...<sha> --jq '.commits[].commit.message'`.
 A difference that no file explains is a finding.
 
-Expected lines:
-- `info … differs` for every `{CC}_parameters.json`, because it records run times;
-- `BFA_shapes.geojson` from formatting: same size, different bytes, unexplained since `v0.1.0`;
-- a country variant the candidate ran makes its outputs differ (the reference runs the generic
-  notebook).
+Two kinds of file never have the same bytes. The script checks them by content, and their harmless
+differences print `ok`:
+- `{CC}_shapes.geojson`: its top-level `name` holds a random temporary file name. Everything else must
+  be equal, the shapes and their order included;
+- `{CC}_parameters.json`: the run time differs, and the candidate records settings the old code does
+  not (configuration version, notebooks replaced, `USE_CUSTOM_NOTEBOOKS` instead of `PULL_SCRIPTS`).
+  They are listed on the line. Any other setting that differs is a `FAIL`: usually the two runs did
+  not get the same parameters.
+
+A `FAIL` to expect: a country variant the candidate ran makes its outputs differ (the reference runs
+the generic notebook).
 
 End with the reminder.
 
