@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut, verify and promote a release of snt-stratification — the pre-cut checklist, cutting a pre-release candidate (v0.x.y, or vX.Y.Z-rc.N from v1.0.0 on), verifying it in each supported country (a fresh candidate workspace beside a reference workspace on the old snt_development pipelines, deployer, checker, then all 20 SNT pipelines run in both and compared, with a per-country report kept in ignore/), and promoting a verified rc to a full release with the verified countries in its notes. Use when asked to cut, tag, test, verify or promote a release, or to plan the next one.
+description: Cut, verify and promote a release of snt-stratification — the pre-cut checklist, cutting a pre-release candidate (v0.x.y, or vX.Y.Z-rc.N from v1.0.0 on), verifying it in each supported country (a fresh candidate workspace beside a reference workspace on the old snt_development pipelines, deployer, checker, then all 20 SNT pipelines run in both and compared, with a per-country record kept in ignore/ and copied to a private repo on request), and promoting a verified rc to a full release with the verified countries in its notes. Use when asked to cut, tag, test, verify or promote a release, or to plan the next one.
 ---
 
 # Release
@@ -8,6 +8,7 @@ description: Cut, verify and promote a release of snt-stratification — the pre
 This file is the procedure. The reasons behind it are in the docs it links, so don't restate them:
 the release train ([`ARCHITECTURE.md` §1.4](../../../docs/ARCHITECTURE.md#14-release-train), ADR
 0037), how candidates are verified ([ADR 0052](../../../docs/decisions/0052-candidates-verified-against-reference-workspaces.md)),
+where their records are kept ([ADR 0053](../../../docs/decisions/0053-verification-records-copied-to-a-private-repo.md)),
 tags that never move ([`release_strategy.md`](../../../docs/bootstrap/release_strategy.md#release-tags-are-never-moved)),
 the release assets ([`release_manifest.md`](../../../contracts/release_manifest.md#release-assets-beside-the-manifest)),
 the deployer ([`deployer.md`](../../../docs/bootstrap/deployer.md)), the checker's modes
@@ -21,7 +22,7 @@ there, and no country workspace runs from this repo yet (root rule 2).
 | Who | Runs |
 |---|---|
 | **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
-| **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`workspace_fetch.py`](workspace_fetch.py) and [`compare_summaries.py`](compare_summaries.py). Filling in the report (§3.1). |
+| **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`workspace_fetch.py`](workspace_fetch.py) and [`compare_summaries.py`](compare_summaries.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
 
 - **Run pipelines only in the workspaces named in the report's header**: the candidate and the
   reference of the country being verified. The connector also sees the live country workspaces
@@ -40,6 +41,72 @@ there, and no country workspace runs from this repo yet (root rule 2).
 - While a long run goes on (ERA5 and magic glasses can take hours), say "Nothing to do; back in
   ~X min". The maintainer says "check" when back, or starts `/loop` to have you check on your own.
 - Ask a question only at the step that needs the answer, one at a time, with the file to open.
+
+## The verification record
+
+Everything recorded about a candidate is written locally first, in the git-ignored
+`ignore/<tag>_verification/`:
+
+```
+decision.md                    one per candidate, from decision_template.md (§4, §5)
+cut_record.md                  commit, assets and expected counts (§2)
+release_notes.md               at promotion (§5)
+<CC>/<INSTANCE>/               country code and DHIS2 instance, in capitals: BFA/REDOP
+  report.md                    the report (§3.1)
+  checker_verification.json    the checker's report (§3.8)
+  config/                      live/, reference/ and candidate/, each with its SNT_config.json (§3.2, §3.3)
+  snapshots/                   the summaries of §3.11 and §3.12
+  handoff.md                   session notes, if any: never copied
+```
+
+Always both levels, even when a country has one instance. The instance is its short name, as in the
+report's header.
+
+A copy goes to the private repo `BLSQ/snt-release-verification`, only when the maintainer says yes.
+Its clone is expected beside this repo, at `../snt-release-verification`. If it is missing, hand over,
+from the repo root:
+```bash
+gh repo clone BLSQ/snt-release-verification ../snt-release-verification
+```
+If that fails for lack of access, they ask @sPuntinG for it. Verification goes on meanwhile, and the
+record stays local: say so.
+
+**Push the report.** Only after an explicit yes, or when the maintainer says *push the report*. It may
+be incomplete. One country and instance at a time, from the repo root:
+
+1. Scan the files, update the clone, then copy. `git pull` comes first because someone else may have
+   pushed; run it yourself only if the maintainer agreed to it, otherwise hand it over.
+   ```bash
+   grep -rnEi 'token|password|api_key|secret|https?://[^ "]*@' ignore/<tag>_verification/<CC>/<INSTANCE> --include='*.md' --include='*.json' --exclude=handoff.md
+   git -C ../snt-release-verification pull
+   mkdir -p ../snt-release-verification/<tag>/<CC>/<INSTANCE>
+   rsync -rv --prune-empty-dirs --exclude='handoff.md' --include='*/' --include='*.md' --include='*.json' --exclude='*' ignore/<tag>_verification/<CC>/<INSTANCE>/ ../snt-release-verification/<tag>/<CC>/<INSTANCE>/
+   ```
+   **Expected from the scan:** only the report's own "no tokens" line. Read every other hit, and stop
+   if it is a credential. The scan cannot see data values: check that no `.json` or `.md` holds any.
+   Never add `--delete`.
+2. In the clone's `README.md`, add this country's row, or update it: the result is "in progress" while
+   the report has no verdict, and the decision is "open" until §4 or §5.
+3. Show the list of copied files, then hand over the `git add`, `git commit` and `git push` commands
+   for the clone. Everyone pushes to `main`; there is no pull request.
+
+**The candidate's own files** are copied by a separate command, only in §4 and §5, so that pushing a
+country never overwrites a newer `decision.md`. Same order: scan, pull, copy, list, commands.
+```bash
+grep -nEi 'token|password|api_key|secret|https?://[^ "]*@' ignore/<tag>_verification/*.md
+git -C ../snt-release-verification pull
+rsync -dv --include='decision.md' --include='cut_record.md' --include='release_notes.md' --exclude='*' ignore/<tag>_verification/ ../snt-release-verification/<tag>/
+```
+
+A closed record is not rewritten: add what is found later as a dated note. Follow-up work goes to
+[`BACKLOG.md`](../../../docs/BACKLOG.md), and the record links to it by code and title.
+
+**The reminder.** Show this text, word for word, after 3.3, after 3.10 (after 3.8 where 3.9 and 3.10
+are not run), after pipelines 4, 9, 11, 16 and 20 of 3.11 (run or skipped), and after 3.12:
+
+> Stopping for the day? Everything is saved locally. If you want a copy in the repo too, say *push the report*.
+
+It needs no answer: go on with the next step.
 
 ## 0. Name the release
 
@@ -148,6 +215,9 @@ workspaces:
   per country and kept across the release's candidates; each candidate runs §3.11 in it again, so
   that both extracts are taken together. Never deploy a candidate into it.
 
+A second DHIS2 instance of the same country needs its own two workspaces: add the instance to both
+slugs, `snt-v100-rc1-ner-nmdr-test` and `snt-v100-ref-ner-nmdr`.
+
 The maintainer names, per country, the pipelines to skip and why (no reporting rate by dataset in
 that DHIS2, no DHS survey, no population file, …). Record each in the report's header.
 
@@ -156,9 +226,11 @@ enough, since they do not depend on the country. A country whose DHIS2 connectio
 cannot be had is not verified for this release: name it in 3.14.
 
 **3.1 Open the report.** Copy [`report_template.md`](report_template.md) to
-`ignore/<tag>_verification/<CC>_report.md` and fill in its header with the maintainer: the DHIS2
-instance and connection name, the data period, both slugs, the pipelines to skip. You start runs
-only in the two workspaces of that header. Tick each item as it is done, in every later step.
+`ignore/<tag>_verification/<CC>/<INSTANCE>/report.md` and fill in its header with the maintainer: the
+DHIS2 instance and connection name, the data period, both slugs, the pipelines to skip. You start
+runs only in the two workspaces of that header. Tick each item as it is done, in every later step.
+Tell the maintainer that the record can also be copied to the private repo, and that you will ask at
+the end (3.14).
 
 **3.2 Set up the candidate workspace** (the maintainer). In this order:
 1. Settings → General → **Image** `blsq/openhexa-blsq-r-environment:latest`. A fresh workspace has
@@ -217,6 +289,8 @@ the existing pipeline's number), the report records the new SHA, and the runs si
 `Pull scripts` never delivers a country variant ([ADR 0003](../../../docs/decisions/0003-country-variants-outside-pull-scripts.md)),
 so the reference runs the generic notebooks only.
 
+End with the reminder.
+
 **3.4 Push the deployer to the candidate by hand, from the release's tarball** (the maintainer). A
 fresh workspace has no deployer, and its template carries the last published tag, not this candidate.
 ```bash
@@ -261,7 +335,8 @@ Run 3.8–3.10 **before** 3.11, because the pipelines' report files show up as `
 
 **3.8 Checker, verification mode.** Run `snt-workspace-checker` with Target release tag **empty**,
 then download its report:
-`python3 .claude/skills/release/workspace_fetch.py file <candidate slug> snt_status/status_latest.json ignore/<tag>_verification`.
+`python3 .claude/skills/release/workspace_fetch.py file <candidate slug> snt_status/status_latest.json ignore/<tag>_verification/<CC>/<INSTANCE>`.
+Rename the file it writes, `<candidate slug>__status_latest.json`, to `checker_verification.json`.
 **Expected:** `mode` `verification`, target `<tag>`
 read from the marker, `match` on all E entries, `errors` empty.
 
@@ -278,7 +353,7 @@ What this step proves is the mode switch and the pre-release rule; 3.8 already s
 `snt_dhis2_extract`), Release tag `<tag>`, `openhexa-deploy`, Pull R scripts on, Dry run on. **Expected:** only
 files under `pipelines/<that pipeline>/` are listed. The shared R line reads
 `Shared R library (shared/r/, …): all N file(s) match release <tag>.`, and it logs "No .snt_release
-marker written". Nothing changes.
+marker written". Nothing changes. End with the reminder.
 
 **3.11 Run the 20 SNT pipelines, in both workspaces.** In the order of
 [`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies); the
@@ -318,7 +393,8 @@ so find them by name. Steps 12–16 need only step 2, so run them alongside 5–
 
 "Run reporting only" stays off everywhere. Alternative methods overwrite each other's outputs
 ([ADR 0002](../../../docs/decisions/0002-alternative-methods-last-run-wins.md)), hence the
-snapshots, and the order of 5–9 and 10–11. Write the parameters used in the report.
+snapshots, and the order of 5–9 and 10–11. Write the parameters used in the report. Show the
+reminder after 4, 9, 11, 16 and 20.
 
 **After each run, in both workspaces**, check and record:
 - the status, the first `[ERROR]` and the `[WARNING]`s worth keeping;
@@ -334,9 +410,9 @@ snapshots, and the order of 5–9 and 10–11. Write the parameters used in the 
 `snt-dhis2-outliers-imputation` (5–9) and `snt-dhis2-reporting-rate` (10, 11). From the repo root,
 in the `snt-stratification` conda environment, with the step number and method as the label:
 ```bash
-python3 .claude/skills/release/workspace_fetch.py summary <reference slug> 05_iqr ignore/<tag>_verification --only snt-dhis2-outliers-imputation
-python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> 05_iqr ignore/<tag>_verification --only snt-dhis2-outliers-imputation
-python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<reference slug>__05_iqr_summary.json ignore/<tag>_verification/<candidate slug>__05_iqr_summary.json
+python3 .claude/skills/release/workspace_fetch.py summary <reference slug> 05_iqr ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots --only snt-dhis2-outliers-imputation
+python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> 05_iqr ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots --only snt-dhis2-outliers-imputation
+python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<reference slug>__05_iqr_summary.json ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<candidate slug>__05_iqr_summary.json
 ```
 Read it as in 3.12.
 
@@ -362,9 +438,9 @@ Read it as in 3.12.
 
 **3.12 Compare the outputs.** Summarise both workspaces and compare them:
 ```bash
-python3 .claude/skills/release/workspace_fetch.py summary <reference slug> final ignore/<tag>_verification
-python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> final ignore/<tag>_verification
-python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<reference slug>__final_summary.json ignore/<tag>_verification/<candidate slug>__final_summary.json
+python3 .claude/skills/release/workspace_fetch.py summary <reference slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
+python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
+python3 .claude/skills/release/compare_summaries.py ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<reference slug>__final_summary.json ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots/<candidate slug>__final_summary.json
 ```
 A full summary of a real country takes about 15 minutes: run it in the background.
 
@@ -389,6 +465,8 @@ Expected lines:
 - a country variant the candidate ran makes its outputs differ (the reference runs the generic
   notebook).
 
+End with the reminder.
+
 **3.13 Results check by an analyst.** The comparison shows that nothing changed by accident, not
 that the results are right. Ask the maintainer to have an analyst open the candidate's incidence and
 reporting-rate reports once, and record who, when and the verdict in the report's §7.
@@ -396,7 +474,10 @@ reporting-rate reports once, and record who, when and the verdict in the report'
 **3.14 Close the report.** Fill in its known issues, verdict and release-notes row. A country is
 **verified** when 3.11 ran (skips named), 3.12 passed and 3.13 agreed. Name what was not verified:
 a country, the extract, the webapp zips, the stale variants accepted in §1.4. Reports and summaries
-hold only paths, counts and hashes, but they stay in `ignore/`: never commit them.
+hold only paths, counts and hashes, but they stay in `ignore/`: never commit them to this repo.
+
+Then ask: **"The report is complete. Push it to `snt-release-verification`?"** On a yes, follow
+"Push the report" above. On a no, say that the record exists only on this computer.
 
 ## 4. If verification fails
 
@@ -406,6 +487,11 @@ release as a pre-release and label it, so nobody later mistakes it for a broken 
 ```bash
 gh release edit <tag> --repo BLSQ/snt-stratification --notes "Failed verification: <one line>. Superseded by <next tag>."
 ```
+
+Failed candidates are recorded too. Copy [`decision_template.md`](decision_template.md) to
+`ignore/<tag>_verification/decision.md`, fill it in with the maintainer, and ask whether to push it
+("The candidate's own files" above), together with any country report not pushed yet. In the private
+repo's `README.md`, the decision of each of this candidate's rows becomes "superseded by <next tag>".
 
 ## 5. Promote a verified rc to a full release
 
@@ -428,8 +514,23 @@ pre-release, on **the exact commit of that rc**. Don't untick "pre-release" on t
    |---|---|---|---|---|---|
    | BFA | NMDR | 2023-01 → 2024-12 | 18 / 20 | DHS indicators (no survey data); reporting rate by dataset (none in this DHIS2) | old templates, `snt_development@<sha>` |
    ```
-   The table holds no URLs and no credentials. Then the maintainer cuts the release, from the repo
-   root:
+   The table holds no URLs and no credentials.
+
+   Copy [`decision_template.md`](decision_template.md) to `ignore/vX.Y.Z-rc.N_verification/decision.md`
+   and fill it in with the maintainer. Ask whether to push it and the notes ("The candidate's own
+   files" above).
+
+   **Check that the record is in the private repo, on GitHub and not only on this computer.** Each
+   command must print a SHA, otherwise stop: no promotion without its record. Run the second once per
+   verified country and instance.
+   ```bash
+   gh api repos/BLSQ/snt-release-verification/contents/<rc tag>/decision.md --jq .sha
+   gh api repos/BLSQ/snt-release-verification/contents/<rc tag>/<CC>/<INSTANCE>/report.md --jq .sha
+   ```
+   A SHA only proves that some version is there. `git hash-object <local file>` prints the same one
+   when the pushed copy is the current one; if it differs, push again.
+
+   Then the maintainer cuts the release, from the repo root:
    ```bash
    gh release create vX.Y.Z --repo BLSQ/snt-stratification --target <rc sha> --title "vX.Y.Z" --notes-file ignore/vX.Y.Z-rc.N_verification/release_notes.md
    ```
@@ -461,5 +562,7 @@ pre-release, on **the exact commit of that rc**. Don't untick "pre-release" on t
    is now the latest full release. Then run the checker twice. With an empty tag, expect `match` on
    all E entries. With `none`, expect best fit `vX.Y.Z`: this is the first time attribution can score
    a release, so check it.
-5. Record the promotion in each country's report, with the `push_templates` run's result. Until
-   Phase 8 no country runs from this repo, so only workspaces subscribed to the new templates change.
+5. Record the promotion in `decision.md` and, as a dated note, in each country's report, with the
+   `push_templates` run's result. Until Phase 8 no country runs from this repo, so only workspaces
+   subscribed to the new templates change. Then offer the push again: the reports, the candidate's own
+   files, and "promoted as vX.Y.Z" in the decision column of the private repo's `README.md`.

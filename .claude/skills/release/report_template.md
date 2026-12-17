@@ -1,9 +1,10 @@
 # Verification report: `<tag>`, `<CC>`
 
 Template for the `release` skill, step 3.1. The agent copies it to
-`ignore/<tag>_verification/<CC>_report.md` and fills it in from the runs it reads and from what the
-maintainer reports in the chat. The copy stays in `ignore/` and is never committed. Write only
-paths, counts, run IDs and hashes here: no data values, no tokens, no URLs with credentials.
+`ignore/<tag>_verification/<CC>/<INSTANCE>/report.md` and fills it in from the runs it reads and from
+what the maintainer reports in the chat. It stays in `ignore/` and is never committed to
+snt-stratification; it is copied to `BLSQ/snt-release-verification` when the maintainer says yes. Write
+only paths, counts, run IDs and hashes here: no data values, no tokens, no URLs with credentials.
 
 Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ skipped (say why) · ⬜ not yet.
 
