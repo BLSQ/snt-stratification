@@ -21,7 +21,7 @@ there, and no country workspace runs from this repo yet (root rule 2).
 
 | Who | Runs |
 |---|---|
-| **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
+| **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, [`push_reference.py`](push_reference.py), creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
 | **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`wait_runs.py`](wait_runs.py), [`wait_files.py`](wait_files.py), [`workspace_fetch.py`](workspace_fetch.py), [`compare_summaries.py`](compare_summaries.py) and [`check_config.py`](check_config.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
 
 - **Run pipelines only in the workspaces named in the report's header**: the candidate and the
@@ -322,22 +322,29 @@ zips of the latest survey, the `HR`, `PR`, `KR` and `BR` files ending in `SV.ZIP
    Without it, the HTML reports of steps 10 and 17 are missing in the reference (the data is not
    affected). If the live workspace has none, use `deprecated/configuration/SNT_metadata.json` of the
    old code. The candidate does not need it.
-3. Push the 20 SNT pipelines from the old code downloaded in 3.1.
+3. Save the workspace's token (Pipelines → Create → "From OpenHEXA CLI"). Hand this block over alone: it
+   asks for the token, and anything pasted after it would be taken as the answer.
    ```bash
-   cd ~/snt-release-work/snt_development-<sha>
    conda activate snt-stratification
    openhexa workspaces add snt-v100-ref-bfa
-   for p in snt_dhis2_extract snt_dhis2_formatting snt_user_population snt_dhis2_population_transformation snt_dhis2_outliers_imputation_iqr snt_dhis2_outliers_imputation_median snt_dhis2_outliers_imputation_path snt_dhis2_outliers_imputation_magic_glasses snt_dhis2_outliers_imputation_mean snt_dhis2_reporting_rate_dataset snt_dhis2_reporting_rate_dataelement snt_era5_climate_data snt_worldpop_extract snt_map_extracts snt_healthcare_access snt_dhs_indicators snt_dhis2_incidence snt_dhis2_quality_of_care snt_seasonality_cases snt_seasonality_rainfall; do openhexa pipelines push "$p" --name "snt_development@<short sha>"; done
    ```
-   `openhexa workspaces add` asks for the reference's token (Pipelines → Create → "From OpenHEXA
-   CLI"). Each push asks which pipeline to update: answer `1` (create one), then `Y`.
-   **Expected:** 20 pipelines in the reference.
+4. Push the 20 SNT pipelines from the old code downloaded in 3.1, with
+   [`push_reference.py`](push_reference.py), from this repo's root. It takes the workspace from its first
+   argument, not from the active one, and asks nothing:
+   ```bash
+   conda activate snt-stratification
+   python3 .claude/skills/release/push_reference.py snt-v100-ref-bfa ~/snt-release-work/snt_development-<sha>
+   ```
+   **Expected last line:** `20 of 20 pipelines are in snt-v100-ref-bfa at snt_development@<short sha>.`
+   If some are missing, run it again: it creates only those. Run it yourself with `--dry-run`, which
+   pushes nothing, to check the result at any time.
 
 The reference's notebooks and shared R come from GitHub, not from the push: each run with **`Pull
 scripts` ON** fetches them from `snt_development`'s `main`. So before each reference run, check that
 `main` has not moved: `gh api repos/BLSQ/snt_development/commits/main --jq .sha` must print the
-recorded SHA. If it moved, stop and tell the maintainer: they push the 20 pipelines again (choosing
-the existing pipeline's number), the report records the new SHA, and the runs since are repeated.
+recorded SHA. If it moved, stop and tell the maintainer. The 20 pipelines must then be **updated**, not
+created: download the new commit as in 3.1, and they run the command of step 4 with the new folder and
+`--update`. The report records the new SHA, and the runs since are repeated.
 `Pull scripts` never delivers a country variant ([ADR 0003](../../../docs/decisions/0003-country-variants-outside-pull-scripts.md)),
 so the reference runs the generic notebooks only.
 
@@ -345,17 +352,21 @@ End with the reminder.
 
 **3.4 Push the deployer to the candidate by hand, from the release's tarball** (the maintainer). A
 fresh workspace has no deployer, and its template carries the last published tag, not this candidate.
+Two blocks, handed over one at a time: the first asks for the token, the same as in 3.2.
+```bash
+conda activate snt-stratification
+openhexa workspaces add <candidate slug>
+```
 ```bash
 cd ~/snt-release-work/<tag>
 conda activate snt-stratification
-openhexa workspaces add <candidate slug>
 openhexa pipelines push ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_workspace_deployer --name <tag>
 ```
-`openhexa workspaces add` asks for the same token as in 3.2. **Don't pass `--code`.** In a fresh
-workspace it fails with `Pipeline with code '…' not found`, because `--code` only selects an
-existing pipeline. Without it the CLI asks which pipeline to update: answer `1` (create one), then
-`Y`. **Expected:** code `snt-workspace-deployer`. The version may be named `v1` despite `--name`
-(that happened at `v0.1.0`), which is fine: 3.6 relabels it.
+**Don't pass `--code`.** In a fresh workspace it fails with `Pipeline with code '…' not found`, because
+`--code` only selects an existing pipeline. Without it the CLI asks which pipeline to update: choose the
+number of the line "Create a new … pipeline" (`1` in an empty workspace). Then check that the question
+names the candidate, and answer `Y`. **Expected:** code `snt-workspace-deployer`. The version may be
+named `v1` despite `--name` (that happened at `v0.1.0`), which is fine: 3.6 relabels it.
 
 **3.5 Deployer, dry run.** Run `snt-workspace-deployer` with GitHub repository
 `BLSQ/snt-stratification`, Release tag `<tag>`, OpenHEXA API connection `openhexa-deploy`, Backup existing files
