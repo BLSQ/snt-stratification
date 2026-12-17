@@ -60,6 +60,38 @@ root and only read.
 - Closing the session stops these scripts, not the runs in OpenHEXA. Tell the maintainer so before the
   first long wait. In the next session, start the script again with the same run IDs, from the report.
 
+## Fresh sessions
+
+A country takes days, and in a long session you lose track without noticing. You can't see how full the
+session is, so go by these moments. Suggest a fresh session:
+- after the setup (3.10, or 3.8 where 3.9 and 3.10 are not run);
+- after pipeline 11 of 3.11;
+- before the final comparison (3.12);
+- as soon as the conversation has been summarised automatically, or you contradict the report.
+
+Each time, in this order:
+1. Bring the report up to date.
+2. Write `handoff.md` beside it, whole, from [`handoff_template.md`](handoff_template.md).
+3. Follow-up work found so far goes where it lasts (next section), never only in the handoff or the
+   message.
+4. Give the maintainer this message to paste in a new session, with its values filled in. They may also
+   go on in this one: then continue.
+   ```text
+   Continue verifying <tag> in <CC> (<INSTANCE>) with the release skill. Read ignore/<tag>_verification/<CC>/<INSTANCE>/handoff.md first, then report.md in the same folder. Jira: <key>. Next: <step>.
+   ```
+
+**When you start from a handoff:** read it and the report, start the waiting scripts again for the runs
+in progress, check that `snt_development`'s `main` has not moved (3.3), then go on with its next step.
+Where the two files disagree, the report wins.
+
+**Keep the session short.** Read a pipeline's parameters from the downloaded code, not from OpenHEXA,
+which returns the whole source:
+```bash
+sed -n '/^@pipeline(/,/^def /p' ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_dhis2_extract/pipeline.py
+sed -n '/^@pipeline(/,/^def /p' ~/snt-release-work/snt_development-<sha>/snt_dhis2_extract/pipeline.py
+```
+Read a run through `wait_runs.py`, which counts repeated messages once, rather than listing its messages.
+
 ## The verification record
 
 Everything recorded about a candidate is written locally first, in the git-ignored
@@ -116,8 +148,13 @@ git -C ../snt-release-verification pull
 rsync -dv --include='decision.md' --include='cut_record.md' --include='release_notes.md' --exclude='*' ignore/<tag>_verification/ ../snt-release-verification/<tag>/
 ```
 
-A closed record is not rewritten: add what is found later as a dated note. Follow-up work goes to
-[`BACKLOG.md`](../../../docs/BACKLOG.md), and the record links to it by code and title.
+A closed record is not rewritten: add what is found later as a dated note.
+
+**Follow-up work** is written down the day it is found:
+- a defect or a gap in this repo: [`BACKLOG.md`](../../../docs/BACKLOG.md). The record links to it by
+  code and title;
+- anything else left to do for this verification or this skill: a comment on the release's Jira ticket,
+  named in the report's header. Show the maintainer the text, and post it after their yes.
 
 **The reminder.** Show this text, word for word, after 3.3, after 3.10 (after 3.8 where 3.9 and 3.10
 are not run), after pipelines 4, 9, 11, 16 and 20 of 3.11 (run or skipped), and after 3.12:
@@ -416,7 +453,7 @@ What this step proves is the mode switch and the pre-release rule; 3.8 already s
 `snt_dhis2_extract`), Release tag `<tag>`, `openhexa-deploy`, Pull R scripts on, Dry run on. **Expected:** only
 files under `pipelines/<that pipeline>/` are listed. The shared R line reads
 `Shared R library (shared/r/, …): all N file(s) match release <tag>.`, and it logs "No .snt_release
-marker written". Nothing changes. End with the reminder.
+marker written". Nothing changes. End with the reminder, then suggest a fresh session ("Fresh sessions").
 
 **3.11 Run the 20 SNT pipelines, in both workspaces.** In the order of
 [`DATA_ARCHITECTURE.md` §4.2](../../../docs/DATA_ARCHITECTURE.md#42-run-order-and-dependencies); the
@@ -457,7 +494,8 @@ so find them by name. Steps 12–16 need only step 2, so run them alongside 5–
 "Run reporting only" stays off everywhere. Alternative methods overwrite each other's outputs
 ([ADR 0002](../../../docs/decisions/0002-alternative-methods-last-run-wins.md)), hence the
 order of 5–9 and 10–11: never start one of them before the previous one is compared. Write the
-parameters used in the report. Show the reminder after 4, 9, 11, 16 and 20.
+parameters used in the report. Show the reminder after 4, 9, 11, 16 and 20, and suggest a
+fresh session after 11.
 
 **At each step**, start both runs, write their IDs in the report, then start this in the background. The
 label is the step number and a short name:
@@ -520,9 +558,9 @@ and wait for it in the background ("Waiting"). For WorldPop:
   Faso and the Democratic Republic of the Congo, in the same folder. Record in the report that the
   files were copied.
 
-**3.12 Compare the outputs.** Verification asks one question: is there a difference between the two
-workspaces that nobody can explain? Whether the values look right for the country is a separate
-question, outside this procedure. Summarise both workspaces and compare them:
+**3.12 Compare the outputs.** Suggest a fresh session first ("Fresh sessions"). Verification asks one
+question: is there a difference between the two workspaces that nobody can explain? Whether the values
+look right for the country is a separate question, outside this procedure. Summarise both workspaces and compare them:
 ```bash
 python3 .claude/skills/release/workspace_fetch.py summary <reference slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
 python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots

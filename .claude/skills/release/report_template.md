@@ -14,6 +14,7 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 |---|---|
 | Candidate | `<tag>`, commit `<sha>` |
 | Started / finished | |
+| Jira ticket | (where follow-up work goes) |
 | Country | `<CC>` |
 | DHIS2 instance | (SNIS, HMIS, NMDR, …) |
 | DHIS2 connection name | (the same in both workspaces) |
