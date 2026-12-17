@@ -111,16 +111,7 @@ step 3.12. A row with no cause is a finding.
 |---|---|---|
 | | | |
 
-## 7. Results check by an analyst
-
-Comparing with the reference shows that nothing changed by accident, not that the results are
-right. An analyst opens the candidate's incidence and reporting-rate reports once.
-
-| Who | Date | Reports opened | Verdict |
-|---|---|---|---|
-| | | | |
-
-## 8. Verdict
+## 7. Verdict
 
 ⬜ **Verified on real data** · ⬜ **Not verified** (why):
 

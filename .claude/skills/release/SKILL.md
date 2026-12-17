@@ -221,16 +221,16 @@ slugs, `snt-v100-rc1-ner-nmdr-test` and `snt-v100-ref-ner-nmdr`.
 The maintainer names, per country, the pipelines to skip and why (no reporting rate by dataset in
 that DHIS2, no DHS survey, no population file, …). Record each in the report's header.
 
-Per country, run 3.1–3.6, 3.8 and 3.11–3.14; 3.7, 3.9 and 3.10 in one candidate workspace are
+Per country, run 3.1–3.6, 3.8 and 3.11–3.13; 3.7, 3.9 and 3.10 in one candidate workspace are
 enough, since they do not depend on the country. A country whose DHIS2 connection or configuration
-cannot be had is not verified for this release: name it in 3.14.
+cannot be had is not verified for this release: name it in 3.13.
 
 **3.1 Open the report.** Copy [`report_template.md`](report_template.md) to
 `ignore/<tag>_verification/<CC>/<INSTANCE>/report.md` and fill in its header with the maintainer: the
 DHIS2 instance and connection name, the data period, both slugs, the pipelines to skip. You start
 runs only in the two workspaces of that header. Tick each item as it is done, in every later step.
 Tell the maintainer that the record can also be copied to the private repo, and that you will ask at
-the end (3.14).
+the end (3.13).
 
 **3.2 Set up the candidate workspace** (the maintainer). In this order:
 1. Settings → General → **Image** `blsq/openhexa-blsq-r-environment:latest`. A fresh workspace has
@@ -436,7 +436,9 @@ Read it as in 3.12.
   workspaces. Check that its slug equals the extracts key in both configs and that neither
   workspace has a local copy of its own. Record that the extract went unverified.
 
-**3.12 Compare the outputs.** Summarise both workspaces and compare them:
+**3.12 Compare the outputs.** Verification asks one question: is there a difference between the two
+workspaces that nobody can explain? Whether the values look right for the country is a separate
+question, outside this procedure. Summarise both workspaces and compare them:
 ```bash
 python3 .claude/skills/release/workspace_fetch.py summary <reference slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
 python3 .claude/skills/release/workspace_fetch.py summary <candidate slug> final ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
@@ -467,12 +469,8 @@ Expected lines:
 
 End with the reminder.
 
-**3.13 Results check by an analyst.** The comparison shows that nothing changed by accident, not
-that the results are right. Ask the maintainer to have an analyst open the candidate's incidence and
-reporting-rate reports once, and record who, when and the verdict in the report's §7.
-
-**3.14 Close the report.** Fill in its known issues, verdict and release-notes row. A country is
-**verified** when 3.11 ran (skips named), 3.12 passed and 3.13 agreed. Name what was not verified:
+**3.13 Close the report.** Fill in its known issues, verdict and release-notes row. A country is
+**verified** when 3.11 ran (skips named) and 3.12 passed. Name what was not verified:
 a country, the extract, the webapp zips, the stale variants accepted in §1.4. Reports and summaries
 hold only paths, counts and hashes, but they stay in `ignore/`: never commit them to this repo.
 
