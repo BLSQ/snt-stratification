@@ -33,14 +33,57 @@ there, and no country workspace runs from this repo yet (root rule 2).
 - **Every command you hand over** has literal values: replace `<tag>`, `<sha>`, `<cc>` and the
   other placeholders, and start with a `cd`. A pasted `<…>` is a shell redirect.
 
-**How to write to the maintainer.** Short steps they can follow without rereading:
-- Start every message with three lines: **Now** (what this step does), **Next**, **Done so far**.
-- One action per message for clicks in the OpenHEXA website. At most about 7 lines per step.
-- Put each value to copy in bold. Give a rough time for each step.
-- Say what they should see, what to do if it differs, and what to report back.
+## How to guide the maintainer
+
+"The maintainer" is whoever runs the verification with you. Write to all of them like this from the
+first message, without being asked: many have never done a release.
+
+**One message = one step**, built like this one:
+
+```markdown
+**Now:** give the candidate workspace its configuration (3.2, step 4) · ~2 min\
+**Next:** the deploy connection\
+**Done so far:** workspace, image, DHIS2 and climate connections
+
+1. Open [Datasets of the candidate](https://app.openhexa.org/workspaces/snt-v100-rc1-bfa-test/datasets).
+2. Create a dataset named **SNT_CONFIGURATION**.
+3. Add a version holding [the candidate's SNT_config.json](ignore/v1.0.0-rc.1_verification/BFA/REDOP/config/candidate/SNT_config.json).
+
+⚠️ The reference has a file of the same name: take the one in `config/candidate/`.
+
+You should see the dataset with one version and one file. Say **done**, or tell me what differs.
+```
+
+- At most about 7 lines of steps. Each value to copy is in bold.
+- **Every action in OpenHEXA has a link to its exact page**, with the real workspace in it (table
+  below), and every file to upload has a link to the local file. Never only "go to Connections".
+- ⚠️ only where a mix-up is likely: the two `SNT_config.json`, the two workspaces, a live workspace.
+- Ask a question only at the step that needs the answer, one at a time, with the file to open.
 - While a run goes on (ERA5 and magic glasses can take hours), say "Nothing to do: I continue on my
   own in ~X min", and wait as below.
-- Ask a question only at the step that needs the answer, one at a time, with the file to open.
+
+**After each "done", check the result yourself**, then say in one line what you found and give the next
+step. If it differs, say what you see and how to fix it; don't go on. The pages start with
+`https://app.openhexa.org/workspaces/<slug>`:
+
+| Action | Page | Check, with the connector |
+|---|---|---|
+| Workspace created | `https://app.openhexa.org/workspaces` | the workspace exists under the exact slug of the report |
+| Image set | `/settings` | `dockerImage` |
+| Connections | `/connections` | same name and slug in both workspaces, type, field names. Values are hidden: a wrong password shows only at the first run |
+| Candidate's config | `/datasets`, then `/datasets/snt-configuration/from/<slug>` | slug `snt-configuration`; the latest version holds `SNT_config.json`, with the size in bytes of the local file |
+| Files uploaded | `/files/configuration`, `/files/data/dhs/raw`, … | exact name and size in bytes, or `wait_files.py` |
+| Pipelines pushed | `/pipelines` | the number of pipelines: 20 in the reference (`push_reference.py --dry-run`) |
+| A run to look at | `/pipelines/<code>/runs/<run id>` | `wait_runs.py` |
+| Webapps installed | `/webapps` | both there, private |
+
+**Every `git push` you hand over names its branch** (`git push origin <branch>`), after you have checked
+which branch is checked out. When the maintainer says it is pushed, check that it arrived: these two
+must print the same SHA. "Pushed" without this check has been wrong before.
+```bash
+git rev-parse HEAD
+gh api repos/<owner>/<repo>/commits/<branch> --jq .sha
+```
 
 ## Waiting
 
@@ -137,8 +180,10 @@ be incomplete. One country and instance at a time, from the repo root:
    Never add `--delete`.
 2. In the clone's `README.md`, add this country's row, or update it: the result is "in progress" while
    the report has no verdict, and the decision is "open" until §4 or §5.
-3. Show the list of copied files, then hand over the `git add`, `git commit` and `git push` commands
-   for the clone. Everyone pushes to `main`; there is no pull request.
+3. Show the list of copied files, then hand over the `git add`, `git commit` and `git push origin main`
+   commands for the clone, starting with a `cd` to it. Everyone pushes to `main`; there is no pull
+   request. Then check that the push arrived ("How to guide the maintainer"), with
+   `git -C ../snt-release-verification rev-parse HEAD` and the repo `BLSQ/snt-release-verification`.
 
 **The candidate's own files** are copied by a separate command, only in §4 and §5, so that pushing a
 country never overwrites a newer `decision.md`. Same order: scan, pull, copy, list, commands.
@@ -329,8 +374,9 @@ Then prepare what the setup needs, before the maintainer uploads anything:
    differ. If the reference differs from the live config, sum up the differences for the maintainer, get
    their yes, and note it in the report.
 
-**3.2 Set up the candidate workspace** (the maintainer). In this order:
-1. Settings → General → **Image** `blsq/openhexa-blsq-r-environment:latest`. A fresh workspace has
+**3.2 Set up the candidate workspace** (the maintainer). In this order, one message each, checked after
+each "done":
+1. Create the workspace, with the slug of the report as its name, then Settings → General → **Image** `blsq/openhexa-blsq-r-environment:latest`. A fresh workspace has
    no R image until you set it, and every R pipeline needs it.
 2. Connections → the country's DHIS2 connection, **with the same name in both workspaces**. Its
    slug is a pipeline parameter.
@@ -353,7 +399,7 @@ zips of the latest survey, the `HR`, `PR`, `KR` and `BR` files ending in `SV.ZIP
 ([`snt_dhs_indicators` readme](../../../pipelines/snt_dhs_indicators/readme.md#inputs)).
 
 **3.3 Set up the reference workspace** (the maintainer; once per country and release).
-1. As 3.2 steps 1–3 and 6: image, DHIS2 connection, Climate data store connection, files.
+1. As 3.2 steps 1–3 and 6: workspace, image, DHIS2 connection, Climate data store connection, files.
 2. Files → `configuration/`: upload the **reference's** `SNT_config.json` (3.1), with the old key names:
    the old code reads it there. Add the live workspace's `configuration/SNT_metadata.json`, as it is.
    Without it, the HTML reports of steps 10 and 17 are missing in the reference (the data is not
