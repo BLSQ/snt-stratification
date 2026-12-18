@@ -1609,7 +1609,7 @@ def run_transformation_notebook(
             progress_bar=False,
         )
     except PapermillExecutionError as e:
-        handle_rkernel_error_with_labels(e, error_labels={"[WARNING]": "warning"})
+        handle_rkernel_error_with_labels(e, error_labels={"[ERROR]": "error", "[WARNING]": "warning"})
         warning_raised = True
     except Exception as e:
         if fallback == "raise":

@@ -2519,7 +2519,10 @@ get_updated_children <- function(new_level_table, group_table, level, target_lev
 
     for (parent_id in parent_level_ids) {
         # Find the old parent in level 6 (the target_level_id in new_level_table corresponds to the old parent level)
-        old_parent <- head(new_level_table[new_level_table[[target_level_id]] == parent_id, ], 1)
+        # Exclude NA ids: `NA == parent_id` is NA, and an NA row index returns an all-NA row, which
+        # would pass as a parent and blank the child's parent columns.
+        is_old_parent <- !is.na(new_level_table[[target_level_id]]) & new_level_table[[target_level_id]] == parent_id
+        old_parent <- head(new_level_table[is_old_parent, ], 1)
 
         if (nrow(old_parent) > 0) {
             # Select child facilities from the table
