@@ -564,31 +564,12 @@ category, whether it may be public:
 - staff names in comments.
 
 Until then the repo owner approves each such item before it is committed. Approved so far, in
-`snt_dhis2_extract/code/NER_pyramid_format.ipynb`: 1 Jira link, 12 organisation-unit-group ids and
-a first name. Redacted: the 7 facility ids, names and coordinates ([VAR-2](#var-2)). The import's
-redactions (15 DHIS2 ids, 2 live workspace names, 1 bucket name, a Niger helper with facility ids
-and coordinates) are kept until this item is settled.
+`snt_dhis2_extract/code/NER_pyramid_format.ipynb`: 2 Jira links, 13 organisation-unit-group ids, a
+first name, and 8 health-facility ids with hand-entered coordinates (public hospital locations,
+2026-12-18, SNT25-745). The import's other redactions (15 DHIS2 ids, 2 live workspace names,
+1 bucket name, a Niger helper with facility ids and coordinates) are kept until this item is settled.
 
 **Owner:** Giulia. **Blocked on:** the PM. **Source:** ADR 0046 discussion, 2026-11-23.
-
-### <a id="var-2"></a>VAR-2 · Restore the redacted coordinates in the NER pyramid notebook
-
-Cell 9 of [`NER_pyramid_format.ipynb`](../pipelines/snt_dhis2_extract/code/NER_pyramid_format.ipynb)
-sets the coordinates of 7 Niger health facilities that have none in DHIS2, so that they can be
-placed under their district (DS). These lines (DHIS2 id, facility name, latitude and longitude
-taken from Google Maps) were redacted before the notebook was published. Until they are back,
-every NER run of `snt_dhis2_extract` logs a `[WARNING]` and leaves those facilities without a
-district. The original lines are in the same cell of
-`pipelines/snt_dhis2_extract/code/NER_pyramid_format.ipynb` in `BLSQ/snt_development` at
-`94cfc383c0f8804d2eba264f26a4bd3d372d94da`.
-
-When [VAR-1](#var-1) allows it, restore them, and remove the `[WARNING]` and the "REDACTED" notes
-from cells 0, 7 and 9, the `reason` in the notebook's `snt_variant` header, and step 5 of the
-[pipeline readme](../pipelines/snt_dhis2_extract/readme.md). If it does not, decide where these
-coordinates live instead, for example in DHIS2 itself. Either way, do this before Niger runs
-from this repo, and check first whether DHIS2 now has coordinates for these facilities.
-
-**Owner:** Giulia. **Blocked on:** [VAR-1](#var-1). **Source:** ADR 0046, commit 3, 2026-11-23.
 
 ### <a id="var-3"></a>VAR-3 · Re-base the NER incidence variant before Niger runs from this repo
 

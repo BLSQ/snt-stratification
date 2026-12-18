@@ -198,8 +198,7 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
   the choice.
 - **Country escape hatches are hardcoded** in `snt_dhis2_extract/pipeline.py`: BFA filters
   `level_4_name` starting `"DS"`; NER rewrites the pyramid through the hook
-  `code/NER_pyramid_format.ipynb`. NER is not ready to run from here: the hook leaves 7 facilities
-  without an ADM2 ([VAR-2](../docs/BACKLOG.md#var-2)) and the incidence variant fails
+  `code/NER_pyramid_format.ipynb`. NER is not ready to run from here: the incidence variant fails
   ([VAR-3](../docs/BACKLOG.md#var-3)). Adding a country may mean adding a branch there — check the
   pyramid levels first.
 - **The external-source pipelines depend on `snt_dhis2_formatting`.** `snt_era5_climate_data`,
