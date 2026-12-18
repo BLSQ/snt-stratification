@@ -344,11 +344,9 @@ Read it as in 3.12.
 - **Country notebooks.** A candidate run that uses a variant logs a `[WARNING]` naming it, and its
   `NOTEBOOK_OVERRIDES` lists it with `SOURCE` `country_variant`; in a country without variants it is
   empty. The reference never runs one.
-- **Niger, until [VAR-2](../../../docs/BACKLOG.md#var-2) and
-  [VAR-3](../../../docs/BACKLOG.md#var-3) are done:** the candidate's extract logs a `[WARNING]`
-  from the pyramid hook (7 facilities without coordinates), and its `snt_dhis2_incidence` is
-  expected to fail at `snt_dhis2_incidence_NER.ipynb`. Record both as known, not as findings, and go
-  on: no later step reads the incidence output.
+- **Niger, until [VAR-3](../../../docs/BACKLOG.md#var-3) is done:** the candidate's
+  `snt_dhis2_incidence` is expected to fail at `snt_dhis2_incidence_NER.ipynb`. Record it as known,
+  not as a finding, and go on: no later step reads the incidence output.
 - **The same failure in both** (same first `[ERROR]`) comes from code the two share, not from this
   candidate. Record it, and don't go on to a step that needs it until it is settled.
 - **A failure in only one** is a finding. Stop and read that run's Messages.
