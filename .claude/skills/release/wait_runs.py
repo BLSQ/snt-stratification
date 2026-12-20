@@ -6,8 +6,11 @@ From the repo root, in the `snt-stratification` conda environment, in the backgr
     python3 .claude/skills/release/wait_runs.py <reference slug>:<run id> <candidate slug>:<run id> \
         --label 05_iqr --out <snapshots dir>
 
-Prints for each run: status, duration, the warnings and errors (repeats counted once), the datasets it
-published and its output files. With ``--label`` and ``--out``, the reference first, it also:
+Prints for each run: status, duration, the warnings and errors (repeats counted once), its last INFO
+lines (5, or ``--info N``; 0 for none), the datasets it published and its output files. The last INFO
+lines are what SKILL.md 3.5-3.10 give as a run's expected last lines.
+
+With ``--label`` and ``--out``, the reference first, it also:
 - names a run that ended in `success` but published no dataset, or wrote no HTML report;
 - summarises the datasets the two runs published (workspace_fetch.py) and compares them
   (compare_summaries.py), if both runs succeeded;
@@ -158,7 +161,27 @@ def run_problems(run: dict) -> list[str]:
     return problems
 
 
-def show_run(slug: str, run_id: str, run: dict) -> None:
+def last_info(run: dict, n: int) -> list[str]:
+    """Take a run's last INFO messages, where its summary lines are.
+
+    Parameters
+    ----------
+    run : dict
+        The run, as read by fetch_run: its messages in the order they were logged.
+    n : int
+        How many; none when 0.
+
+    Returns
+    -------
+    list[str]
+        The messages, oldest first, each cut at 400 characters.
+    """
+    if n <= 0:
+        return []
+    return [m["message"][:400] for m in run["messages"] if m["priority"] == "INFO"][-n:]
+
+
+def show_run(slug: str, run_id: str, run: dict, info: int = 5) -> None:
     """Print the short result of one run.
 
     Parameters
@@ -169,6 +192,8 @@ def show_run(slug: str, run_id: str, run: dict) -> None:
         The run's ID.
     run : dict
         The run, as read by fetch_run.
+    info : int
+        How many of its last INFO messages to print.
     """
     print(f"\n== {slug} · {run['pipeline']['code']} · {run_id}")
     minutes = round((run["duration"] or 0) / 60, 1)
@@ -180,6 +205,8 @@ def show_run(slug: str, run_id: str, run: dict) -> None:
     )
     for (priority, message), n in flagged.items():
         print(f"   {priority} x{n}: {message}")
+    if lines := last_info(run, info):
+        print("   last INFO line(s):" + "".join(f"\n     {line}" for line in lines))
     for version in run["datasetVersions"]:
         print(f"   published: {version['dataset']['slug']}, version {version['name']}")
     for output in run["outputs"]:
@@ -304,6 +331,7 @@ def main() -> None:
     parser.add_argument("runs", nargs="+", help="<workspace slug>:<run id>, the reference first")
     parser.add_argument("--label", help="compare the two runs, under this step name, e.g. 05_iqr")
     parser.add_argument("--out", help="folder for the two summaries, with --label")
+    parser.add_argument("--info", type=int, default=5, help="last INFO messages to print per run; 0 for none")
     parser.add_argument("--every", type=float, default=30, help="seconds between checks")
     parser.add_argument("--max-hours", type=float, default=12)
     args = parser.parse_args()
@@ -316,7 +344,7 @@ def main() -> None:
     runs = [tuple(r.split(":", 1)) for r in args.runs]
     results = wait_for(runs, fetch_run, args.every, args.max_hours)
     for (slug, run_id), run in zip(runs, results, strict=True):
-        show_run(slug, run_id, run)
+        show_run(slug, run_id, run, args.info)
     if out_dir:
         sys.stdout.flush()
         compare_step(runs, results, args.label, out_dir)

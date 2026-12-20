@@ -94,7 +94,7 @@ root and only read.
 | To wait for | Start in the background |
 |---|---|
 | the two runs of a step of 3.11 | `wait_runs.py`, with `--label` and `--out` as in 3.11: it also checks and compares them |
-| any other run (3.5–3.10) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <slug>:<run id>` |
+| any other run (3.5–3.10) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <slug>:<run id>`: check the step's expected last lines in its "last INFO line(s)"; `--info 10` shows more |
 | files the maintainer uploads (3.2, 3.3) | `conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_files.py <folder> <file name> <file name> --in <reference slug> <candidate slug>` |
 | an external server that is down (3.11) | `until curl -sSf -o /dev/null -m 20 https://data.worldpop.org/GIS/Population/; do sleep 300; done`, here for WorldPop |
 
@@ -133,7 +133,8 @@ which returns the whole source:
 sed -n '/^@pipeline(/,/^def /p' ~/snt-release-work/<tag>/snt-stratification-<tag>/pipelines/snt_dhis2_extract/pipeline.py
 sed -n '/^@pipeline(/,/^def /p' ~/snt-release-work/snt_development-<sha>/snt_dhis2_extract/pipeline.py
 ```
-Read a run through `wait_runs.py`, which counts repeated messages once, rather than listing its messages.
+Read a run through `wait_runs.py`, which counts repeated messages once and prints the last 5 INFO
+lines, rather than listing its messages.
 
 ## The verification record
 
@@ -578,7 +579,8 @@ label is the step number and a short name:
 ```bash
 conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/wait_runs.py <reference slug>:<run id> <candidate slug>:<run id> --label 05_iqr --out ignore/<tag>_verification/<CC>/<INSTANCE>/snapshots
 ```
-It waits for both runs, prints their warnings and errors, and compares the datasets they published.
+It waits for both runs, prints their warnings and errors and their last INFO lines, and compares the
+datasets they published.
 Record in the report the status, the first `[ERROR]`, the `[WARNING]`s worth keeping and the result,
 read as in 3.12. Then start the next step, without waiting for the maintainer, unless a line below says
 to stop:

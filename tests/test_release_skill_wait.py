@@ -5,7 +5,7 @@ OpenHEXA is replaced by plain dicts shaped like its answers; nothing is read fro
 
 import pytest
 from wait_files import missing_files
-from wait_runs import column_findings, replaced_versions, run_problems, wait_for
+from wait_runs import column_findings, last_info, replaced_versions, run_problems, show_run, wait_for
 
 
 def ended(status: str = "success", datasets: tuple = ("snt-x",), outputs: tuple = ("report.html",)) -> dict:
@@ -109,3 +109,52 @@ def test_files_of_another_size_are_not_accepted() -> None:
     assert missing_files(states, {"a.tif": None}) == [
         "a.tif has a different size in each workspace: ref 10, rc 7"
     ]
+
+
+def messages(*pairs: tuple[str, str]) -> dict:
+    """Build a run with these (priority, message) pairs, in the order OpenHEXA logged them.
+
+    Returns
+    -------
+    dict
+        The run, with the fields show_run reads.
+    """
+    return {
+        "status": "success",
+        "duration": 60,
+        "pipeline": {"code": "snt-workspace-deployer"},
+        "messages": [{"priority": p, "message": m} for p, m in pairs],
+        "datasetVersions": [],
+        "outputs": [],
+    }
+
+
+def test_last_info_lines_are_the_latest_in_order() -> None:
+    """A deployer's expected last lines (SKILL.md 3.5-3.7) are its last INFO messages."""
+    run = messages(
+        ("INFO", "start"),
+        ("INFO", "Pipelines: 26/26 deployed."),
+        ("WARNING", "pre-release"),
+        ("DEBUG", "detail"),
+        ("INFO", "Webapps: 2/2 installed or up to date."),
+        ("INFO", "Wrote release marker: .snt_release"),
+    )
+    assert last_info(run, 3) == [
+        "Pipelines: 26/26 deployed.",
+        "Webapps: 2/2 installed or up to date.",
+        "Wrote release marker: .snt_release",
+    ]
+    assert last_info(run, 0) == []
+    assert last_info(messages(("WARNING", "only")), 5) == []
+
+
+def test_show_run_prints_the_last_info_lines_after_the_warnings(capsys: pytest.CaptureFixture) -> None:
+    """The INFO lines come under their own heading, so they are not read as warnings."""
+    run = messages(("INFO", "first"), ("WARNING", "careful"), ("INFO", "last"))
+    show_run("snt-x", "r1", run, info=1)
+    out = capsys.readouterr().out
+    assert "WARNING x1: careful" in out
+    assert "last INFO line(s):\n     last" in out
+    assert "first" not in out
+    show_run("snt-x", "r1", run, info=0)
+    assert "INFO" not in capsys.readouterr().out
