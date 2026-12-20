@@ -15,6 +15,11 @@ hash of its value. Datasets are keyed by slug, which ADR 0049 left unchanged, so
 workspace on the old dataset keys compares with one on the new keys. The data is read in memory and
 never written: only names, counts and hashes are. Compare two summaries with compare_summaries.py.
 
+A table that holds a name of the rename map, as a column or as a value of its ``INDICATOR`` column, is
+also described as the reference would write it: each new name replaced by the old one (ADR 0051), and
+hashed whatever its column order. The map is ADR 0051's four indicators (RENAMES); ``--rename NEW=OLD``
+adds a pair. ADR 0049 needs none: it renamed dataset keys, and datasets are matched by slug.
+
 ``file`` downloads one workspace file, such as ``snt_status/status_latest.json``, into
 ``<out dir>``. Data files (.csv, .parquet, .xlsx, .rds, .geojson, .tif) are refused.
 
@@ -48,6 +53,10 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 CONFIG_DATASET = "snt-configuration"
 CONFIG_FILE = "SNT_config.json"
 DATA_SUFFIXES = {".csv", ".parquet", ".xlsx", ".xls", ".rds", ".geojson", ".tif", ".tiff"}
+# ADR 0051 §1: each name this repo's pipelines write, with the name the old pipelines write instead.
+RENAMES = {f"{p}_PREGNANT_WOMEN": f"{p}_PREGNANT_WOMAN" for p in ("SUSP", "TEST", "CONF", "PRES")}
+# Columns of long tables whose values are indicator names.
+VALUE_COLUMNS = ("INDICATOR",)
 
 
 def connect(slug: str) -> None:
@@ -253,7 +262,59 @@ def save_config(slug: str, source: str, version_name: str | None, out_dir: Path)
     return target
 
 
-def table_summary(content: bytes, suffix: str) -> dict:
+def content_hash(df: pd.DataFrame) -> str:
+    """Hash a table's values, whatever the order of its rows.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        The table.
+
+    Returns
+    -------
+    str
+        The sha256 of the sorted row hashes; values are compared as text.
+    """
+    row_hashes = pd.util.hash_pandas_object(df.astype(str), index=False).sort_values().to_numpy()
+    return hashlib.sha256(row_hashes.tobytes()).hexdigest()
+
+
+def renamed_summary(df: pd.DataFrame, renames: dict[str, str]) -> dict | None:
+    """Describe a table as the reference would write it, if it holds a name of the rename map.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        The table.
+    renames : dict[str, str]
+        Each new name, with the old name it replaces.
+
+    Returns
+    -------
+    dict | None
+        ``columns`` and ``dtypes`` after renaming, ``content_hash`` with the columns sorted by name, so
+        that their order does not matter, and what was renamed: ``renamed_columns`` and the number of
+        ``renamed_values``. None when the table holds none of the names, old or new.
+    """
+    names = set(renames) | set(renames.values())
+    value_columns = [c for c in VALUE_COLUMNS if c in df.columns]
+    if not names & set(df.columns) and not any(df[c].isin(names).any() for c in value_columns):
+        return None
+    renamed = df.rename(columns=renames)
+    renamed_values = 0
+    for c in value_columns:
+        renamed_values += int(df[c].isin(list(renames)).sum())
+        renamed[c] = df[c].replace(renames)
+    return {
+        "columns": list(renamed.columns),
+        "dtypes": {c: str(t) for c, t in renamed.dtypes.items()},
+        "content_hash": content_hash(renamed[sorted(renamed.columns)]),
+        "renamed_columns": sorted(c for c in df.columns if c in renames),
+        "renamed_values": renamed_values,
+    }
+
+
+def table_summary(content: bytes, suffix: str, renames: dict[str, str] = RENAMES) -> dict:
     """Describe a table by its shape and an order-independent hash of its content.
 
     Parameters
@@ -262,24 +323,28 @@ def table_summary(content: bytes, suffix: str) -> dict:
         The file's content.
     suffix : str
         ``.parquet`` or ``.csv``.
+    renames : dict[str, str]
+        The rename map, for renamed_summary.
 
     Returns
     -------
     dict
-        ``rows``, ``columns``, ``dtypes`` and ``content_hash`` (sha256 of the sorted row hashes, so
-        row order does not matter; values are compared as text).
+        ``rows``, ``columns``, ``dtypes`` and ``content_hash`` (row order does not matter), plus
+        ``renamed`` when renamed_summary gives one.
     """
     if suffix == ".parquet":
         df = pd.read_parquet(io.BytesIO(content))
     else:
         df = pd.read_csv(io.BytesIO(content), low_memory=False)
-    row_hashes = pd.util.hash_pandas_object(df.astype(str), index=False).sort_values().to_numpy()
-    return {
+    info = {
         "rows": len(df),
         "columns": list(df.columns),
         "dtypes": {c: str(t) for c, t in df.dtypes.items()},
-        "content_hash": hashlib.sha256(row_hashes.tobytes()).hexdigest(),
+        "content_hash": content_hash(df),
     }
+    if (renamed := renamed_summary(df, renames)) is not None:
+        info["renamed"] = renamed
+    return info
 
 
 def hash_json(value: object) -> str:
@@ -298,7 +363,7 @@ def hash_json(value: object) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-def describe_content(filename: str, content: bytes) -> dict:
+def describe_content(filename: str, content: bytes, renames: dict[str, str] = RENAMES) -> dict:
     """Describe what a table, a shapes file or a parameter file holds, for compare_summaries.py.
 
     Parameters
@@ -307,6 +372,8 @@ def describe_content(filename: str, content: bytes) -> dict:
         The file's name in the dataset.
     content : bytes
         The file's content.
+    renames : dict[str, str]
+        The rename map, for tables.
 
     Returns
     -------
@@ -315,7 +382,7 @@ def describe_content(filename: str, content: bytes) -> dict:
     """
     suffix = Path(filename).suffix.lower()
     if suffix in {".parquet", ".csv"}:
-        return table_summary(content, suffix)
+        return table_summary(content, suffix, renames)
     if suffix == ".geojson":
         # The top-level "name" is the temporary file the shapes were written through: random.
         shapes = {k: v for k, v in json.loads(content).items() if k != "name"}
@@ -325,7 +392,7 @@ def describe_content(filename: str, content: bytes) -> dict:
     return {}
 
 
-def describe_file(filename: str, content: bytes) -> dict:
+def describe_file(filename: str, content: bytes, renames: dict[str, str] = RENAMES) -> dict:
     """Describe one dataset file by its size, hashes and structure, never by its values.
 
     Parameters
@@ -334,6 +401,8 @@ def describe_file(filename: str, content: bytes) -> dict:
         The file's name in the dataset.
     content : bytes
         The file's content.
+    renames : dict[str, str]
+        The rename map, for tables.
 
     Returns
     -------
@@ -343,13 +412,15 @@ def describe_file(filename: str, content: bytes) -> dict:
     """
     info = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
     try:
-        info |= describe_content(filename, content)
+        info |= describe_content(filename, content, renames)
     except Exception as e:
         info["read_error"] = str(e)
     return info
 
 
-def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> None:
+def summary(
+    slug: str, label: str, out_dir: Path, only: list[str] | None, renames: dict[str, str] = RENAMES
+) -> None:
     """Write the summary of the workspace's SNT datasets.
 
     Prints one line per file as it goes: a summary downloads every file, and the DHIS2 extracts are
@@ -365,6 +436,8 @@ def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> Non
         Where to write ``<slug>__<label>_summary.json``.
     only : list[str] | None
         Dataset slugs to summarise; all those in the config when None.
+    renames : dict[str, str]
+        The rename map, for tables; written into the summary.
     """
     config, config_source = load_config(slug)
     print(f"Config read from {config_source}", flush=True)
@@ -374,6 +447,7 @@ def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> Non
         "label": label,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "config_source": config_source,
+        "renames": renames,
         "datasets": {},
     }
     for ds_slug in only or sorted(keys):
@@ -391,7 +465,7 @@ def summary(slug: str, label: str, out_dir: Path, only: list[str] | None) -> Non
                 print(f"  {ds_slug} / {f.filename} …", flush=True)
                 response = requests.get(f.download_url, timeout=600)
                 response.raise_for_status()
-                files[f.filename] = describe_file(f.filename, response.content)
+                files[f.filename] = describe_file(f.filename, response.content, renames)
             entry |= {
                 "present": True,
                 "version": version.name,
@@ -414,6 +488,7 @@ def main() -> None:
     s.add_argument("label")
     s.add_argument("out_dir")
     s.add_argument("--only", help="comma-separated dataset slugs")
+    s.add_argument("--rename", action="append", default=[], help="NEW=OLD, added to ADR 0051's renames")
     f = sub.add_parser("file", help="download one workspace file")
     f.add_argument("slug")
     f.add_argument("path")
@@ -429,7 +504,10 @@ def main() -> None:
     connect(args.slug)
     require_access(args.slug)
     if args.command == "summary":
-        summary(args.slug, args.label, out_dir, args.only.split(",") if args.only else None)
+        if bad := [r for r in args.rename if r.count("=") != 1]:
+            sys.exit(f"Write each --rename as NEW=OLD: {bad}")
+        renames = RENAMES | dict(r.split("=") for r in args.rename)
+        summary(args.slug, args.label, out_dir, args.only.split(",") if args.only else None, renames)
     elif args.command == "config":
         save_config(args.slug, args.source, args.version, out_dir)
     else:

@@ -8,6 +8,12 @@ reference on the old keys compares with a candidate on the new ones. PASS = ever
 in both, the same file names, and no difference in any file: for a table, the same columns (names
 and order), types, row count and values, row order ignored.
 
+A table whose column names or INDICATOR values were renamed by ADR 0051 differs as it is. When both
+summaries describe it also under the old names (workspace_fetch.py does, with its rename map), those
+descriptions are compared too: the table passes if they are the same, in any column order (the configs
+may list the renamed indicators in another order). The line says what B had renamed, and when the
+column order differs. Everywhere else, the column order stays part of the comparison.
+
 Two kinds of file never have the same bytes, so only what matters in them is compared:
 - shapes (.geojson): everything but the top-level "name", a random temporary file name;
 - {CC}_parameters.json: everything but the run time and the settings that only one of the two codes
@@ -72,7 +78,49 @@ def compare_tables(x: dict, y: dict) -> tuple[bool, str, list[str]]:
         f"rows {x.get('rows')} / {y.get('rows')}, columns {'same' if same_cols else 'DIFFER'}, "
         f"dtypes {'same' if same_types else 'differ'}, content {'identical' if same_content else 'differs'}"
     )
-    return same_cols and same_types and same_content and x.get("rows") == y.get("rows"), text, details
+    same = same_cols and same_types and same_content and x.get("rows") == y.get("rows")
+    if same or not (x.get("renamed") and y.get("renamed")):
+        return same, text, details
+    same, renamed_text, renamed_details = compare_renamed(x, y)
+    return same, f"{text}; {renamed_text}", renamed_details
+
+
+def compare_renamed(x: dict, y: dict) -> tuple[bool, str, list[str]]:
+    """Compare two tables as the reference writes them, B's new names replaced by the old ones.
+
+    Parameters
+    ----------
+    x, y : dict
+        The file's entry in summary A and in summary B, each with its ``renamed`` description.
+
+    Returns
+    -------
+    tuple[bool, str, list[str]]
+        Whether they are the same, in any column order, the description, and the columns still
+        found on one side only after renaming.
+    """
+    rx, ry = x["renamed"], y["renamed"]
+    if rx["columns"] == ry["columns"]:
+        columns = "same"
+    elif sorted(rx["columns"]) == sorted(ry["columns"]):
+        columns = "same, in another order"
+    else:
+        columns = "DIFFER"
+    same_types = rx["dtypes"] == ry["dtypes"]
+    same_content = rx["content_hash"] == ry["content_hash"]
+    text = (
+        f"after renaming B back ({len(ry['renamed_columns'])} column(s), {ry['renamed_values']} INDICATOR "
+        f"value(s)): columns {columns}, dtypes {'same' if same_types else 'differ'}, "
+        f"content {'identical' if same_content else 'differs'}"
+    )
+    same = columns != "DIFFER" and same_types and same_content and x.get("rows") == y.get("rows")
+    details = []
+    if columns == "DIFFER":
+        details = [
+            f"after renaming, only in A: {sorted(set(rx['columns']) - set(ry['columns']))}",
+            f"after renaming, only in B: {sorted(set(ry['columns']) - set(rx['columns']))}",
+        ]
+    return same, text, details
 
 
 def compare_parameters(x: dict, y: dict) -> tuple[bool, str, list[str]]:
@@ -175,7 +223,10 @@ def main() -> None:
         sys.exit("Usage: compare_summaries.py A_summary.json B_summary.json (A = reference, B = candidate)")
     a, b = (json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:3])
     lines, problems = compare(a, b)
-    print(f"A = {a['workspace']} ({a['generated_at']})\nB = {b['workspace']} ({b['generated_at']})\n")
+    print(f"A = {a['workspace']} ({a['generated_at']})\nB = {b['workspace']} ({b['generated_at']})")
+    if renames := b.get("renames"):
+        print("Renamed back in B: " + ", ".join(f"{new} → {old}" for new, old in sorted(renames.items())))
+    print()
     print("\n".join(lines))
     print(f"\n{'PASS' if problems == 0 else f'FAIL: {problems} problem(s)'}")
 

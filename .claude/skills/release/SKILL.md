@@ -656,6 +656,15 @@ differences print `ok`:
   They are listed on the line. Any other setting that differs is a `FAIL`: usually the two runs did
   not get the same parameters.
 
+Tables with indicators ADR 0051 renamed (`SUSP_ / TEST_ / CONF_ / PRES_PREGNANT_WOMEN` in the
+candidate, `…_WOMAN` in the reference), as columns or as values of a long table's `INDICATOR` column,
+differ as they are. `workspace_fetch.py` also describes them under the old names, and the script
+compares that too: the line goes on with `after renaming B back (…)`, and prints `ok` if the tables are
+then the same, in any column order. `columns same, in another order` on such a line is expected when
+the two configs list the indicators in another order (compare them, 3.1). Only renamed tables are let
+off their column order. A pair to rename that is not ADR 0051's is given to both summaries with
+`--rename NEW=OLD`.
+
 A `FAIL` to expect: a country variant the candidate ran makes its outputs differ (the reference runs
 the generic notebook).
 

@@ -148,3 +148,90 @@ def test_file_in_one_workspace_only_is_a_problem() -> None:
     lines, problems = compare(summary("ref", {"BFA_x.csv": b"YEAR\n2023\n"}), summary("rc", {}))
     assert problems == 1
     assert any("only in A" in line for line in lines)
+
+
+# ADR 0051: the reference writes the old names, the candidate the new ones.
+WIDE_OLD = b"YEAR,ADM2_ID,CONF,CONF_PREGNANT_WOMAN,PRES_PREGNANT_WOMAN\n2023,a,5,1,2\n2024,b,6,3,4\n"
+WIDE_NEW = b"YEAR,ADM2_ID,CONF,CONF_PREGNANT_WOMEN,PRES_PREGNANT_WOMEN\n2024,b,6,3,4\n2023,a,5,1,2\n"
+LONG_OLD = b"YEAR,ADM2_ID,INDICATOR,VALUE\n2023,a,CONF,5\n2023,a,CONF_PREGNANT_WOMAN,1\n"
+LONG_NEW = b"YEAR,ADM2_ID,INDICATOR,VALUE\n2023,a,CONF,5\n2023,a,CONF_PREGNANT_WOMEN,1\n"
+
+
+def test_columns_renamed_by_adr_0051_pass_once_renamed_back() -> None:
+    """Niger's routine table: only the four columns' names differ."""
+    problems, text = run("NER_routine.csv", WIDE_OLD, WIDE_NEW)
+    assert problems == 0, text
+    assert "after renaming B back (2 column(s), 0 INDICATOR value(s))" in text
+    assert "content identical" in text
+    assert "only in A" not in text
+
+
+def test_a_column_still_missing_after_renaming_is_named() -> None:
+    """Renaming back explains four names, not a fifth column that is gone."""
+    fewer = b"YEAR,ADM2_ID,CONF_PREGNANT_WOMEN,PRES_PREGNANT_WOMEN\n2024,b,3,4\n2023,a,1,2\n"
+    problems, text = run("NER_routine.csv", WIDE_OLD, fewer)
+    assert problems == 1
+    assert "after renaming, only in A: ['CONF']" in text
+
+
+def test_renamed_columns_with_another_value_are_a_problem() -> None:
+    """Renaming back hides names only, never values."""
+    changed = WIDE_NEW.replace(b",3,4\n", b",3,9\n")
+    problems, text = run("NER_routine.csv", WIDE_OLD, changed)
+    assert problems == 1
+    assert "content differs" in text.split("after renaming B back")[1]
+
+
+def test_renamed_columns_in_another_order_pass_and_say_so() -> None:
+    """Niger: the two configs list the renamed indicators in another order, so their columns move."""
+    moved = b"YEAR,ADM2_ID,CONF,PRES_PREGNANT_WOMEN,CONF_PREGNANT_WOMEN\n2023,a,5,2,1\n2024,b,6,4,3\n"
+    problems, text = run("NER_routine.csv", WIDE_OLD, moved)
+    assert problems == 0, text
+    assert "ok   NER_routine.csv" in text
+    assert "columns same, in another order" in text
+    assert "content identical" in text
+
+
+def test_another_column_order_without_renaming_is_still_a_problem() -> None:
+    """Only a renamed table is let off its column order: elsewhere the order stays strict."""
+    problems, text = run("BFA_x.csv", b"YEAR,CASES\n2023,1\n", b"CASES,YEAR\n1,2023\n")
+    assert problems == 1
+    assert "after renaming" not in text
+
+
+def test_indicator_values_renamed_by_adr_0051_pass_once_renamed_back() -> None:
+    """Niger's outliers_detected table: a long table holds the names as INDICATOR values."""
+    problems, text = run("NER_routine_outliers_detected.csv", LONG_OLD, LONG_NEW)
+    assert problems == 0, text
+    assert "0 column(s), 1 INDICATOR value(s)" in text
+
+
+def test_a_table_without_the_renamed_names_is_described_once() -> None:
+    """Only tables that hold a renamed name pay for the second description."""
+    assert "renamed" not in describe_file("BFA_x.csv", b"YEAR,CASES\n2023,1\n")
+    assert "renamed" in describe_file("NER_routine.csv", WIDE_OLD)
+
+
+def test_another_rename_map_can_be_given() -> None:
+    """The map is a parameter: ADR 0051's is only the default."""
+    old, new = b"YEAR,OLD_NAME\n2023,1\n", b"YEAR,NEW_NAME\n2023,1\n"
+    renames = {"NEW_NAME": "OLD_NAME"}
+    a = summary("ref", {"x.csv": old})
+    b = summary("rc", {"x.csv": new})
+    assert compare(a, b)[1] == 1
+    a["datasets"]["snt-x"]["files"]["x.csv"] = describe_file("x.csv", old, renames)
+    b["datasets"]["snt-x"]["files"]["x.csv"] = describe_file("x.csv", new, renames)
+    assert compare(a, b)[1] == 0
+
+
+def test_the_renamed_description_holds_no_value() -> None:
+    """Names, counts and hashes only (ADR 0053), as in the rest of the summary."""
+    described = json.dumps(describe_file("NER_routine.csv", WIDE_OLD.replace(b"5,1,2", b"5,77777,2")))
+    assert "77777" not in described
+
+
+def test_an_older_summary_without_the_renamed_description_still_fails() -> None:
+    """Nothing is passed on a summary that cannot show the tables are the same."""
+    a, b = summary("ref", {"NER_routine.csv": WIDE_OLD}), summary("rc", {"NER_routine.csv": WIDE_NEW})
+    del a["datasets"]["snt-x"]["files"]["NER_routine.csv"]["renamed"]
+    assert compare(a, b)[1] == 1
