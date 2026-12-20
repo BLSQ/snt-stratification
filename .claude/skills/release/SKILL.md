@@ -354,10 +354,18 @@ Then prepare what the setup needs, before the maintainer uploads anything:
    gh api repos/BLSQ/snt_development/commits/main --jq .sha
    mkdir -p ~/snt-release-work/snt_development-<sha> && gh api repos/BLSQ/snt_development/tarball/<sha> | tar xz -C ~/snt-release-work/snt_development-<sha> --strip-components=1
    ```
-2. **The live config**, as `config/live/SNT_config.json` in the country's record. The maintainer
-   downloads it from the live workspace: Files → `configuration/SNT_config.json`. If a script says that
-   a token is refused, don't have them add the live workspace to the CLI: it would become the active one
-   for pushes.
+2. **The live config**, as `config/live/SNT_config.json` in the country's record. If
+   `~/.openhexa.ini` already holds a token for the live workspace, fetch it yourself. This lists the
+   workspaces that have one, without the tokens:
+   ```bash
+   python3 -c "import configparser, pathlib; i = configparser.ConfigParser(); i.read(pathlib.Path.home() / '.openhexa.ini'); print(sorted(i['workspaces']))"
+   conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/workspace_fetch.py config <live slug> ignore/<tag>_verification/<CC>/<INSTANCE>/config/live --from files
+   ```
+   `--from files`, because the live workspace runs the old pipelines, which read
+   `configuration/SNT_config.json`. The script prints the size, for the report. Without a token, the
+   maintainer downloads that file from the live workspace's Files. If a script says that a token is
+   refused, don't have them add the live workspace to the CLI: it would become the active one for
+   pushes.
 3. **The reference's config**, as `config/reference/SNT_config.json`: the live one, unchanged, if the
    check below accepts it. A live config with an older structure is rejected
    ([ADR 0054](../../../docs/decisions/0054-reference-config-adapted-when-rejected.md); the country's
@@ -371,6 +379,16 @@ Then prepare what the setup needs, before the maintainer uploads anything:
    `…_PREGNANT_WOMEN` ([ADR 0051](../../../docs/decisions/0051-pregnant-women-spelled-plural.md)). The
    comparison with the reference then shows those routine columns under their new names. Its
    `COUNTRY_CODE` must be the country's: it decides which variants run.
+
+   A country may already have a workspace on this repo's pipelines, a demo for example, whose
+   `SNT_CONFIGURATION` dataset holds a config with the new keys. If the maintainer proposes to use it
+   instead, fetch it (the latest version, or the one named with `--version <name>`):
+   ```bash
+   conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/workspace_fetch.py config <that workspace's slug> ignore/<tag>_verification/<CC>/<INSTANCE>/config/candidate --from dataset
+   ```
+   Record in the report the workspace and the version's name and id that the script prints. Then
+   check it as below: against the reference, anything but the renamed keys is a difference to show the
+   maintainer.
 5. **Check both.** `--lib` is the `snt_lib` version the pipelines install, the ref after
    `snt_utils.git@` in `snt_dhis2_extract/requirements.txt` of each download (today `release-v1` for the
    old code, `v2.1.0` for the candidate):

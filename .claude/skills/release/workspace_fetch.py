@@ -1,9 +1,10 @@
-"""Read an OpenHEXA workspace from this machine, for the `release` skill (SKILL.md, steps 3.8 and 3.11-3.12).
+"""Read an OpenHEXA workspace from this machine, for the `release` skill (SKILL.md 3.1, 3.8, 3.11-3.12).
 
-Two commands, run from the repo root in the `snt-stratification` conda environment:
+Three commands, run from the repo root in the `snt-stratification` conda environment:
 
     python3 .claude/skills/release/workspace_fetch.py summary <slug> <label> <out dir> [--only SLUG,...]
     python3 .claude/skills/release/workspace_fetch.py file <slug> <file path> <out dir>
+    python3 .claude/skills/release/workspace_fetch.py config <slug> <out dir> --from dataset|files
 
 ``summary`` writes ``<out dir>/<workspace slug>__<label>_summary.json``: for every file in the latest
 version of each dataset named in the workspace's SNT_config.json (or only the dataset slugs given
@@ -16,6 +17,12 @@ never written: only names, counts and hashes are. Compare two summaries with com
 
 ``file`` downloads one workspace file, such as ``snt_status/status_latest.json``, into
 ``<out dir>``. Data files (.csv, .parquet, .xlsx, .rds, .geojson, .tif) are refused.
+
+``config`` writes a workspace's SNT_config.json as ``<out dir>/SNT_config.json``, and refuses to replace
+one already there. ``--from dataset`` reads the SNT_CONFIGURATION dataset, where this repo's pipelines
+read it (ADR 0043): its latest version, or the one named with ``--version``. ``--from files`` reads
+``configuration/SNT_config.json``, where the old pipelines read it. Which one is never guessed: a
+workspace on the old pipelines may also hold an SNT_CONFIGURATION dataset they never read.
 
 The token is the one ``openhexa workspaces add <workspace slug>`` saved in ``~/.openhexa.ini``; it is
 never printed. ``<out dir>`` must be under the repo's git-ignored ``ignore/`` folder, or outside the
@@ -169,6 +176,81 @@ def load_config(slug: str) -> tuple[dict, str]:
     response = requests.get(config_file.download_url, timeout=600)
     response.raise_for_status()
     return response.json(), f"dataset {CONFIG_DATASET}, version {version.name}"
+
+
+def config_from_dataset(version_name: str | None) -> tuple[bytes, str]:
+    """Download SNT_config.json from a version of the connected workspace's SNT_CONFIGURATION dataset.
+
+    Parameters
+    ----------
+    version_name : str | None
+        The version's name; the latest version when None.
+
+    Returns
+    -------
+    tuple[bytes, str]
+        The file's content, and where it was read from: dataset, version name and version id.
+    """
+    try:
+        dataset = workspace.get_dataset(CONFIG_DATASET)
+    except Exception:  # the SDK raises when the dataset does not exist
+        sys.exit(
+            f"No {CONFIG_DATASET} dataset in this workspace. On the old pipelines? Then use --from files."
+        )
+    if version_name is None:
+        version = dataset.latest_version
+        if version is None:
+            sys.exit(f"{CONFIG_DATASET} has no version yet.")
+    else:
+        version = next((v for v in dataset.versions if v.name == version_name), None)
+        if version is None:
+            sys.exit(f"{CONFIG_DATASET} has no version named {version_name}.")
+    config_file = version.get_file(CONFIG_FILE)
+    if config_file is None:
+        sys.exit(f"{CONFIG_FILE} is not in version {version.name} of {CONFIG_DATASET}.")
+    response = requests.get(config_file.download_url, timeout=600)
+    response.raise_for_status()
+    return response.content, f"dataset {CONFIG_DATASET}, version {version.name}, id {version.id}"
+
+
+def save_config(slug: str, source: str, version_name: str | None, out_dir: Path) -> Path:
+    """Write the workspace's SNT_config.json as ``<out dir>/SNT_config.json``, never over an existing one.
+
+    Parameters
+    ----------
+    slug : str
+        The workspace slug, already connected with connect().
+    source : str
+        ``dataset`` (SNT_CONFIGURATION, this repo's pipelines) or ``files`` (``configuration/``, the
+        old pipelines).
+    version_name : str | None
+        With ``dataset``, the version to read; the latest when None. Refused with ``files``.
+    out_dir : Path
+        The folder to write into.
+
+    Returns
+    -------
+    Path
+        The file written.
+    """
+    target = out_dir / CONFIG_FILE
+    if target.exists():
+        sys.exit(f"{target} exists already: not replaced. Move it away first if it is to be fetched again.")
+    if source == "dataset":
+        content, origin = config_from_dataset(version_name)
+    elif version_name is not None:
+        sys.exit("--version names a dataset version: it needs --from dataset.")
+    else:
+        key = f"configuration/{CONFIG_FILE}"
+        content, origin = download_object(slug, key), f"Files, {key}"
+    try:
+        json.loads(content)
+    except ValueError:
+        sys.exit(f"What {origin} holds is not JSON: not written.")
+    target.write_bytes(content)
+    print(f"Config of {slug} read from {origin}, {len(content)} bytes")
+    print(f"Written: {target}")
+    return target
 
 
 def table_summary(content: bytes, suffix: str) -> dict:
@@ -336,6 +418,11 @@ def main() -> None:
     f.add_argument("slug")
     f.add_argument("path")
     f.add_argument("out_dir")
+    c = sub.add_parser("config", help="download the workspace's SNT_config.json")
+    c.add_argument("slug")
+    c.add_argument("out_dir")
+    c.add_argument("--from", dest="source", required=True, choices=["dataset", "files"])
+    c.add_argument("--version", help="the SNT_CONFIGURATION version's name; the latest when omitted")
     args = parser.parse_args()
 
     out_dir = checked_out_dir(args.out_dir)
@@ -343,6 +430,8 @@ def main() -> None:
     require_access(args.slug)
     if args.command == "summary":
         summary(args.slug, args.label, out_dir, args.only.split(",") if args.only else None)
+    elif args.command == "config":
+        save_config(args.slug, args.source, args.version, out_dir)
     else:
         if Path(args.path).suffix.lower() in DATA_SUFFIXES:
             sys.exit(f"{args.path} is a data file: refused, so no country data lands on disk.")

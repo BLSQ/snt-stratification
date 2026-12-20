@@ -3,6 +3,9 @@
 No network: OpenHEXA's answer and snt_lib's source are replaced by small stand-ins.
 """
 
+from dataclasses import dataclass
+from pathlib import Path
+
 import pytest
 import workspace_fetch
 from check_config import differences, old_indicator_keys, validator_from
@@ -102,3 +105,121 @@ def test_a_network_error_is_not_called_a_refused_token(monkeypatch: pytest.Monke
     monkeypatch.setattr(workspace_fetch, "graphql", drop)
     with pytest.raises(ConnectionError):
         workspace_fetch.require_access("snt-x")
+
+
+@dataclass
+class FakeFile:
+    """A dataset file whose download URL is its content."""
+
+    download_url: bytes
+
+
+class FakeVersion:
+    """A version of SNT_CONFIGURATION holding one SNT_config.json."""
+
+    def __init__(self, name: str, content: bytes | None) -> None:
+        self.name, self.id, self.content = name, f"id-{name}", content
+
+    def get_file(self, filename: str) -> FakeFile | None:
+        """Return SNT_config.json, if this version holds it.
+
+        Returns
+        -------
+        FakeFile | None
+            The file, or None as the SDK answers for a missing one.
+        """
+        return FakeFile(self.content) if filename == "SNT_config.json" and self.content else None
+
+
+class FakeDataset:
+    """SNT_CONFIGURATION with its versions, the latest first."""
+
+    def __init__(self, *versions: FakeVersion) -> None:
+        self.versions = list(versions)
+        self.latest_version = versions[0] if versions else None
+
+
+class FakeResponse:
+    """What requests.get returns, for a URL that is the content itself."""
+
+    def __init__(self, content: bytes) -> None:
+        self.content = content
+
+    def raise_for_status(self) -> None:
+        """Never fails."""
+
+
+@pytest.fixture
+def config_dataset(monkeypatch: pytest.MonkeyPatch) -> FakeDataset:
+    """A workspace whose SNT_CONFIGURATION has two versions, and downloads that need no network.
+
+    Returns
+    -------
+    FakeDataset
+        The dataset, latest version ``new``, older ``old``.
+    """
+    dataset = FakeDataset(FakeVersion("new", b'{"v": 2}'), FakeVersion("old", b'{"v": 1}'))
+    monkeypatch.setattr(workspace_fetch.workspace, "get_dataset", lambda slug: dataset)
+    monkeypatch.setattr(workspace_fetch.requests, "get", lambda url, timeout: FakeResponse(url))
+    return dataset
+
+
+def test_config_from_the_dataset_is_its_latest_version(config_dataset: FakeDataset, tmp_path: Path) -> None:
+    """A workspace on this repo's pipelines: the version they read, named with its id for the report."""
+    target = workspace_fetch.save_config("snt-x", "dataset", None, tmp_path)
+    assert target == tmp_path / "SNT_config.json"
+    assert target.read_bytes() == b'{"v": 2}'
+
+
+def test_config_from_a_named_version(
+    config_dataset: FakeDataset, tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    """--version picks an older one, and the output names it with its id."""
+    workspace_fetch.save_config("snt-x", "dataset", "old", tmp_path)
+    assert (tmp_path / "SNT_config.json").read_bytes() == b'{"v": 1}'
+    assert "version old, id id-old" in capsys.readouterr().out
+    (tmp_path / "SNT_config.json").unlink()
+    with pytest.raises(SystemExit, match="no version named missing"):
+        workspace_fetch.save_config("snt-x", "dataset", "missing", tmp_path)
+
+
+def test_config_is_never_written_over_an_existing_one(config_dataset: FakeDataset, tmp_path: Path) -> None:
+    """A saved live config must not be replaced by a second fetch."""
+    (tmp_path / "SNT_config.json").write_text("{}")
+    with pytest.raises(SystemExit, match="not replaced"):
+        workspace_fetch.save_config("snt-x", "dataset", None, tmp_path)
+    assert (tmp_path / "SNT_config.json").read_text() == "{}"
+
+
+def test_config_from_files_reads_the_old_pipelines_place(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A workspace on the old pipelines: configuration/SNT_config.json, whatever datasets it has."""
+    asked = []
+    monkeypatch.setattr(workspace_fetch, "download_object", lambda slug, key: asked.append(key) or b"{}")
+    workspace_fetch.save_config("snt-live", "files", None, tmp_path)
+    assert asked == ["configuration/SNT_config.json"]
+    with pytest.raises(SystemExit, match="needs --from dataset"):
+        workspace_fetch.save_config("snt-live", "files", "v1", tmp_path / "other")
+
+
+def test_a_workspace_without_the_dataset_points_to_files(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The SDK raises for a missing dataset: say what to try instead."""
+
+    def missing(slug: str) -> None:
+        raise ValueError("does not exist")
+
+    monkeypatch.setattr(workspace_fetch.workspace, "get_dataset", missing)
+    with pytest.raises(SystemExit, match="--from files"):
+        workspace_fetch.save_config("snt-x", "dataset", None, tmp_path)
+    assert not (tmp_path / "SNT_config.json").exists()
+
+
+def test_a_config_that_is_not_json_is_not_written(config_dataset: FakeDataset, tmp_path: Path) -> None:
+    """An HTML error page saved as SNT_config.json would pass for a config."""
+    config_dataset.latest_version.content = b"<html>"
+    with pytest.raises(SystemExit, match="not JSON"):
+        workspace_fetch.save_config("snt-x", "dataset", None, tmp_path)
+    assert not (tmp_path / "SNT_config.json").exists()
