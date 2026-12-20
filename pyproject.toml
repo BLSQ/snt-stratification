@@ -95,8 +95,8 @@ suppress-none-returning = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Lets tests import the scripts in tools/ by name (import build_manifest).
-pythonpath = ["tools"]
+# Lets tests import the scripts in tools/ and in the release skill by name (import build_manifest).
+pythonpath = ["tools", ".claude/skills/release"]
 
 [dependency-groups]
 dev = [
