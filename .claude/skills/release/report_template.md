@@ -23,7 +23,7 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 | Reference workspace | `snt-v100-ref-<cc>` |
 | Reference code | `snt_development@<sha>` |
 | Candidate config | `SNT_CONFIGURATION`, version |
-| Reference config | Files → `configuration/SNT_config.json`, uploaded on |
+| Reference config | Files → `configuration/SNT_config.json`, uploaded on … (size). Also uploaded: `configuration/SNT_metadata.json` (size); the country files of `countries/<CC>.md`, if any (size) |
 | Pipelines not run here | (each with the maintainer's reason, the later steps it blocks, and the country that will test them) |
 
 **The agent runs pipelines only in the two workspaces above.**
@@ -39,6 +39,7 @@ Ticks: ✅ done and as expected · ❌ failed or unexpected (say why) · ⏭ ski
 | `openhexa-deploy` connection | ⬜ | n/a |
 | Pipelines installed (candidate: the deployer; reference: 20 pushes) | ⬜ | ⬜ |
 | `configuration/SNT_metadata.json` | n/a | ⬜ |
+| Country files of `countries/<CC>.md`, if any | n/a | ⬜ |
 | DHS survey zips in `data/dhs/raw/` (only where DHS data exists; before step 16) | ⬜ | ⬜ |
 | User population file (only if the country has one) | ⬜ | ⬜ |
 

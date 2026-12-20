@@ -148,6 +148,8 @@ release_notes.md               at promotion (§5)
   report.md                    the report (§3.1)
   checker_verification.json    the checker's report (§3.8)
   config/                      live/, reference/ and candidate/, each with its SNT_config.json (§3.2, §3.3)
+  reference_files/             country files uploaded to the reference, if any (§3.3);
+                               not copied, since it can be rebuilt from the tag
   snapshots/                   the summaries of §3.11 and §3.12
   handoff.md                   session notes, if any: never copied
 ```
@@ -339,6 +341,11 @@ runs only in the two workspaces of that header. Tick each item as it is done, in
 Tell the maintainer that the record can also be copied to the private repo, and that you will ask at
 the end (3.13).
 
+**Read the country's file now**, if there is one: `countries/<CC>.md` beside this file, for example
+[`countries/NER.md`](countries/NER.md). It holds what only that country needs, under the step it
+belongs to: extra setup, known failures, expected differences. Apply each section at its step. When a
+verification finds something that holds for one country only, write it there, not in this file.
+
 Then prepare what the setup needs, before the maintainer uploads anything:
 1. **The old code**, downloaded once: 3.3 and 3.12 both use it. Take the head of `snt_development`'s
    `main`, unless the report of an earlier candidate already records the reference's SHA. Record it as
@@ -352,8 +359,9 @@ Then prepare what the setup needs, before the maintainer uploads anything:
    a token is refused, don't have them add the live workspace to the CLI: it would become the active one
    for pushes.
 3. **The reference's config**, as `config/reference/SNT_config.json`: the live one, unchanged, if the
-   check below accepts it. A live config with an older structure is rejected (Burkina Faso's is,
-   [ADR 0054](../../../docs/decisions/0054-reference-config-adapted-when-rejected.md)). Then
+   check below accepts it. A live config with an older structure is rejected
+   ([ADR 0054](../../../docs/decisions/0054-reference-config-adapted-when-rejected.md); the country's
+   file says if its config is known to be). Then
    start from the reference config of the country's last verified candidate, in the private repo, or
    complete the live one. Keep the live country settings, DHIS2 IDs and slugs.
 4. **The candidate's config**, as `config/candidate/SNT_config.json`: the reference's, with its 11 old
@@ -405,6 +413,10 @@ zips of the latest survey, the `HR`, `PR`, `KR` and `BR` files ending in `SV.ZIP
    Without it, the HTML reports of steps 10 and 17 are missing in the reference (the data is not
    affected). If the live workspace has none, use `deprecated/configuration/SNT_metadata.json` of the
    old code. The candidate does not need it.
+
+   **Country files.** Some old pipelines read a country's notebook from the workspace's Files, where
+   neither the push nor `Pull scripts` puts it. The country's file (3.1) lists each one, with how to
+   make the copy and where it goes; upload them now.
 3. Save the workspace's token (Pipelines → Create → "From OpenHEXA CLI"). Hand this block over alone: it
    asks for the token, and anything pasted after it would be taken as the answer.
    ```bash
@@ -429,7 +441,7 @@ recorded SHA. If it moved, stop and tell the maintainer. The 20 pipelines must t
 created: download the new commit as in 3.1, and they run the command of step 4 with the new folder and
 `--update`. The report records the new SHA, and the runs since are repeated.
 `Pull scripts` never delivers a country variant ([ADR 0003](../../../docs/decisions/0003-country-variants-outside-pull-scripts.md)),
-so the reference runs the generic notebooks only.
+so the reference runs the generic notebooks only, plus the country files uploaded in step 2.
 
 End with the reminder.
 
@@ -570,25 +582,11 @@ to stop:
 - **Country notebooks.** A candidate run that uses a variant logs a `[WARNING]` naming it, and its
   `NOTEBOOK_OVERRIDES` lists it with `SOURCE` `country_variant`; in a country without variants it is
   empty. The reference never runs one.
-- **Niger, until [VAR-2](../../../docs/BACKLOG.md#var-2) and
-  [VAR-3](../../../docs/BACKLOG.md#var-3) are done:** the candidate's extract logs a `[WARNING]`
-  from the pyramid hook (7 facilities without coordinates), and its `snt_dhis2_incidence` is
-  expected to fail at `snt_dhis2_incidence_NER.ipynb`. Record both as known, not as findings, and go
-  on: no later step reads the incidence output.
 - **The same failure in both** (same first `[ERROR]`) comes from code the two share, not from this
   candidate. Record it, and don't go on to a step that needs it until it is settled.
 - **A failure in only one** is a finding. Stop and read that run's Messages.
-- **Burkina Faso: the extract may fail because of the DHIS2 server.** At `v0.1.0` the BFA DHIS2
-  sent invalid JSON for the organisation units (`Expecting ',' delimiter`), and the old code failed
-  the same way. It was checked and confirmed as a problem on the DHIS2 server, not in this repo's
-  code, so there is nothing to fix here: expect it again in Burkina Faso. If it happens, the
-  workaround: skip step 1 and share **one** existing `snt-dhis2-extracts` dataset into both
-  workspaces. Check that its slug equals the extracts key in both configs and that neither
-  workspace has a local copy of its own. Record that the extract went unverified.
-- **Burkina Faso: `snt_dhs_indicators` fails in both**, at `snt_dhs_bednets_computation.ipynb`: the 2021
-  survey has 13 ADM1 units and DHIS2 now has 17
-  ([PIPE-14 · stops when the survey predates a change of ADM1 units](../../../docs/BACKLOG.md#pipe-14)).
-  Record it as known, not as a finding, and go on: incidence then skips its N3 adjustment, in both.
+- **Known to one country.** The country's file (3.1) lists the failures already known there, and
+  what to do with each.
 
 **When an external server is down.** Steps 12 (Copernicus), 13–15 (WorldPop) and 14 (Malaria Atlas
 Project) download from servers nobody here controls. Go on with the steps that don't need that server,
