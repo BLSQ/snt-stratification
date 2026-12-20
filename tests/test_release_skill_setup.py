@@ -38,7 +38,7 @@ def test_a_library_without_the_validator_is_named() -> None:
 
 def test_differences_name_the_path_and_ignore_renamed_dataset_keys() -> None:
     """ADR 0049 renamed dataset keys, not slugs: only another slug is a difference."""
-    live = {
+    like = {
         "SNT_CONFIG": {"COUNTRY_CODE": "BFA", "LEVEL": 5},
         "SNT_DATASET_IDENTIFIERS": {"DHIS2_INCIDENCE": "snt-dhis2-incidence"},
     }
@@ -47,12 +47,20 @@ def test_differences_name_the_path_and_ignore_renamed_dataset_keys() -> None:
         "SNT_DATASET_IDENTIFIERS": {"SNT_DHIS2_INCIDENCE": "snt-dhis2-incidence"},
         "EXTRA": ["a"],
     }
-    assert differences(live, new) == [
-        "EXTRA: only in the new file",
-        "SNT_CONFIG.LEVEL: 5 in the live file, 6 here",
+    assert differences(like, new) == [
+        "EXTRA: only in this file",
+        "SNT_CONFIG.LEVEL: 5 in the compared file, 6 here",
     ]
     new["SNT_DATASET_IDENTIFIERS"]["X"] = "snt-other"
-    assert "dataset slug snt-other: only in the new file" in differences(live, new)
+    assert "dataset slug snt-other: only in this file" in differences(like, new)
+    assert "dataset slug snt-other: only in the compared file" in differences(new, like)
+
+
+def test_differences_do_not_call_the_compared_file_the_live_one() -> None:
+    """--like is the live config for the reference, but the reference's config for the candidate."""
+    lines = differences({"A": 1, "B": 2}, {"A": 3, "C": 4})
+    assert lines
+    assert not any("live" in line for line in lines)
 
 
 def test_old_pregnant_woman_keys_are_found_in_a_config_with_the_new_dataset_keys() -> None:
@@ -62,6 +70,16 @@ def test_old_pregnant_woman_keys_are_found_in_a_config_with_the_new_dataset_keys
     old = {"SNT_DATASET_IDENTIFIERS": {"DHIS2_DATASET_EXTRACTS": "s"}, "DHIS2_DATA_DEFINITIONS": indicators}
     assert old_indicator_keys(new) == ["CONF_PREGNANT_WOMAN"]
     assert old_indicator_keys(old) == []
+
+
+def test_only_the_four_keys_of_adr_0051_are_old() -> None:
+    """ADR 0051 §5 leaves country keys alone: Niger's MAL…_PREGNANT_WOMAN keys stay singular."""
+    renamed = ["CONF_PREGNANT_WOMAN", "PRES_PREGNANT_WOMAN", "SUSP_PREGNANT_WOMAN", "TEST_PREGNANT_WOMAN"]
+    country = ["MALADM_PREGNANT_WOMAN", "MALDTH_PREGNANT_WOMAN", "MALSEV_PREGNANT_WOMAN"]
+    plural = ["CONF_PREGNANT_WOMEN"]
+    indicators = {"DHIS2_INDICATOR_DEFINITIONS": {k: ["x"] for k in renamed + country + plural}}
+    config = {"SNT_DATASET_IDENTIFIERS": {"SNT_DHIS2_EXTRACTS": "s"}, "DHIS2_DATA_DEFINITIONS": indicators}
+    assert old_indicator_keys(config) == renamed
 
 
 def test_a_refused_token_is_called_that(monkeypatch: pytest.MonkeyPatch) -> None:
