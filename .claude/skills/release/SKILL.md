@@ -21,7 +21,7 @@ there, and no country workspace runs from this repo yet (root rule 2).
 
 | Who | Runs |
 |---|---|
-| **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, [`push_reference.py`](push_reference.py), creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, approving. |
+| **The maintainer** | Every `git` and `gh` write (R19), every `openhexa` CLI command, [`push_reference.py`](push_reference.py), creating workspaces and connections, uploading files and `SNT_config.json`, editing the config, using the two webapps (3.14), approving. |
 | **You, the main session** (not a subagent) | Read-only `git` and `gh` commands. Pipeline runs through the OpenHEXA connector, and checking them: run messages, dataset versions, columns, HTML reports. [`wait_runs.py`](wait_runs.py), [`wait_files.py`](wait_files.py), [`workspace_fetch.py`](workspace_fetch.py), [`compare_summaries.py`](compare_summaries.py) and [`check_config.py`](check_config.py). Filling in the report (§3.1), and copying the record to the private repo's clone after a yes (next section). |
 
 - **Run pipelines only in the workspaces named in the report's header**: the candidate and the
@@ -110,6 +110,7 @@ session is, so go by these moments. Suggest a fresh session:
 - after the setup (3.10, or 3.8 where 3.9 and 3.10 are not run);
 - after pipeline 11 of 3.11;
 - before the final comparison (3.12);
+- before 3.14, once per candidate;
 - as soon as the conversation has been summarised automatically, or you contradict the report.
 
 Each time, in this order:
@@ -145,6 +146,8 @@ Everything recorded about a candidate is written locally first, in the git-ignor
 decision.md                    one per candidate, from decision_template.md (§4, §5)
 cut_record.md                  commit, assets and expected counts (§2)
 release_notes.md               at promotion (§5)
+webapps_and_support.md         one per candidate, from webapps_support_template.md (3.14)
+support/                       files fetched in 3.14: never copied
 <CC>/<INSTANCE>/               country code and DHIS2 instance, in capitals: BFA/REDOP
   report.md                    the report (§3.1)
   checker_verification.json    the checker's report (§3.8)
@@ -193,7 +196,7 @@ country never overwrites a newer `decision.md`. Same order: scan, pull, copy, li
 ```bash
 grep -nEi 'token|password|api_key|secret|https?://[^ "]*@' ignore/<tag>_verification/*.md
 git -C ../snt-release-verification pull
-rsync -dv --include='decision.md' --include='cut_record.md' --include='release_notes.md' --exclude='*' ignore/<tag>_verification/ ../snt-release-verification/<tag>/
+rsync -dv --include='decision.md' --include='cut_record.md' --include='release_notes.md' --include='webapps_and_support.md' --exclude='*' ignore/<tag>_verification/ ../snt-release-verification/<tag>/
 ```
 
 A closed record is not rewritten: add what is found later as a dated note.
@@ -205,7 +208,7 @@ A closed record is not rewritten: add what is found later as a dated note.
   named in the report's header. Show the maintainer the text, and post it after their yes.
 
 **The reminder.** Show this text, word for word, after 3.3, after 3.10 (after 3.8 where 3.9 and 3.10
-are not run), after pipelines 4, 9, 11, 16 and 20 of 3.11 (run or skipped), and after 3.12:
+are not run), after pipelines 4, 9, 11, 16 and 20 of 3.11 (run or skipped), after 3.12 and after 3.14:
 
 > Stopping for the day? Everything is saved locally. If you want a copy in the repo too, say *push the report*.
 
@@ -327,7 +330,8 @@ at once which later steps it blocks
 in which country they will be tested instead. Record all of it in the report's header.
 
 Per country, run 3.1–3.6, 3.8 and 3.11–3.13; 3.7, 3.9 and 3.10 in one candidate workspace are
-enough, since they do not depend on the country. A country whose DHIS2 connection or configuration
+enough, since they do not depend on the country, and 3.14 runs once per candidate, in the first
+country. A country whose DHIS2 connection or configuration
 cannot be had is not verified for this release: name it in 3.13.
 
 **What can run in parallel.** After 3.2, do 3.4 first, which is short. Then you run
@@ -671,11 +675,75 @@ End with the reminder.
 
 **3.13 Close the report.** Fill in its known issues, verdict and release-notes row. A country is
 **verified** when 3.11 ran (skips named) and 3.12 passed. Name what was not verified:
-a country, the extract, the webapp zips, the stale variants accepted in §1.4. Reports and summaries
+a country, the extract, the webapps (checked once per candidate, in 3.14), the stale variants
+accepted in §1.4. Reports and summaries
 hold only paths, counts and hashes, but they stay in `ignore/`: never commit them to this repo.
 
 Then ask: **"The report is complete. Push it to `snt-release-verification`?"** On a yes, follow
 "Push the report" above. On a no, say that the record exists only on this computer.
+
+**3.14 Webapps and support pipelines.** Once per candidate, in the candidate workspace of the first
+country, after its 3.12: the trim pipeline needs the outputs of 3.11, and nothing here may change
+what 3.12 compares. Copy [`webapps_support_template.md`](webapps_support_template.md) to
+`ignore/<tag>_verification/webapps_and_support.md` and fill it in as you go. You run the pipelines,
+in the candidate only; the maintainer uses the two webapps. Files you fetch go in
+`ignore/<tag>_verification/support/`, which is not copied: the record holds what matters.
+
+Every pipeline reads its config from the latest version of `SNT_CONFIGURATION`, so this step ends
+with the candidate's own `SNT_config.json` as the latest version again (check 2). Record the one there
+now. **Expected:** the same hash twice.
+```bash
+conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/workspace_fetch.py config <candidate slug> ignore/<tag>_verification/support/before --from dataset
+sha256sum ignore/<tag>_verification/support/before/SNT_config.json ignore/<tag>_verification/<CC>/<INSTANCE>/config/candidate/SNT_config.json
+```
+
+1. **Config editor** (the maintainer). Webapps → `snt-config-editor` → **Load draft file…**, the
+   candidate's `SNT_config.json` (3.1); accept the prompt about a file with no `_EDITOR_METADATA`.
+   Change nothing, acknowledge the warnings if it asks (note them), then **Publish to
+   SNT_CONFIGURATION**. **Expected:** the editor shows the new version's name, and the version holds
+   `SNT_config.json` and `SNT_config.log.json`. Fetch it as above, into `support/editor`, and compare:
+   ```bash
+   python3 -c "import json, sys; a, b = (json.load(open(f)) for f in sys.argv[1:]); print('same content' if a == b else 'DIFFERENT')" ignore/<tag>_verification/support/editor/SNT_config.json ignore/<tag>_verification/<CC>/<INSTANCE>/config/candidate/SNT_config.json
+   ```
+   The bytes differ, since the editor writes the file again in its own key order and indentation.
+   **Expected:** `same content`. `DIFFERENT` is a finding about the editor: record which keys differ,
+   and go on, since check 2 restores the file.
+2. **`snt_config_publish` by hand, same bytes.** Run `snt-config-publish` with **SNT_config.json
+   content** = the whole text of the candidate's `SNT_config.json`, exactly as in the file, and the
+   log empty. **Expected:** success, and a new version holding `SNT_config.json` only. Fetch it into
+   `support/after` and `sha256sum` it beside the candidate's file: the same hash. This is now the
+   latest version, the "Config after" line of the record.
+3. **`snt_config_publish` by hand, a broken config:** the same with
+   `{"SNT_CONFIG": {"COUNTRY_CODE": "<CC>"}}`. **Expected:** the run fails with an `[ERROR]` listing
+   the missing keys, and the dataset's latest version is still the one of check 2 (connector).
+4. **Orchestrator** (the maintainer). Webapps → `snt-pipelines-orchestrator-cockpit`: it boots and
+   shows the cards (`create_pipeline_cards` ran in 3.6). From the card of `snt_seasonality_cases`,
+   they start a run with **Run reporting only** on, the rest as offered. **Expected:** you find the
+   run with the connector, its parameters are the card's, it ends in success (`wait_runs.py`), and
+   `SNT_SEASONALITY_CASES` gets no new version.
+5. **`snt_metadata_json_trim`.** Run `snt-metadata-json-trim` with **Master list version** `<tag>`.
+   Not the default `latest`: it reads `main` while there is no full release, then the last full
+   release, and neither is this candidate's list. **Expected:** success, and a new version of
+   `SNT_METADATA` with `SNT_metadata_trimmed.json` and `SNT_metadata_trimmed_report.json`. Read the
+   report:
+   ```bash
+   conda run --no-capture-output -n snt-stratification python3 .claude/skills/release/workspace_fetch.py file <candidate slug> pipelines/snt_metadata_json_trim/output/SNT_metadata_trimmed_report.json ignore/<tag>_verification/support
+   python3 -c "
+   import collections, json
+   r = json.load(open('ignore/<tag>_verification/support/<candidate slug>__SNT_metadata_trimmed_report.json'))
+   m = json.load(open('$HOME/snt-release-work/<tag>/release_manifest.json'))
+   print(r['MASTER']['REF_RESOLVED'], '| hash as in the manifest:', r['MASTER']['SHA256'] == m['repository_files']['catalogs/SNT_metadata_master.json'])
+   print(r['N_LAYERS_KEPT'], 'of', r['N_LAYERS_INPUT'], 'layers kept;', dict(collections.Counter(d['REASON'] for d in r['DROPPED'])))"
+   ```
+   **Expected:** `<tag> | hash as in the manifest: True`, and no layer dropped as
+   `CONFIG_KEY_MISSING` (rc.1's defect, fixed by SNT25-733) or `CHECK_FAILED`. Record the counts; the
+   other drops follow from what was not run. For scale: 43 of 85 kept in `ner-nmdr-202612` on
+   2026-12-15.
+6. **Bootstrap pipelines:** covered by 3.5–3.10 of that country's report. Tick the row.
+
+The step passes when every row is ✅ or a known issue accepted, and the "Config after" hash is the
+"Config before" one. Fill in the verdict. A failure is handled as for a country (§4). Then go on with
+that country's 3.13.
 
 ## 4. If verification fails
 
@@ -702,7 +770,8 @@ pre-release, on **the exact commit of that rc**. Don't untick "pre-release" on t
    ```
 2. Write the notes to `ignore/vX.Y.Z-rc.N_verification/release_notes.md`: the changes since the
    previous full release, then the verified countries, with the release-notes row of each country's
-   report. Say **verified on real data**, never "guaranteed":
+   report, then the release-notes line of the 3.14 record. Say **verified on real data**, never
+   "guaranteed":
    ```markdown
    Promotes vX.Y.Z-rc.N (same commit).
 
@@ -711,17 +780,20 @@ pre-release, on **the exact commit of that rc**. Don't untick "pre-release" on t
    | Country | DHIS2 instance | Data period | Pipelines run | Not run (why) | Compared with |
    |---|---|---|---|---|---|
    | BFA | NMDR | 2023-01 → 2024-12 | 18 / 20 | DHS indicators (no survey data); reporting rate by dataset (none in this DHIS2) | old templates, `snt_development@<sha>` |
+
+   Webapps and support pipelines: basic checks passed in `snt-v100-rc1-bfa-test`.
    ```
-   The table holds no URLs and no credentials.
+   The notes hold no URLs and no credentials.
 
    Copy [`decision_template.md`](decision_template.md) to `ignore/vX.Y.Z-rc.N_verification/decision.md`
-   and fill it in with the maintainer. Ask whether to push it and the notes ("The candidate's own
-   files" above).
+   and fill it in with the maintainer. Ask whether to push it, the notes and
+   `webapps_and_support.md` ("The candidate's own files" above).
 
    **Check that the record is in the private repo, on GitHub and not only on this computer.** Each
-   command must print a SHA, otherwise stop: no promotion without its record. Run the second once per
+   command must print a SHA, otherwise stop: no promotion without its record. Run the last once per
    verified country and instance.
    ```bash
+   gh api repos/BLSQ/snt-release-verification/contents/<rc tag>/webapps_and_support.md --jq .sha
    gh api repos/BLSQ/snt-release-verification/contents/<rc tag>/decision.md --jq .sha
    gh api repos/BLSQ/snt-release-verification/contents/<rc tag>/<CC>/<INSTANCE>/report.md --jq .sha
    ```
