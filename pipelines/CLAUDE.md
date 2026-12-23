@@ -67,7 +67,8 @@ Setup for this loop: [`../dev/README.md`](../dev/README.md).
 ## Country-specific notebook variants
 
 **The mechanism.** A notebook whose filename is the generic name plus an underscore and a country
-code — `snt_dhis2_incidence_NER.ipynb` beside `snt_dhis2_incidence.ipynb` — is executed **instead
+code — say `snt_dhis2_incidence_XYZ.ipynb` beside `snt_dhis2_incidence.ipynb` (a made-up name) — is
+executed **instead
 of** the generic notebook, but only in the workspace whose `SNT_CONFIG.COUNTRY_CODE` matches that
 suffix. Everywhere else the generic notebook runs and the variant is inert.
 
@@ -142,10 +143,10 @@ with it, `null` if unknown), `base_ref` (the release or commit to diff the gener
 country notebook in the wrong folder, or any `country_specific/` folder. It **warns**, without
 failing, when the generic notebook has changed since `base_sha256`: a pull request that changes a
 generic notebook lists the countries that fall behind, and is never blocked by them. After
-re-aligning a variant, record the new base:
+re-aligning a variant, record the new base (here for the made-up variant above, against `v1.0.0`):
 
 ```bash
-python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/code/snt_dhis2_incidence_NER.ipynb --ref v0.3.0
+python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/code/snt_dhis2_incidence_XYZ.ipynb --ref v1.0.0
 ```
 
 **Changing a country notebook:**
@@ -176,8 +177,8 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
 - **A variant may still read the config from disk.** The generic notebooks read `SNT_config.json`
   from the latest version of the `SNT_CONFIGURATION` dataset, through
   `load_snt_config_from_dataset()` ([ADR 0043](../docs/decisions/0043-config-read-from-snt-configuration-dataset.md)).
-  A variant written before that reads `configuration/SNT_config.json`, as the NER incidence variant
-  does ([VAR-3](../docs/BACKLOG.md#var-3)). In a workspace installed from this repo that file is
+  A variant written before that, for example one brought over from the old repo, reads
+  `configuration/SNT_config.json`. In a workspace installed from this repo that file is
   either missing, so the variant fails, or an old copy, so the variant runs on a different config
   from the rest of its pipeline and logs no version. Switch it to `load_snt_config_from_dataset()`
   in the repo before its country moves to this repo.
@@ -199,9 +200,8 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
 - **Country escape hatches are hardcoded** in `snt_dhis2_extract/pipeline.py`: BFA filters
   `level_4_name` starting `"DS"`; NER rewrites the pyramid through the hook
   `code/NER_pyramid_format.ipynb`. NER is not ready to run from here: the hook leaves 7 facilities
-  without an ADM2 ([VAR-2](../docs/BACKLOG.md#var-2)) and the incidence variant fails
-  ([VAR-3](../docs/BACKLOG.md#var-3)). Adding a country may mean adding a branch there — check the
-  pyramid levels first.
+  without an ADM2 ([VAR-2](../docs/BACKLOG.md#var-2)). Adding a country may mean adding a branch
+  there — check the pyramid levels first.
 - **The external-source pipelines depend on `snt_dhis2_formatting`.** `snt_era5_climate_data`,
   `snt_map_extracts`, `snt_worldpop_extract` and `snt_healthcare_access` all fetch
   `{CC}_shapes.geojson` from `SNT_DHIS2_FORMATTED` first.
@@ -212,8 +212,7 @@ python tools/check_country_variants.py --stamp pipelines/snt_dhis2_incidence/cod
 - **Pregnant-women keys are plural** (`*_PREGNANT_WOMEN`,
   [ADR 0051](../docs/decisions/0051-pregnant-women-spelled-plural.md)). A config or routine data
   from before that still has `*_PREGNANT_WOMAN`, so "Pregnant Women" in `snt_dhis2_incidence` stops
-  at the indicator step: rename the four keys and re-run the DHIS2 chain from the extraction. The
-  NER incidence variant keeps its own disaggregation code ([VAR-3](../docs/BACKLOG.md#var-3)).
+  at the indicator step: rename the four keys and re-run the DHIS2 chain from the extraction.
 - **Routine-file selection: copy `snt_dhis2_reporting_rate_dataelement`.** Its
   `resolve_routine_source()` maps each choice to dataset *and* filename, raises on an unknown
   choice, and checks `dataset_file_exists()` before running; the notebook just receives
