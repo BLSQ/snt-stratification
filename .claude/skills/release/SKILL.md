@@ -255,8 +255,7 @@ The previous release is where the change list of §1.3 starts:
    aligned with it, or whose fork point was never recorded. For each one, the maintainer either has
    it re-based first (a pull request ending with `python tools/check_country_variants.py --stamp`),
    or accepts the gap: name the accepted ones in the release notes (§2), and expect that country's
-   candidate to run the stale variant in §3.11. Until [VAR-3](../../../docs/BACKLOG.md#var-3) is
-   done, `snt_dhis2_incidence_NER.ipynb` is one of them.
+   candidate to run the stale variant in §3.11.
 5. **Optional, when `release.yaml` or `tools/build_*` changed since the last release:** dry-build
    the assets. Actions → `release` → Run workflow on `main`, version `v0.0.0-test`. This creates no
    release; download the `release-assets-v0.0.0-test` artefact from the run's page.

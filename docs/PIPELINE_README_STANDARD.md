@@ -134,7 +134,7 @@ version* are never touched, the `[ERROR]` on failure) and **Choose each notebook
 none of them). This is where `use_custom_notebooks` is described. Name the pipeline's own folder and
 notebooks, and any country variant or hook the version ships
 ([ADR 0046](decisions/0046-country-variants-in-the-repo.md); see
-[`snt_dhis2_incidence/readme.md`](../pipelines/snt_dhis2_incidence/readme.md)). `NOTEBOOK_OVERRIDES`
+[`snt_dhis2_extract/readme.md`](../pipelines/snt_dhis2_extract/readme.md), which names the NER hook). `NOTEBOOK_OVERRIDES`
 has one entry per notebook that is not the generic one, a shipped variant included. Otherwise reuse
 the wording of [`snt_dhis2_formatting/readme.md`](../pipelines/snt_dhis2_formatting/readme.md). List
 `pipelines/<name>/custom/*.ipynb` as an optional input, and under **Outputs → Workspace

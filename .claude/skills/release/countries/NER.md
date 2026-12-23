@@ -40,7 +40,8 @@ comparable: have the file uploaded, then run step 1 again in both workspaces.
 ## 3.11 Known failures
 
 Until [VAR-2 · Restore the redacted coordinates in the NER pyramid notebook](../../../../docs/BACKLOG.md#var-2)
-and [VAR-3 · Re-base the NER incidence variant before Niger runs from this repo](../../../../docs/BACKLOG.md#var-3)
-are done: the candidate's extract logs a `[WARNING]` from the pyramid hook (7 facilities without
-coordinates), and its `snt_dhis2_incidence` is expected to fail at `snt_dhis2_incidence_NER.ipynb`.
-Record both as known, not as findings, and go on: no later step reads the incidence output.
+is done, the candidate's extract logs a `[WARNING]` from the pyramid hook (7 facilities without
+coordinates). Record it as known, not as a finding, and go on.
+
+Niger has no incidence variant: step 17 `snt_dhis2_incidence` runs the generic notebook in both
+workspaces and is compared like any other step.

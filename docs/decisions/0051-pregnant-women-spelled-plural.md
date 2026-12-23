@@ -45,7 +45,7 @@ Options weighed:
    keys back under the new names.
 5. **Country-specific keys and notebooks are out of scope.** NER's `MALADM_ / MALDTH_ / MALSIMP_ /
    MALTREAT_PREGNANT_WOMAN` and its incidence variant notebook are not changed
-   ([VAR-3](../BACKLOG.md#var-3)).
+   (VAR-3, since closed: the variant was removed).
 
 ## Consequences
 
